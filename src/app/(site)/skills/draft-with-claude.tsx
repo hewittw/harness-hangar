@@ -74,13 +74,8 @@ export function DraftWithClaude({ ready, onDraft }: { ready: boolean; onDraft: (
       ) : (
         <>
           <p className="ds-small mt-1.5 !text-[14px]">Say in one line what the skill should do. Claude fills in the three fields; you check them before saving.</p>
-          <form
-            className="mt-3 flex flex-col gap-2.5 sm:flex-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              draft();
-            }}
-          >
+          {/* Not a <form>: this sits inside the skill editor's form, and forms can't nest. Enter is handled on the input. */}
+          <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
             <label htmlFor={`${ids}-idea`} className="sr-only">
               Your skill idea, in one line
             </label>
@@ -90,14 +85,20 @@ export function DraftWithClaude({ ready, onDraft }: { ready: boolean; onDraft: (
               value={idea}
               maxLength={MAX_IDEA}
               onChange={(e) => setIdea(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                  e.preventDefault(); // Don't submit the editor's form (that would save the skill).
+                  draft();
+                }
+              }}
               placeholder="For example: summarize a pull request for my team"
               disabled={busy}
               autoComplete="off"
             />
-            <button type="submit" className="ds-btn ds-btn-brand shrink-0" disabled={busy || !idea.trim()}>
+            <button type="button" className="ds-btn ds-btn-brand shrink-0" onClick={draft} disabled={busy || !idea.trim()}>
               {busy ? "Drafting…" : "Draft it"}
             </button>
-          </form>
+          </div>
           <div aria-live="polite" className="empty:hidden">
             {status && (
               <p className="mt-3 flex items-center gap-2.5 text-[14px] font-semibold text-ink-2">

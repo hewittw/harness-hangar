@@ -8,7 +8,7 @@ import type { GuideEvent } from "./tools";
 
 export const MAX_MESSAGE_CHARS = 1_000;
 
-export const GUIDE_NOT_SET_UP = "The AI guide isn't set up on this server yet. Everything else on Hangar works as usual.";
+export const GUIDE_NOT_SET_UP = "The AI guide isn't set up on this server yet.";
 
 export const guideRequest = z.object({
   mode: z.enum(["harness", "skill"]),
@@ -38,8 +38,9 @@ export function parseLines(buffer: string): { events: GuideEvent[]; rest: string
 }
 
 /**
- * Ask the guide from the browser. Calls `onEvent` for each streamed event. Errors that happen before
- * the stream starts (signed out, not set up, daily cap) arrive as one { type: "error" } event with `code`.
+ * Ask the guide from the browser. Calls `onEvent` for each streamed event. Errors that happen before the
+ * stream starts arrive as one event: { type: "unavailable" } when the server has no API key, otherwise
+ * { type: "error" } with the server's plain message (signed out, daily cap reached, too long...).
  */
 export async function askGuide(
   req: GuideRequest,
