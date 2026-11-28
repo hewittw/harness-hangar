@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import type { CatalogKind } from "@/lib/marketplace/catalog";
 import type { MarketplaceItem } from "@/lib/marketplace/item";
-import { MARKET_KINDS, MAX_QUERY, kindParam, marketplaceHref, type KindFilter } from "@/lib/marketplace/kinds";
-import type { SearchPage } from "@/lib/marketplace/search";
+import { MARKET_KINDS, MAX_QUERY, kindParam, marketplaceHref, parseKindParam, type KindFilter } from "@/lib/marketplace/kinds";
+import { PAGE_SIZE, type SearchPage } from "@/lib/marketplace/search";
 import { MarketCard, SkeletonCard } from "./card";
 import { StoryArt } from "./cover";
 import { ArrowUpIcon, CloseIcon, HeartIcon, SearchIcon } from "./glyphs";
@@ -59,7 +59,6 @@ export function MarketplaceFeed({
   const [status, setStatus] = useState<"idle" | "replacing" | "more" | "error">(initial ? "idle" : "replacing");
   const [seen, setSeen] = useStoredList(SEEN_KEY);
   const searchRef = useRef<HTMLInputElement>(null);
-  const sentinelRef = useRef<HTMLButtonElement>(null);
   const gridRef = useRef<HTMLUListElement>(null);
   const req = useRef(0);
   const abort = useRef<AbortController | null>(null);
@@ -67,6 +66,8 @@ export function MarketplaceFeed({
   useEffect(() => {
     savedRef.current = saved;
   }, [saved]);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   // ---------- data ----------
   const load = useCallback(async (q: Query, cursor: string | null) => {
@@ -106,6 +107,38 @@ export function MarketplaceFeed({
     [load],
   );
 
+  // The URL can also change from outside the feed: a #tag link in the item dialog, the top bar's Marketplace link,
+  // Back/Forward. When it no longer matches what the feed shows, start over from the URL. (Our own replaceState
+  // writes always match, so typing doesn't trigger this.) Adjusted during render, as React recommends.
+  const urlQuery = useMemo<Query | null>(() => {
+    if (pathname !== "/marketplace") return null; // the item dialog is open
+    const c = searchParams.get("c");
+    return {
+      q: (searchParams.get("q") ?? "").slice(0, MAX_QUERY),
+      kind: parseKindParam(searchParams.get("kind")),
+      collection: c && collections.some((x) => x.id === c) ? c : null,
+    };
+  }, [pathname, searchParams, collections]);
+  const urlHref = urlQuery ? marketplaceHref(urlQuery) : null;
+  const [syncedHref, setSyncedHref] = useState(() => marketplaceHref(initialQuery));
+  const [fromUrl, setFromUrl] = useState<Query | null>(null);
+  if (urlQuery && urlHref && urlHref !== syncedHref) {
+    setSyncedHref(urlHref);
+    if (urlHref !== marketplaceHref(query)) {
+      setQuery(urlQuery);
+      setInput(urlQuery.q);
+      setFromUrl(urlQuery);
+    }
+  }
+  useEffect(() => {
+    if (!fromUrl) return;
+    const t = setTimeout(() => {
+      setFromUrl(null);
+      void load(fromUrl, null);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [fromUrl, load]);
+
   // Saved view: needs the saves first (account or this browser), so it loads on the client.
   const savedKey = query.kind === "saved" ? [...saved].sort().join(",") : "";
   useEffect(() => {
@@ -122,14 +155,17 @@ export function MarketplaceFeed({
     return () => clearTimeout(t);
   }, [input]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Endless scroll: load the next page when the "Show more" button nears the screen.
+  // Endless scroll: load the next page when its placeholders near the screen.
   useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el || !nextCursor || status !== "idle") return;
-    const io = new IntersectionObserver((entries) => entries[0]?.isIntersecting && void load(query, nextCursor), { rootMargin: "900px 0px" });
-    io.observe(el);
+    // Watch every placeholder, so jumping straight to the bottom (End key, a long flick) also loads.
+    const els = gridRef.current?.querySelectorAll<HTMLElement>("li[data-skel]");
+    if (!els?.length || !nextCursor || status !== "idle") return;
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && void load(query, nextCursor), {
+      rootMargin: "900px 0px",
+    });
+    els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [nextCursor, status, query, load]);
+  }, [nextCursor, status, query, load, items.length]);
 
   // ---------- keyboard ----------
   useEffect(() => {
@@ -166,7 +202,6 @@ export function MarketplaceFeed({
   };
 
   // ---------- modal ----------
-  const pathname = usePathname();
   const openSlug = pathname.startsWith("/marketplace/") ? decodeURIComponent(pathname.slice("/marketplace/".length)) : null;
   const [extra, setExtra] = useState<MarketplaceItem | null>(null);
   const openItem = useMemo(
@@ -284,6 +319,14 @@ export function MarketplaceFeed({
         </span>
       </form>
 
+      {/* Keyboard shortcut past the stories and chips. */}
+      <a
+        href="#mk-results"
+        className="ds-btn ds-btn-glass ds-btn-sm sr-only focus-visible:not-sr-only focus-visible:absolute focus-visible:z-20 focus-visible:mt-2"
+      >
+        Skip to results
+      </a>
+
       {/* Stories: curated collections. */}
       <section aria-labelledby="mk-collections" className="mt-8">
         <h2 id="mk-collections" className="sr-only">
@@ -347,7 +390,7 @@ export function MarketplaceFeed({
 
       {/* Result line */}
       <div className="mt-6 flex min-h-[28px] flex-wrap items-center justify-between gap-3">
-        <p className="ds-label !tracking-[0.14em]" aria-live="polite" aria-atomic="true">
+        <p id="mk-results" tabIndex={-1} className="ds-label scroll-mt-32 !tracking-[0.14em] outline-none" aria-live="polite" aria-atomic="true">
           {summary}
         </p>
         {activeCollection && (
@@ -397,9 +440,14 @@ export function MarketplaceFeed({
               </li>
             );
           })}
-          {status === "more" &&
-            Array.from({ length: 6 }, (_, i) => (
-              <li key={`skel-${i}`} className="flex" aria-hidden>
+          {/*
+            The next page's placeholders are always there, one per card that's coming, so starting a load never
+            pushes anything down and the real cards replace them one for one: no layout shift, even on a fast flick.
+          */}
+          {nextCursor &&
+            status !== "error" &&
+            Array.from({ length: Math.max(0, Math.min(PAGE_SIZE, total - items.length)) }, (_, i) => (
+              <li key={`skel-${items.length + i}`} data-skel className="flex" aria-hidden>
                 <SkeletonCard />
               </li>
             ))}
@@ -407,7 +455,8 @@ export function MarketplaceFeed({
       )}
 
       {/* More / end */}
-      <div className="mt-10 flex min-h-[120px] flex-col items-center justify-start text-center">
+      {/* Tall enough for the button and for the end state, so swapping one for the other doesn't move the footer. */}
+      <div className="mt-10 flex min-h-[200px] flex-col items-center justify-start text-center">
         {status === "error" ? (
           <div role="alert" className="flex flex-col items-center gap-3">
             <p className="ds-small">Couldn&apos;t load more add-ons. Check your connection.</p>
@@ -416,7 +465,7 @@ export function MarketplaceFeed({
             </button>
           </div>
         ) : nextCursor ? (
-          <button ref={sentinelRef} type="button" className="ds-btn ds-btn-glass ds-btn-sm" disabled={status !== "idle"} onClick={() => void load(query, nextCursor)}>
+          <button type="button" className="ds-btn ds-btn-glass ds-btn-sm" disabled={status !== "idle"} onClick={() => void load(query, nextCursor)}>
             {status === "more" ? "Loading…" : `Show more (${total - items.length} left)`}
           </button>
         ) : items.length > 0 && !replacing ? (

@@ -159,13 +159,23 @@ describe("paging", () => {
     expect(run(many, { cursor: "500" }).items).toEqual([]);
   });
 
-  it("clamps the limit and treats a bad cursor as the start", () => {
+  it("clamps the limit; a malformed cursor gets an empty last page instead of page one again", () => {
     expect(run(many, { limit: 1000 }).items).toHaveLength(MAX_LIMIT);
     expect(run(many, { limit: 0 }).items).toHaveLength(1);
-    expect(parseCursor("abc")).toBe(0);
-    expect(parseCursor("-5")).toBe(0);
+    expect(parseCursor(null)).toBe(0);
+    expect(parseCursor("")).toBe(0);
     expect(parseCursor("24")).toBe(24);
-    expect(run(many, { cursor: "oops" }).items[0].slug).toBe(run(many, {}).items[0].slug);
+    for (const bad of ["abc", "-1", "24.5", "1e3", "9999999999999"]) {
+      expect(parseCursor(bad), bad).toBeNull();
+      const r = run(many, { cursor: bad });
+      expect(r.items, bad).toEqual([]);
+      expect(r.nextCursor, bad).toBeNull();
+      expect(r.total).toBe(61);
+    }
+  });
+
+  it("gives the same results when called again (cached text index)", () => {
+    expect(run(many, { q: "tool 1" }).items.map((i) => i.slug)).toEqual(run(many, { q: "tool 1" }).items.map((i) => i.slug));
   });
 });
 

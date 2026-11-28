@@ -57,7 +57,18 @@ export function terms(q: string | null | undefined): string[] {
 
 type Indexed = { item: MarketplaceItem; fields: Record<Field, { text: string; words: string[] }>; order: number };
 
+/** Normalized fields per item object, so repeated searches don't redo the text work (items are immutable). */
+const fieldCache = new WeakMap<MarketplaceItem, Indexed["fields"]>();
+
 function index(item: MarketplaceItem, order: number): Indexed {
+  const hit = fieldCache.get(item);
+  if (hit) return { item, order, fields: hit };
+  const built = buildIndex(item, order);
+  fieldCache.set(item, built.fields);
+  return built;
+}
+
+function buildIndex(item: MarketplaceItem, order: number): Indexed {
   const kind = MARKET_KINDS.find((k) => k.kind === item.kind);
   const f = (s: string) => {
     const text = normalize(s);
@@ -114,8 +125,10 @@ function interleave(list: Indexed[]): Indexed[] {
   return out;
 }
 
-export function parseCursor(cursor: string | null | undefined): number {
-  return cursor && /^\d{1,6}$/.test(cursor) ? Number(cursor) : 0;
+/** The offset in a cursor: 0 when there is none, null when one was given but isn't valid. */
+export function parseCursor(cursor: string | null | undefined): number | null {
+  if (cursor === null || cursor === undefined || cursor === "") return 0;
+  return /^\d{1,6}$/.test(cursor) ? Number(cursor) : null;
 }
 
 export function emptyKindCounts(): Record<CatalogKind, number> {
@@ -177,6 +190,8 @@ export function searchMarketplace(
   const matches = query.kind ? ranked.filter((x) => x.item.kind === query.kind) : ranked;
   const limit = Math.min(MAX_LIMIT, Math.max(1, Math.floor(query.limit ?? PAGE_SIZE)));
   const offset = parseCursor(query.cursor);
+  // A malformed cursor gets an empty last page, never page one again (that would repeat items).
+  if (offset === null) return { items: [], nextCursor: null, total: matches.length, kindCounts };
   const end = offset + limit;
   return {
     items: matches.slice(offset, end).map((x) => x.item),

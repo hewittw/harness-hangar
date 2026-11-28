@@ -23,7 +23,7 @@
 /* Dark translucent pill for white text and icons on the covers (readable on every palette). */
 /* No backdrop blur: dozens of blurred chips over gradients are slow to paint on phones. */
 .mk-glass {
-  background: rgb(10 18 38 / 0.42);
+  background: rgb(10 18 38 / 0.56);
   border: 1px solid rgb(255 255 255 / 0.22);
 }
 .mk-monogram {
@@ -117,7 +117,7 @@
 /* Phones: a sheet that rises from the bottom. */
 @media (max-width: 639px) {
   .mk-dialog { padding: 40px 0 0; }
-  .mk-sheet { min-height: calc(100% - 0px); border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+  .mk-sheet { min-height: 100%; }
   .mk-dialog[open] .mk-sheet { animation-name: mk-sheet-up; }
   @keyframes mk-sheet-up { from { transform: translateY(40px); opacity: 0.4; } to { transform: none; opacity: 1; } }
 }

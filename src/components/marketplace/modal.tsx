@@ -87,15 +87,18 @@ export function Modal({
         if (e.target === e.currentTarget) closeRef.current();
       }}
     >
-      <div className="mk-sheet ds-glow relative mx-auto w-full max-w-[880px] overflow-hidden !rounded-ds-xl">
-        <button
-          type="button"
-          onClick={() => closeRef.current()}
-          className="ds-icon-btn mk-glass absolute right-4 top-4 z-10 !text-white"
-          aria-label="Close"
-        >
-          <CloseIcon />
-        </button>
+      {/* overflow-clip (not hidden) so the close button can stick while the sheet scrolls. */}
+      <div className="mk-sheet ds-glow relative mx-auto w-full max-w-[880px] overflow-clip rounded-t-[26px] rounded-b-none sm:rounded-ds-xl">
+        <div className="sticky top-0 z-10 flex h-0 justify-end">
+          <button
+            type="button"
+            onClick={() => closeRef.current()}
+            className="ds-icon-btn mk-glass mr-4 mt-4 shrink-0 !text-white"
+            aria-label="Close"
+          >
+            <CloseIcon />
+          </button>
+        </div>
         {children}
       </div>
     </dialog>

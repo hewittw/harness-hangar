@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getCollections } from "@/lib/marketplace/catalog";
@@ -31,12 +32,26 @@ function related(item: MarketplaceItem): MarketplaceItem[] {
     .map((r) => r.i);
 }
 
-export default async function MarketplaceItemPage({ params }: PageProps<"/marketplace/[slug]">) {
+/**
+ * Reading params happens inside Suspense (Cache Components). Every known slug is prerendered by
+ * generateStaticParams, so the fallback only ever shows for an unknown slug on its way to the 404.
+ */
+export default function MarketplaceItemPage({ params }: PageProps<"/marketplace/[slug]">) {
+  return (
+    <main className="mx-auto max-w-[1240px] px-5 pb-24 pt-28 sm:px-8 sm:pb-28 sm:pt-32">
+      <Suspense fallback={<div className="mx-auto mt-14 aspect-[16/7] max-w-[880px] rounded-ds-xl bg-sunken" aria-hidden />}>
+        <ItemContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function ItemContent({ params }: { params: PageProps<"/marketplace/[slug]">["params"] }) {
   const item = getMarketplaceItem((await params).slug);
   if (!item) notFound();
   const more = related(item);
   return (
-    <main className="mx-auto max-w-[1240px] px-5 pb-24 pt-28 sm:px-8 sm:pb-28 sm:pt-32">
+    <>
       <Link href="/marketplace" className="ds-btn ds-btn-ghost ds-btn-sm -ml-3 !gap-1.5">
         <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M19 12H5M11 18l-6-6 6-6" />
@@ -60,6 +75,6 @@ export default async function MarketplaceItemPage({ params }: PageProps<"/market
           </ul>
         </section>
       )}
-    </main>
+    </>
   );
 }

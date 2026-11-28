@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useState, useTransition } from "react";
 import { useAuth } from "@clerk/nextjs";
 import type { MarketplaceItem } from "@/lib/marketplace/item";
-import { MARKETPLACE_PICKS } from "@/lib/marketplace/to-part";
+import { MARKETPLACE_PICKS, planPart } from "@/lib/marketplace/to-part";
 import { addMarketplaceItem, listHarnessChoices, type AddResult, type HarnessChoice } from "@/app/(site)/marketplace/actions";
 import { PlusIcon } from "./glyphs";
 
@@ -79,11 +79,25 @@ export function AddToHarness({ item }: { item: MarketplaceItem }) {
         <div id={panelId} className="mk-rise order-last basis-full rounded-ds-lg border border-hairline bg-sunken p-4 sm:p-5">
           {result?.ok ? (
             <div className="flex flex-col gap-3" role="status">
-              <p className="font-semibold">
-                <span className="text-ok">Added.</span> &ldquo;{item.name}&rdquo; is now in {result.harnessName}
-                {result.created ? " (a new harness)" : ""}.
-              </p>
-              <p className="ds-small">Install that harness into a folder and it comes along. You can see it on My harnesses.</p>
+              {planPart(item).as === "rule" ? (
+                <>
+                  <p className="font-semibold">
+                    <span className="text-ok">Added.</span> The install steps for &ldquo;{item.name}&rdquo; are now in {result.harnessName}
+                    {result.created ? " (a new harness)" : ""}.
+                  </p>
+                  <p className="ds-small">
+                    When you install that harness into a folder, its CLAUDE.md tells Claude how to install {item.name}, and Claude asks you first.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="font-semibold">
+                    <span className="text-ok">Added.</span> &ldquo;{item.name}&rdquo; is now in {result.harnessName}
+                    {result.created ? " (a new harness)" : ""}.
+                  </p>
+                  <p className="ds-small">Install that harness into a folder and it comes along. You can see it on My harnesses.</p>
+                </>
+              )}
               <div className="flex flex-wrap gap-2">
                 <Link href={`/library/${result.harnessId}`} className="ds-btn ds-btn-solid ds-btn-sm">
                   Open {result.harnessName}

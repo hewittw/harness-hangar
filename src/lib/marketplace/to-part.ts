@@ -98,6 +98,15 @@ export function installRuleText(item: MarketplaceItem): string {
   return base.length <= MAX_RULE ? base : `${head} To install it, follow the steps at the source link. ${ask}`.slice(0, MAX_RULE);
 }
 
+/**
+ * Hooks that stay install notes even though they'd fit a hook part, because installing them unseen would be wrong:
+ * a PermissionRequest hook changes what Claude may do without asking (opt in knowingly), and a hook whose notes say
+ * to edit it first ships sample text (it would feed someone else's reminders into your sessions).
+ */
+export function hookNeedsReview(item: MarketplaceItem, hook: HookContent): boolean {
+  return hook.event === "PermissionRequest" || /\bedit\b[^.]*\bfirst\b/i.test(item.install.notes ?? "");
+}
+
 export type PartPlan = { part: PartInput; as: "mcp_server" | "hook" | "rule" };
 
 export function planPart(item: MarketplaceItem): PartPlan {
@@ -106,7 +115,7 @@ export function planPart(item: MarketplaceItem): PartPlan {
   }
   if (item.kind === "hook") {
     const hook = hookFromConfig(item.install.config);
-    if (hook) return { as: "hook", part: { kind: "hook", name: partName(item.slug), content: hook } };
+    if (hook && !hookNeedsReview(item, hook)) return { as: "hook", part: { kind: "hook", name: partName(item.slug), content: hook } };
   }
   // No zod here: this file also runs in the browser (the detail view). The tests check every item against partInput.
   const content = { text: installRuleText(item), section: MARKETPLACE_RULE_SECTION };

@@ -79,6 +79,8 @@ describe("kind mapping", () => {
     expect(planPart(bySlug("stop-until-tasks-complete")).as).toBe("rule"); // prompt hook
     expect(planPart(bySlug("protect-sensitive-files")).as).toBe("rule"); // needs a script we don't have
     expect(planPart(bySlug("tdd-guard")).as).toBe("rule"); // plugin install
+    expect(planPart(bySlug("reinject-context-after-compaction")).as).toBe("rule"); // sample text to edit first
+    expect(planPart(bySlug("auto-approve-plan-mode-exit")).as).toBe("rule"); // auto-allows a permission prompt
   });
 
   it("an empty matcher is left out of the hook", () => {

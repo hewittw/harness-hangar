@@ -10,7 +10,7 @@ import { Cover } from "./cover";
 import { CheckBadgeIcon, HeartIcon } from "./glyphs";
 import { useSaves } from "./saves";
 
-/** Two clicks or taps closer together than this are a double-click (like), not an open. */
+/** On touch screens, two taps closer together than this are a double-tap (like), not an open. */
 const DOUBLE_MS = 260;
 
 /** The heart button. Pops when saved. */
@@ -74,6 +74,8 @@ export const MarketCard = memo(function MarketCard({ item, index = 0, onOpen, gr
   const [burst, setBurst] = useState<{ x: number; y: number; id: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastClick = useRef(0);
+  /** How the last press started ("mouse", "pen" or "touch"). Only touch waits to see if a second tap comes. */
+  const pointer = useRef<string>("mouse");
   const cardRef = useRef<HTMLElement>(null);
   const titleId = `mk-${item.slug}`;
   const router = useRouter();
@@ -102,11 +104,12 @@ export const MarketCard = memo(function MarketCard({ item, index = 0, onOpen, gr
     // New tab, new window, middle click: let the browser open the item's page.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
-    // Keyboard (Enter) clicks have detail 0: open straight away.
-    if (e.detail === 0) {
+    // Keyboard (Enter) and mouse clicks open straight away. With a mouse, the heart button saves.
+    if (e.detail === 0 || pointer.current !== "touch") {
       go();
       return;
     }
+    // Touch: wait a moment, because a second tap means "like" (Instagram's double-tap).
     const now = performance.now();
     if (now - lastClick.current < DOUBLE_MS) {
       lastClick.current = 0;
@@ -145,6 +148,9 @@ export const MarketCard = memo(function MarketCard({ item, index = 0, onOpen, gr
           <Link
             href={`/marketplace/${item.slug}`}
             onClick={onClick}
+            onPointerDown={(e) => {
+              pointer.current = e.pointerType;
+            }}
             prefetch={false}
             data-card-link={item.slug}
             data-grid-index={gridIndex}

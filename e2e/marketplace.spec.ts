@@ -3,19 +3,22 @@ import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { AUTH_FILE_A, baseURL, env, skipNoRls, skipNoServer } from "./env";
 import { serviceClient } from "./helpers";
 
+const cards = (page: Page) => page.getByRole("list", { name: "Add-ons" }).getByRole("article");
+
 // The public Marketplace: search, filters, endless scroll, the item modal and page, and hearts (signed out).
 test.describe("marketplace (signed out)", () => {
   test.skip(!!skipNoServer, skipNoServer);
 
-  const cards = (page: Page) => page.getByRole("list", { name: "Add-ons" }).getByRole("article");
 
   test("the first page renders on the server with 24 cards, and scrolling loads more until the end", async ({ page }) => {
     await page.goto("/marketplace");
     await expect(page.getByRole("heading", { level: 1, name: /Marketplace/ })).toBeVisible();
     await expect(cards(page)).toHaveCount(24);
     // Endless scroll: each time the bottom comes near, the next 24 load.
+    // The next page's placeholders are already in place (aria-hidden), one per coming card.
+    await expect(page.locator('[aria-label="Add-ons"] > li[aria-hidden]')).toHaveCount(24);
     await page.getByRole("button", { name: /Show more/ }).scrollIntoViewIfNeeded();
-    await expect(cards(page)).toHaveCount(48);
+    await expect.poll(() => cards(page).count()).toBeGreaterThanOrEqual(48);
     for (let i = 0; i < 20 && !(await page.getByText("You've seen everything").isVisible()); i++) {
       await page.mouse.wheel(0, 4000);
       await page.waitForTimeout(250);
@@ -81,18 +84,83 @@ test.describe("marketplace (signed out)", () => {
     await expect(page.getByRole("link", { name: "Sign in to add" })).toHaveAttribute("href", /redirect_url=/);
   });
 
-  test("double-click saves on this device, and the Saved chip shows it", async ({ page }) => {
+  test("the heart saves on this device, and the Saved chip shows it after a reload", async ({ page }) => {
     await page.goto("/marketplace?kind=hooks");
     const first = cards(page).first();
     const name = (await first.getByRole("heading").innerText()).trim();
-    await first.locator("[data-card-link]").dblclick();
-    await expect(page.getByRole("dialog")).toBeHidden(); // a double-click likes, it doesn't open
+    await first.getByRole("button", { name: `Save ${name}` }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
     await expect(first.getByRole("button", { name: `Remove ${name} from your saves` })).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: /^Saved/ }).click();
     await expect(page).toHaveURL(/kind=saved/);
     await expect(cards(page)).toHaveCount(1);
     await page.reload();
     await expect(cards(page)).toHaveCount(1);
+  });
+
+  test("a #tag inside the item dialog and the top bar's Marketplace link both update the results", async ({ page }) => {
+    await page.goto("/marketplace");
+    const box = page.getByRole("searchbox", { name: "Search the Marketplace" });
+    const summary = page.locator("#mk-results");
+    await expect(summary).toHaveText("248 add-ons");
+    await page.locator('[data-card-link="anthropic-docx"]').click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("link", { name: "#docs" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/marketplace\?q=docs$/);
+    await expect(box).toHaveValue("docs");
+    await expect(summary).toHaveText(/^\d+ add-ons? for “docs”$/);
+    await expect(cards(page).first()).toBeVisible();
+
+    // While filtered, the top bar's Marketplace link goes back to everything.
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Marketplace" }).click();
+    await expect(page).toHaveURL(/\/marketplace$/);
+    await expect(box).toHaveValue("");
+    await expect(summary).toHaveText("248 add-ons");
+  });
+
+  test("endless scroll doesn't shift the layout, even with fast flicks", async ({ browser }) => {
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+      await page.goto("/marketplace");
+      await expect(cards(page)).toHaveCount(24);
+      await page.evaluate(() => {
+        (window as unknown as { __cls: number }).__cls = 0;
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+            if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value;
+          }
+        }).observe({ type: "layout-shift", buffered: false });
+      });
+      for (let i = 0; i < 40 && !(await page.getByText("You've seen everything").isVisible()); i++) {
+        await page.evaluate(() => window.scrollBy(0, 1500));
+        await page.waitForTimeout(300);
+      }
+      await expect(page.getByText("You've seen everything")).toBeVisible();
+      const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+      console.log(`layout shift while scrolling at ${viewport.width}px: ${cls.toFixed(4)}`);
+      expect(cls).toBeLessThan(0.02);
+      await context.close();
+    }
+  });
+
+  test("a double-tap on a touch screen likes the card (and doesn't open it)", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.goto("/marketplace?kind=hooks");
+    const first = cards(page).first();
+    const name = (await first.getByRole("heading").innerText()).trim();
+    const link = first.locator("[data-card-link]");
+    await link.tap();
+    await link.tap();
+    await page.waitForTimeout(500);
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(first.getByRole("button", { name: `Remove ${name} from your saves` })).toHaveAttribute("aria-pressed", "true");
+    // One tap opens it.
+    await cards(page).nth(1).locator("[data-card-link]").tap();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await context.close();
   });
 });
 
@@ -156,6 +224,32 @@ test.describe.serial("marketplace (signed in)", () => {
     await expect(page.getByRole("alert").filter({ hasText: "already" })).toContainText(`"${PICKS}" already has GitHub`);
     // The heart is still on after all that.
     await expect(page.getByRole("button", { name: "Saved", exact: true })).toBeVisible();
+    await context.close();
+  });
+
+  test("adding from the item dialog keeps you in the feed, with the dialog open and Added. showing", async ({ browser }) => {
+    await serviceClient().from("harnesses").delete().eq("user_id", env("E2E_USER_A_ID")).eq("name", PICKS);
+    const context = await browser.newContext({ baseURL, storageState: AUTH_FILE_A });
+    await setupClerkTestingToken({ context });
+    const page = await context.newPage();
+    await page.goto("/marketplace?q=github");
+    await page.waitForFunction(() => window.Clerk?.loaded && !!window.Clerk.user);
+    const before = await cards(page).count();
+    await page.locator('[data-card-link="github-mcp"]').click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Add to a harness" }).click();
+    await dialog.getByRole("radio", { name: new RegExp(PICKS) }).check();
+    await dialog.getByRole("button", { name: "Add it" }).click();
+    await expect(dialog.getByText("Added.")).toBeVisible();
+    await page.waitForTimeout(1500); // a refresh used to swap the feed for the item page about a second later
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText("Added.")).toBeVisible();
+    await expect(page).toHaveURL(/\/marketplace\/github-mcp$/);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/marketplace\?q=github$/);
+    await expect(cards(page)).toHaveCount(before);
     await context.close();
   });
 });

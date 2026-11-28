@@ -1,7 +1,6 @@
 "use server";
 
 import { auth } from "@clerk/nextjs/server";
-import { revalidatePath } from "next/cache";
 import { userDb } from "@/lib/server/user-db";
 import { listHarnesses } from "@/lib/server/store";
 import { addPartToHarness } from "@/lib/server/parts";
@@ -98,7 +97,7 @@ export async function addMarketplaceItem(slug: string, target: { harnessId: stri
     if (dupe) return { ok: false, message: `"${dupe[1]}" already has ${item.name}. Pick another harness, or leave it there.` };
     return { ok: false, message: r.message, ...("findings" in r && r.findings ? { findings: r.findings } : {}) };
   }
-  revalidatePath("/library");
-  revalidatePath(`/library/${r.value.harnessId}`);
+  // No revalidatePath: My harnesses renders per request anyway, and revalidating here would refresh the current
+  // URL, which is /marketplace/<slug> while the item dialog is open, and swap the feed for the item's page.
   return { ok: true, ...r.value };
 }
