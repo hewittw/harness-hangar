@@ -33,9 +33,9 @@ test.describe.serial("signed in as test user A", () => {
     }
   });
 
-  test("top bar adds My harnesses, Write a skill and Combine before Demo", async () => {
+  test("top bar adds My harnesses, Write a skill and Combine before Marketplace and Demo", async () => {
     await page.goto("/");
-    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["My harnesses", "Write a skill", "Combine", "Demo"]);
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["My harnesses", "Write a skill", "Combine", "Marketplace", "Demo"]);
   });
 
   test("/connect makes a token and shows the claude mcp add command", async () => {
