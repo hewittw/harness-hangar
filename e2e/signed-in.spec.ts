@@ -33,6 +33,11 @@ test.describe.serial("signed in as test user A", () => {
     }
   });
 
+  test("top bar adds My harnesses and Combine before Demo", async () => {
+    await page.goto("/");
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["My harnesses", "Combine", "Demo"]);
+  });
+
   test("/connect makes a token and shows the claude mcp add command", async () => {
     await page.goto("/connect");
     await expect(page.getByRole("heading", { name: "Connect Claude Code" })).toBeVisible();
