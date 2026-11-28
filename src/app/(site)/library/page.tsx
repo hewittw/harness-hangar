@@ -187,17 +187,20 @@ function HarnessCard({ h }: { h: HarnessSummary }) {
       ) : (
         <p className="ds-small relative !text-ink-3">No description.</p>
       )}
-      <p className="relative mt-auto pt-2 text-[14px] font-medium leading-snug text-ink">
-        <span className="sr-only">Inside: </span>
-        {partsSummary(h.counts)}
-      </p>
-      <div className="relative mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+      <div className="relative mt-auto pt-2">
+        <p className="text-[14px] font-medium leading-snug text-ink">
+          <span className="sr-only">Inside: </span>
+          {partsSummary(h.counts)}
+        </p>
+        <p className="ds-label mt-2">Updated {formatDate(h.updated_at)}</p>
+      </div>
+      <div className="relative mt-1 flex items-center justify-between gap-3 border-t border-hairline pt-4">
         <div className="relative z-[2]" role="group" aria-label={`Install ${h.name}`}>
           <CopyButton text={installCommand(h.name)} label="Copy install command" />
         </div>
-        <span className="ds-label inline-flex items-center gap-2">
-          Updated {formatDate(h.updated_at)}
-          <ArrowIcon className="text-ink-3 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-accent motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
+        <span className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ink-2 group-hover:text-accent" aria-hidden>
+          Open
+          <ArrowIcon className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
         </span>
       </div>
     </article>

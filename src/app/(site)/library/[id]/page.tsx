@@ -75,7 +75,7 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
             ))}
             {denyCount > 0 && (
               <a href="#permission" className="ds-chip ds-chip-danger no-underline">
-                Blocks {plural(denyCount, "risky command")}
+                Blocks {plural(denyCount, "risky action")}
               </a>
             )}
           </nav>
