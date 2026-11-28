@@ -39,6 +39,8 @@ export function SavesProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<{ user: boolean; set: Set<string> } | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const toldLocal = useRef(false);
+  /** Hearts toggled while the account's saves were still loading; applied on top of what loads. */
+  const early = useRef(new Map<string, boolean>());
 
   const say = useCallback((text: string) => setNotice({ id: Date.now(), text }), []);
 
@@ -51,7 +53,13 @@ export function SavesProvider({ children }: { children: ReactNode }) {
       .then((slugs) => {
         if (!live) return;
         if (pending.length) writeStoredList(KEY, null);
-        setAccount({ user: true, set: new Set(slugs) });
+        const set = new Set(slugs);
+        for (const [slug, on] of early.current) {
+          if (on) set.add(slug);
+          else set.delete(slug);
+        }
+        early.current.clear();
+        setAccount({ user: true, set });
       })
       .catch(() => live && setAccount({ user: true, set: new Set() }));
     return () => {
@@ -78,6 +86,7 @@ export function SavesProvider({ children }: { children: ReactNode }) {
         return;
       }
       setAccount({ user: true, set: next });
+      if (!account) early.current.set(slug, want);
       say(want ? "Saved." : "Removed from your saves.");
       const undo = () =>
         setAccount((cur) => {
@@ -97,7 +106,7 @@ export function SavesProvider({ children }: { children: ReactNode }) {
           say("Couldn't save that. Check your connection and try again.");
         });
     },
-    [saved, signedIn, say, setLocal],
+    [saved, signedIn, say, setLocal, account],
   );
 
   const value = useMemo(() => ({ saved, ready, signedIn, toggle }), [saved, ready, signedIn, toggle]);

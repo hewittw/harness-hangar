@@ -92,7 +92,12 @@ export async function addMarketplaceItem(slug: string, target: { harnessId: stri
       ? { harnessId: target.harnessId }
       : { newName: MARKETPLACE_PICKS, description: MARKETPLACE_PICKS_DESCRIPTION };
   const r = await addPartToHarness(userId, where, itemToPart(item));
-  if (!r.ok) return { ok: false, message: r.message, ...("findings" in r && r.findings ? { findings: r.findings } : {}) };
+  if (!r.ok) {
+    // Already there: say it about the add-on, not about part names (which the person never chose here).
+    const dupe = r.message.match(/^"(.+)" already has an? /);
+    if (dupe) return { ok: false, message: `"${dupe[1]}" already has ${item.name}. Pick another harness, or leave it there.` };
+    return { ok: false, message: r.message, ...("findings" in r && r.findings ? { findings: r.findings } : {}) };
+  }
   revalidatePath("/library");
   revalidatePath(`/library/${r.value.harnessId}`);
   return { ok: true, ...r.value };

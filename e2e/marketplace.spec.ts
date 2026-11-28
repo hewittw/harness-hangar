@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { skipNoServer } from "./env";
+import { setupClerkTestingToken } from "@clerk/testing/playwright";
+import { AUTH_FILE_A, baseURL, env, skipNoRls, skipNoServer } from "./env";
+import { serviceClient } from "./helpers";
 
 // The public Marketplace: search, filters, endless scroll, the item modal and page, and hearts (signed out).
 test.describe("marketplace (signed out)", () => {
@@ -105,4 +107,55 @@ test("GET /api/marketplace pages through results 24 at a time", async ({ request
   const search = await (await request.get("/api/marketplace?q=github&kind=mcp")).json();
   expect(search.items[0].kind).toBe("mcp_server");
   expect(search.total).toBeLessThan(first.total);
+});
+
+// Signed in as test user A (saved by global setup): hearts go to the account, and "Add to a harness" writes a part.
+test.describe.serial("marketplace (signed in)", () => {
+  test.skip(!!skipNoRls, skipNoRls);
+  const PICKS = "Marketplace picks";
+
+  const cleanup = async () => {
+    const userA = env("E2E_USER_A_ID");
+    const db = serviceClient();
+    await db.from("marketplace_saves").delete().eq("user_id", userA);
+    await db.from("harnesses").delete().eq("user_id", userA).eq("name", PICKS);
+  };
+  test.beforeAll(cleanup);
+  test.afterAll(cleanup);
+
+  test("a heart is saved to the account, and an MCP tool lands in Marketplace picks as an mcp_server part", async ({ browser }) => {
+    const context = await browser.newContext({ baseURL, storageState: AUTH_FILE_A });
+    await setupClerkTestingToken({ context });
+    const page = await context.newPage();
+    await page.goto("/marketplace/github-mcp");
+    await page.waitForFunction(() => window.Clerk?.loaded && !!window.Clerk.user);
+
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Saved", exact: true })).toHaveAttribute("aria-pressed", "true");
+    const db = serviceClient();
+    const userA = env("E2E_USER_A_ID");
+    await expect
+      .poll(async () => (await db.from("marketplace_saves").select("item_slug").eq("user_id", userA)).data?.map((r) => r.item_slug))
+      .toEqual(["github-mcp"]);
+
+    await page.getByRole("button", { name: "Add to a harness" }).click();
+    await page.getByRole("radio", { name: new RegExp(PICKS) }).check();
+    await page.getByRole("button", { name: "Add it" }).click();
+    await expect(page.getByText(/Added\./)).toBeVisible();
+    const { data: h } = await db.from("harnesses").select("id, harness_parts(kind, name, content)").eq("user_id", userA).eq("name", PICKS).single();
+    const parts = (h?.harness_parts ?? []) as { kind: string; name: string; content: { config: unknown } }[];
+    expect(parts).toHaveLength(1);
+    expect(parts[0].kind).toBe("mcp_server");
+    expect(parts[0].name).toBe("github");
+    expect(JSON.stringify(parts[0].content.config)).toContain("${GITHUB_PAT}");
+
+    // Adding the same item again is refused in plain words.
+    await page.getByRole("button", { name: "Add to another" }).click();
+    await page.getByRole("radio", { name: new RegExp(PICKS) }).check();
+    await page.getByRole("button", { name: "Add it" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "already" })).toContainText(`"${PICKS}" already has GitHub`);
+    // The heart is still on after all that.
+    await expect(page.getByRole("button", { name: "Saved", exact: true })).toBeVisible();
+    await context.close();
+  });
 });

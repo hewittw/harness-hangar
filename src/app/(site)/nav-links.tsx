@@ -63,6 +63,8 @@ export function NavLinks({ signedIn }: { signedIn: boolean }) {
             key={n.href}
             href={n.href}
             aria-current={active ? "page" : undefined}
+            // When the phone row scrolls, keep the focused item fully in view.
+            onFocus={(e) => e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })}
             className={`ds-btn ds-btn-ghost ds-btn-sm shrink-0 whitespace-nowrap !px-1.5 !text-[12.5px] sm:!px-2 sm:!text-[13px] md:!px-2.5 md:!text-[13.5px] lg:!px-3.5 focus-visible:!outline-offset-[-2px] ${active ? "!bg-sunken !text-ink" : ""}`}
           >
             {n.label}
