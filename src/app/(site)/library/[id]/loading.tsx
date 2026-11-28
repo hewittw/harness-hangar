@@ -7,7 +7,7 @@ export default function Loading() {
   return (
     <main className="mx-auto max-w-[1240px] px-5 pb-24 pt-32 sm:px-8 sm:pb-28 sm:pt-32" aria-busy="true" aria-label="Loading harness">
       <span className="ds-label inline-flex items-center gap-2">
-        <BackIcon /> Library
+        <BackIcon /> My harnesses
       </span>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_minmax(0,480px)] lg:items-start lg:gap-12">

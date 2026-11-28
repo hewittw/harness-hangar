@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { userDb } from "@/lib/server/user-db";
 import { getHarness } from "@/lib/server/store";
 import { buildInstallTree } from "@/lib/install";
-import { KIND_LABEL, KIND_ORDER } from "@/lib/labels";
+import { KIND_LABEL, KIND_ORDER, installCommand, kindCount } from "@/lib/labels";
 import type { PartKind, StoredPart } from "@/lib/harness";
 import { CopyButton } from "@/components/copy-button";
 import { BackIcon, ChevronIcon, KindIcon, Kicker, PencilIcon, RocketIcon, formatDate, pad2, plural } from "../ui";
@@ -13,7 +13,7 @@ import { DeleteZone } from "./delete-zone";
 
 export const metadata = { title: "Harness · Hangar" };
 
-/** Where each kind of part lands when the harness is installed. */
+/** Where each kind of part lands when the harness is installed (shown as "Goes into ..."). */
 const INSTALLS_TO: Record<PartKind, string> = {
   rule: "AGENTS.md",
   skill: ".claude/skills/",
@@ -33,7 +33,7 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
   if (!h) notFound();
 
   const tree = buildInstallTree(h);
-  const installCmd = `/mcp__hangar__install-harness ${/\s/.test(h.name) ? `"${h.name}"` : h.name}`;
+  const installCmd = installCommand(h.name);
   const byKind = <K extends PartKind>(k: K) => h.parts.filter((p): p is Part<K> => p.kind === k);
   const kinds = KIND_ORDER.filter((k) => byKind(k).length);
   const denyCount = byKind("permission").filter((p) => p.content.effect === "deny").length;
@@ -42,7 +42,7 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
   return (
     <main className="mx-auto max-w-[1240px] px-5 pb-24 pt-32 sm:px-8 sm:pb-28 sm:pt-32">
       <Link href="/library" className="ds-label inline-flex items-center gap-2 no-underline transition-colors hover:!text-ink">
-        <BackIcon /> Library
+        <BackIcon /> My harnesses
       </Link>
 
       {/* ================= header + launch ================= */}
@@ -55,7 +55,7 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
             >
               <RocketIcon />
             </span>
-            <span className={`ds-chip ${isComposed ? "ds-chip-brand" : ""}`}>{isComposed ? "Composed" : "Saved"}</span>
+            <span className={`ds-chip ${isComposed ? "ds-chip-brand" : ""}`}>{isComposed ? "Combined" : "Saved"}</span>
             <span className="ds-label">Updated {formatDate(h.updated_at)}</span>
           </div>
           <h1 className="ds-h1 mt-6 break-words">{h.name}</h1>
@@ -64,37 +64,40 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
           ) : (
             <p className="ds-lead mt-5 !text-[clamp(17px,1.8vw,21px)] !text-ink-3">No description yet. Add one below.</p>
           )}
-          <div className="mt-6 flex flex-wrap gap-1.5">
+          <p className="ds-small mt-6 max-w-[56ch]">
+            A harness is a whole Claude Code setup: the rules, skills, tools and safety settings that make Claude work your way. Here is everything inside this one.
+          </p>
+          <nav aria-label="What's inside" className="mt-4 flex flex-wrap gap-1.5">
             {kinds.map((k) => (
               <a key={k} href={`#${k}`} className="ds-chip no-underline transition-colors hover:border-hairline-2 hover:text-ink">
-                {byKind(k).length} {byKind(k).length === 1 ? KIND_LABEL[k].one : KIND_LABEL[k].many.toLowerCase()}
+                {kindCount(k, byKind(k).length)}
               </a>
             ))}
             {denyCount > 0 && (
               <a href="#permission" className="ds-chip ds-chip-danger no-underline">
-                {denyCount} deny
+                Blocks {plural(denyCount, "risky action")}
               </a>
             )}
-          </div>
+          </nav>
         </div>
 
         <section className="ds-glow relative overflow-hidden p-5 sm:p-7" style={{ boxShadow: "var(--shadow-pop)" }} aria-labelledby="launch-title">
           <div className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full opacity-30 blur-[70px]" style={{ background: "var(--brand)" }} aria-hidden />
           <div className="relative flex items-center gap-3">
             <span className="ds-pulse" aria-hidden />
-            <span className="ds-label !text-accent">Ready to launch</span>
+            <span className="ds-label !text-accent">Ready to install</span>
           </div>
           <h2 id="launch-title" className="ds-h3 relative mt-4">
-            Launch it in a new folder
+            Install this harness
           </h2>
-          <p className="ds-small relative mt-1.5">Open Claude Code in an empty folder and run:</p>
+          <p className="ds-small relative mt-1.5">Open Claude Code in a new, empty folder and run this command. Claude sets up the folder and asks what it&apos;s for.</p>
           <div className="relative mt-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center">
             <pre className="ds-code w-full min-w-0 flex-1 ![word-break:normal] [overflow-wrap:anywhere]">{installCmd}</pre>
             <CopyButton text={installCmd} />
           </div>
           {tree.envVars.length > 0 ? (
             <div className="relative mt-5">
-              <p className="ds-label">Needs {plural(tree.envVars.length, "env var")}</p>
+              <p className="ds-label">Needs {plural(tree.envVars.length, "setting")} from you</p>
               <ul className="mt-2.5 flex flex-wrap gap-1.5">
                 {tree.envVars.map((v) => (
                   <li key={v} className="ds-chip ds-chip-accent font-[family-name:var(--font-code)] !text-[12px] !font-medium">
@@ -102,12 +105,16 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
                   </li>
                 ))}
               </ul>
-              <p className="ds-small mt-2.5 !text-[13px]">Set them before restarting Claude Code. Values are never stored in Hangar.</p>
+              <p className="ds-small mt-2.5 !text-[13px]">
+                These environment variables hold keys its MCP tools need. Set them on your computer before restarting Claude Code. Hangar never stores their values.
+              </p>
             </div>
           ) : (
-            <p className="ds-small relative mt-5 !text-[13px]">No env vars needed.</p>
+            <p className="ds-small relative mt-5 !text-[13px]">Nothing else to set up: no keys or environment variables needed.</p>
           )}
-          <p className="ds-mono relative mt-5 border-t border-hairline pt-4 !text-[12px] text-ink-3">{tree.summary}</p>
+          <p className="ds-small relative mt-5 border-t border-hairline pt-4 !text-[13px]">
+            Adds {plural(tree.files.length, "file")} to that folder, and changes nothing outside it.
+          </p>
         </section>
       </div>
 
@@ -189,7 +196,7 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
             <span className="ds-label !text-danger">Danger zone</span>
             <h3 className="ds-h3">Delete this harness</h3>
             <p className="ds-small">
-              Removes it and all {plural(h.parts.length, "part")} from your library. This can&apos;t be undone. Harnesses composed from it keep their own copies.
+              Removes it and all {plural(h.parts.length, "part")} from My harnesses. This can&apos;t be undone. Harnesses combined from it keep their own copies.
             </p>
             <DeleteZone id={h.id} name={h.name} />
           </div>
@@ -202,12 +209,13 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
 function PartSection({ id, n, kind, count, children }: { id: string; n: string; kind: PartKind; count: number; children: ReactNode }) {
   return (
     <section id={id} className="scroll-mt-24 pt-16 sm:pt-24">
-      <Kicker n={n}>{INSTALLS_TO[kind]}</Kicker>
-      <div className="mt-4 flex items-center gap-3">
+      <Kicker n={n}>Goes into {INSTALLS_TO[kind]}</Kicker>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         <h2 className="ds-h2">{KIND_LABEL[kind].many}</h2>
-        <span className="ds-chip">{count}</span>
+        <span className="ds-chip">{kindCount(kind, count)}</span>
       </div>
-      <div className="mt-8">{children}</div>
+      <p className="ds-small mt-3 max-w-[64ch]">{KIND_LABEL[kind].about}</p>
+      <div className="mt-6">{children}</div>
     </section>
   );
 }
@@ -224,7 +232,7 @@ function Rules({ parts }: { parts: Part<"rule">[] }) {
         <div key={section} className="ds-glow mb-4 break-inside-avoid p-5 sm:p-6">
           <div className="relative flex items-center justify-between gap-3">
             <h3 className="ds-h3 !text-[17px]">{section}</h3>
-            <span className="ds-label">{pad2(rules.length)}</span>
+            <span className="ds-label shrink-0">{kindCount("rule", rules.length)}</span>
           </div>
           <ul className="relative mt-4 space-y-3">
             {rules.map((r) => (
@@ -255,7 +263,7 @@ function Permissions({ parts }: { parts: Part<"permission">[] }) {
           </li>
         ))}
       </ul>
-      <p className="relative border-t border-hairline px-5 py-3 text-[13px] text-ink-3 sm:px-6">Deny rules always carry over when you compose.</p>
+      <p className="relative border-t border-hairline px-5 py-3 text-[13px] text-ink-3 sm:px-6">Deny rules always carry over when you combine harnesses, so a combined harness is never less safe.</p>
     </div>
   );
 }

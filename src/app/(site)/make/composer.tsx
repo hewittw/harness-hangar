@@ -189,7 +189,7 @@ export function Composer({
         className="flex min-w-0 flex-col gap-3"
       >
         <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
-          <span className="ds-label">Sources · {harnesses.length}</span>
+          <span className="ds-label">Pick from {harnesses.length} harness{harnesses.length === 1 ? "" : "es"}</span>
           <div
             role="radiogroup"
             aria-label="Group parts by"
@@ -257,7 +257,7 @@ export function Composer({
                         <span
                           className={`ds-chip font-[family-name:var(--font-code)] !font-medium ${picked ? "ds-chip-accent" : ""}`}
                         >
-                          {picked}/{hp.length}
+                          {picked}/{hp.length} picked
                         </span>
                         <span
                           className={`text-ink-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
@@ -371,9 +371,7 @@ export function Composer({
                       {counts.map(([k, n]) => (
                         <li key={k} className="ds-chip">
                           <span className="text-ink">{n}</span>{" "}
-                          {n === 1
-                            ? KIND_LABEL[k].one
-                            : KIND_LABEL[k].many.toLowerCase()}
+                          {n === 1 ? KIND_LABEL[k].one : KIND_LABEL[k].few}
                         </li>
                       ))}
                     </ul>
@@ -628,7 +626,7 @@ function GroupedSection({ ctx, kind, note }: { ctx: TypeCtx; kind: PartKind; not
                 <span className="min-w-0 truncate font-semibold">{h.name}</span>
                 <span className="flex shrink-0 items-center gap-2.5">
                   <span className={`ds-chip font-[family-name:var(--font-code)] !font-medium ${picked ? "ds-chip-accent" : ""}`}>
-                    {picked}/{items.length}
+                    {picked}/{items.length} picked
                   </span>
                   <span className={`text-ink-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}>
                     <ChevronIcon />

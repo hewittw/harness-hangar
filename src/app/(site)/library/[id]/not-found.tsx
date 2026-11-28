@@ -14,7 +14,7 @@ export default function HarnessNotFound() {
             It may have been deleted, or it belongs to another account.
           </p>
           <Link href="/library" className="ds-btn ds-btn-solid ds-btn-lg mt-8">
-            Back to your library <ArrowIcon />
+            Back to My harnesses <ArrowIcon />
           </Link>
         </div>
       </section>
