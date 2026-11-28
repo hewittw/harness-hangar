@@ -21,11 +21,13 @@ export const metadata = { title: "My harnesses · Hangar" };
 
 const linkCls = "font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-/** One quiet link in the "More you can do" line under the list (the top bar has the same pages). */
+/** One quiet link in the "More you can do" line under the list (the top bar has most of the same pages; on phones
+ * this is also where Starter packs lives, so the header button doesn't push the list down). */
 const MORE: { href: string; label: string; icon: ReactNode }[] = [
   { href: "/make", label: "Combine harnesses", icon: <LayersIcon /> },
   { href: "/skills/new", label: "Write a skill", icon: <KindIcon kind="skill" /> },
   { href: "/marketplace", label: "Browse the Marketplace", icon: <SparkIcon size={16} /> },
+  { href: "/library/starters", label: "Starter packs", icon: <RocketIcon /> },
 ];
 
 export default async function LibraryPage() {
@@ -51,7 +53,7 @@ export default async function LibraryPage() {
             Each harness is a saved Claude Code setup (rules, skills, tools and safety settings) you can install into any new folder.
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-3 self-start sm:self-auto">
+        <div className="hidden shrink-0 flex-wrap gap-3 self-start sm:flex sm:self-auto">
           <Link href="/library/starters" className="ds-btn ds-btn-glass ds-btn-lg">
             Starter packs
           </Link>
