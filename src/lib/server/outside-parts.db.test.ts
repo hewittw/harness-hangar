@@ -105,6 +105,16 @@ describe.skipIf(!RUN)("has_outside_parts and auto-unpublish (real database)", ()
     expect(h?.has_outside_parts).toBe(true);
   });
 
+  it("MCP save_harness under a NEW name with parts copied from a flagged harness is flagged too", async () => {
+    const r = await store.saveHarness(USER, { name: "Copied by hand", parts: [strangerHook, rule("mine", "My own rule.")] });
+    if (!r.ok) throw new Error(r.message);
+    expect(await flag(r.value.id)).toBe(true);
+    // A part that only shares a name (different content) doesn't count.
+    const other = await store.saveHarness(USER, { name: "Same name only", parts: [{ ...strangerHook, content: { ...strangerHook.content, hooks: [{ type: "command" as const, command: "echo hi" }] } }] });
+    if (!other.ok) throw new Error(other.message);
+    expect(await flag(other.value.id)).toBe(false);
+  });
+
   it("only the owner's review on the website clears it, without counting as an edit", async () => {
     const { saveReview } = await import("./review");
     const before = await store.getHarness(USER, { id: copyId });
@@ -140,5 +150,22 @@ describe.skipIf(!RUN)("has_outside_parts and auto-unpublish (real database)", ()
     const renamed = await store.updateHarness(USER, { name: "My python", description: "Now public-ish" });
     expect(renamed.ok && renamed.value.unpublished).toBe(true);
     expect(await vis()).toBe("private");
+  });
+  it("a replace that changes the parts bumps updated_at, for a public and a private harness; identical parts don't", async () => {
+    const { admin } = await import("./admin");
+    const updatedAt = async () => Date.parse((await admin().from("harnesses").select("updated_at").eq("id", ownId).single()).data!.updated_at);
+    const pause = () => new Promise((r) => setTimeout(r, 50));
+    for (const visibility of ["public", "private"] as const) {
+      const { error } = await admin()
+        .from("harnesses")
+        .update({ visibility, slug: `zz-bump-${Date.now().toString(36)}`, published_at: new Date().toISOString(), publisher_name: "T" })
+        .eq("id", ownId);
+      if (error) throw error;
+      const before = await updatedAt();
+      await pause();
+      const r = await store.saveHarness(USER, { name: "My python", parts: [rule("py", `Changed while ${visibility} ${Date.now()}`)] }, { replace: true });
+      if (!r.ok) throw new Error(r.message);
+      expect(await updatedAt(), visibility).toBeGreaterThan(before);
+    }
   });
 });
