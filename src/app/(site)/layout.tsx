@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { NavLinks } from "./nav-links";
@@ -25,21 +25,21 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
               </div>
             </Suspense>
             <ThemeToggle />
-            <Suspense fallback={<span className="h-8 w-8" />}>
-              <Show when="signed-in">
-                <span className="ml-1 grid h-8 w-8 place-items-center">
-                  <UserButton />
-                </span>
-              </Show>
-              <Show when="signed-out">
-                <SignInButton mode="modal">
-                  <button className="ds-btn ds-btn-ghost ds-btn-sm hidden sm:inline-flex">Sign in</button>
-                </SignInButton>
-                <SignUpButton mode="modal">
-                  <button className="ds-btn ds-btn-solid ds-btn-sm">Get started</button>
-                </SignUpButton>
-              </Show>
-            </Suspense>
+            {/* One account slot: signed out it holds "Sign in"; signed in the same slot holds your avatar (Sign out lives in its menu). */}
+            <div className="ml-1 flex min-w-8 items-center justify-end">
+              <Suspense fallback={<span className="h-8 w-8" />}>
+                <Show when="signed-in">
+                  <span className="grid h-8 w-8 place-items-center">
+                    <UserButton />
+                  </span>
+                </Show>
+                <Show when="signed-out">
+                  <SignInButton mode="modal">
+                    <button className="ds-btn ds-btn-solid ds-btn-sm">Sign in</button>
+                  </SignInButton>
+                </Show>
+              </Suspense>
+            </div>
           </div>
         </div>
         {/* Phones and small tablets: the nav gets its own row so the toggle and account button never get pushed off screen. */}

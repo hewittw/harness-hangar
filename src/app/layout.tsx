@@ -28,6 +28,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="ds">
         <ClerkProvider
+          // Explicit so the sign-in modal's "Sign up" link (and any redirect) stays on our own pages with the Hangar top bar.
+          signInUrl="/sign-in"
+          signUpUrl="/sign-up"
           signUpFallbackRedirectUrl="/welcome"
           appearance={{
             // Clerk follows the site's design tokens, so sign-in matches light and dark mode.

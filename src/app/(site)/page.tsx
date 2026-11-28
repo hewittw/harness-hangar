@@ -32,11 +32,14 @@ export default function Home() {
             <span className="ds-label !text-ink-2">Harness library for Claude Code</span>
           </div>
           <h1 className="ds-display mt-7 max-w-[12ch] !text-[clamp(44px,8.4vw,124px)]">
-            Launch your <span className="ds-brand-text">whole Claude.</span>
+            Your Claude setup,
+            <br />
+            <span className="ds-brand-text">in every project.</span>
           </h1>
           <p className="ds-lead mt-7 max-w-[56ch] !text-[clamp(17px,1.8vw,21px)] !text-ink-2">
-            Save the harness you already built: rules, skills, MCP servers, deny rules, hooks. Compose new ones from its parts.
-            Install it into any folder with one command.
+            Your whole Claude setup (rules, skills, MCP tools, permissions and hooks), saved once and installed into any new
+            project with one command.
+            <span className="mt-3 block font-medium text-ink">All your harnesses in one place.</span>
           </p>
           <Suspense fallback={<div className="mt-10 h-[52px]" />}>
             <div className="mt-10 flex flex-wrap items-center gap-3">
