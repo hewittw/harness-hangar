@@ -1,0 +1,157 @@
+[
+  {
+    "id": "start-here",
+    "title": "Start here",
+    "label": "Start here",
+    "description": "A few safe, useful first installs if you are new to Claude Code: get setup advice, keep your project notes current, and get an alert when Claude needs you.",
+    "slugs": [
+      "claude-code-setup",
+      "claude-md-management",
+      "notify-when-claude-needs-input-macos",
+      "superpowers",
+      "karpathy-claude-md",
+      "anthropic-pdf"
+    ]
+  },
+  {
+    "id": "official-anthropic",
+    "title": "Official from Anthropic",
+    "label": "Anthropic",
+    "description": "Skills, plugins, subagents, hooks and setups published by Anthropic itself.",
+    "slugs": [
+      "code-review-plugin",
+      "feature-dev",
+      "security-guidance",
+      "anthropic-docx",
+      "anthropic-xlsx",
+      "anthropic-pptx",
+      "anthropic-pdf",
+      "anthropic-skill-creator-skill",
+      "anthropic-mcp-builder",
+      "anthropic-code-explorer",
+      "protect-sensitive-files",
+      "claude-code-devcontainer"
+    ]
+  },
+  {
+    "id": "web-apps",
+    "title": "Building web apps",
+    "label": "Web apps",
+    "description": "Tools for designing, building, testing and shipping websites and web apps.",
+    "slugs": [
+      "anthropic-frontend-design-skill",
+      "anthropic-webapp-testing",
+      "vercel-react-best-practices",
+      "vercel-web-design-guidelines",
+      "vercel-plugin",
+      "supabase-plugin",
+      "voltagent-frontend-developer",
+      "typescript-lsp"
+    ]
+  },
+  {
+    "id": "data-research",
+    "title": "Data and research",
+    "label": "Data & research",
+    "description": "Read papers, explore datasets, analyze spreadsheets and pull information from the web.",
+    "slugs": [
+      "anthropic-xlsx",
+      "huggingface-papers",
+      "huggingface-datasets",
+      "voltagent-data-scientist",
+      "voltagent-research-analyst",
+      "mcp-fetch",
+      "firecrawl-plugin"
+    ]
+  },
+  {
+    "id": "docs-office",
+    "title": "Docs and office files",
+    "label": "Docs & files",
+    "description": "Create and edit Word documents, spreadsheets, slide decks and PDFs, and keep written docs in shape.",
+    "slugs": [
+      "anthropic-docx",
+      "anthropic-xlsx",
+      "anthropic-pptx",
+      "anthropic-pdf",
+      "anthropic-doc-coauthoring",
+      "anthropic-theme-factory"
+    ]
+  },
+  {
+    "id": "safety-first",
+    "title": "Safety first",
+    "label": "Safety",
+    "description": "Guardrails that stop risky commands, protect sensitive files and review code for security problems before it ships.",
+    "slugs": [
+      "protect-sensitive-files",
+      "claude-code-safety-net",
+      "security-guidance",
+      "claude-security",
+      "block-no-verify",
+      "trailofbits-insecure-defaults",
+      "anthropic-settings-bash-sandbox",
+      "claude-code-devcontainer"
+    ]
+  },
+  {
+    "id": "design",
+    "title": "Design",
+    "label": "Design",
+    "description": "Better-looking interfaces, design systems, themes and visual assets.",
+    "slugs": [
+      "anthropic-frontend-design-skill",
+      "anthropic-canvas-design",
+      "anthropic-theme-factory",
+      "vercel-web-design-guidelines",
+      "figma-plugin",
+      "voltagent-ui-designer",
+      "playground"
+    ]
+  },
+  {
+    "id": "devops-cloud",
+    "title": "DevOps and cloud",
+    "label": "DevOps & cloud",
+    "description": "Deploy, monitor and run your apps in the cloud, from Kubernetes to serverless.",
+    "slugs": [
+      "vercel-deploy-to-vercel",
+      "cloudflare-plugin",
+      "voltagent-devops-engineer",
+      "voltagent-kubernetes-specialist",
+      "voltagent-terraform-engineer",
+      "wshobson-incident-responder",
+      "datadog-plugin",
+      "sentry-plugin"
+    ]
+  },
+  {
+    "id": "writing",
+    "title": "Writing",
+    "label": "Writing",
+    "description": "Draft, co-author and polish documents, internal updates and docs.",
+    "slugs": [
+      "anthropic-doc-coauthoring",
+      "anthropic-internal-comms",
+      "vercel-writing-guidelines",
+      "voltagent-documentation-engineer",
+      "mattpocock-to-spec"
+    ]
+  },
+  {
+    "id": "code-quality",
+    "title": "Code review and testing",
+    "label": "Review & tests",
+    "description": "Reviewers, test-first workflows and checks that catch bugs before your users do.",
+    "slugs": [
+      "code-review-plugin",
+      "pr-review-toolkit",
+      "superpowers-test-driven-development",
+      "superpowers-systematic-debugging",
+      "tdd-guard",
+      "anthropic-silent-failure-hunter",
+      "stop-until-tests-pass",
+      "coderabbit-plugin"
+    ]
+  }
+]
