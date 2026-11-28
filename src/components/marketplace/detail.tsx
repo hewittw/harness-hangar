@@ -36,7 +36,7 @@ export function ItemDetail({ item, variant, titleId }: { item: MarketplaceItem; 
         <div className="flex flex-wrap items-center gap-2">
           <span className="ds-chip">{kindLabel(item.kind)}</span>
           {item.official && (
-            <span className="ds-chip ds-chip-accent">
+            <span className="ds-chip ds-chip-accent mk-chip-official">
               <CheckBadgeIcon size={13} /> Official
             </span>
           )}

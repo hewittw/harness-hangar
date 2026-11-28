@@ -31,6 +31,10 @@
   text-shadow: 0 2px 18px rgb(10 18 38 / 0.45), 0 1px 2px rgb(10 18 38 / 0.35);
 }
 
+/* The "Official" chip: ds-chip-accent text is a bit under 4.5:1 on its tint in light mode, so mix the accent toward ink
+   (darker on light, lighter on dark) until it passes. */
+.mk-chip-official { color: color-mix(in oklab, var(--accent) 78%, var(--ink)); }
+
 /* ---------- hearts ---------- */
 .mk-heart-btn.mk-heart-on { color: var(--g3); border-color: color-mix(in oklab, var(--g3) 40%, var(--edge)); }
 [data-palette="mono"] .mk-heart-btn.mk-heart-on { color: var(--danger); }
