@@ -639,7 +639,7 @@
       "web",
       "testing"
     ],
-    "official": true,
+    "official": false,
     "install": {
       "method": "skill_folder",
       "commands": [
@@ -662,7 +662,7 @@
       "web",
       "dev"
     ],
-    "official": true,
+    "official": false,
     "install": {
       "method": "skill_folder",
       "commands": [
@@ -685,7 +685,7 @@
       "mobile",
       "dev"
     ],
-    "official": true,
+    "official": false,
     "install": {
       "method": "skill_folder",
       "commands": [
@@ -732,7 +732,7 @@
       "writing",
       "docs"
     ],
-    "official": true,
+    "official": false,
     "install": {
       "method": "skill_folder",
       "commands": [
@@ -900,7 +900,7 @@
       "web",
       "testing"
     ],
-    "official": true,
+    "official": false,
     "install": {
       "method": "plugin",
       "commands": [
@@ -930,7 +930,7 @@
       "method": "plugin",
       "commands": [
         "/plugin marketplace add huggingface/skills",
-        "/plugin install hf-cli@huggingface/skills"
+        "/plugin install hf-cli@huggingface-skills"
       ],
       "notes": "Other Hugging Face skills can then be added with the hf CLI: hf skills add <skill-name>."
     },
@@ -6038,7 +6038,35 @@
     "official": true,
     "install": {
       "method": "copy",
-      "notes": "Copy the JSON into a settings file. Anthropic marks these as community-maintained starting points. Test locally in settings.json first; some keys only take effect in managed (organization) settings."
+      "config": {
+        "permissions": {
+          "disableBypassPermissionsMode": "disable",
+          "ask": [
+            "Bash"
+          ],
+          "deny": [
+            "WebSearch",
+            "WebFetch"
+          ]
+        },
+        "allowManagedPermissionRulesOnly": true,
+        "allowManagedHooksOnly": true,
+        "strictKnownMarketplaces": [],
+        "sandbox": {
+          "autoAllowBashIfSandboxed": false,
+          "excludedCommands": [],
+          "network": {
+            "allowUnixSockets": [],
+            "allowAllUnixSockets": false,
+            "allowLocalBinding": false,
+            "allowedDomains": [],
+            "httpProxyPort": null,
+            "socksProxyPort": null
+          },
+          "enableWeakerNestedSandbox": false
+        }
+      },
+      "notes": "This JSON is the whole settings file. Copy it into .claude/settings.json. Anthropic calls these community-maintained starting points. Some keys, like the managed-only ones, only take effect in organization (managed) settings."
     },
     "verified_at": "2026-11-27"
   },
@@ -6081,7 +6109,25 @@
     "official": true,
     "install": {
       "method": "copy",
-      "notes": "Copy the JSON into a settings file and add any domains you need to the allowlist. Anthropic marks these as community-maintained starting points. Test locally in settings.json first; some keys only take effect in managed (organization) settings."
+      "config": {
+        "allowManagedPermissionRulesOnly": true,
+        "sandbox": {
+          "enabled": true,
+          "autoAllowBashIfSandboxed": false,
+          "allowUnsandboxedCommands": false,
+          "excludedCommands": [],
+          "network": {
+            "allowUnixSockets": [],
+            "allowAllUnixSockets": false,
+            "allowLocalBinding": false,
+            "allowedDomains": [],
+            "httpProxyPort": null,
+            "socksProxyPort": null
+          },
+          "enableWeakerNestedSandbox": false
+        }
+      },
+      "notes": "This JSON is the whole settings file. Copy it into .claude/settings.json and add any domains you need to allowedDomains. Anthropic calls these community-maintained starting points. Some keys only take effect in organization (managed) settings."
     },
     "verified_at": "2026-11-27"
   },
@@ -6128,9 +6174,9 @@
     "install": {
       "method": "copy",
       "commands": [
-        "curl -o CLAUDE.md https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md"
+        "curl -o CLAUDE.md https://raw.githubusercontent.com/multica-ai/andrej-karpathy-skills/main/CLAUDE.md"
       ],
-      "notes": "This overwrites CLAUDE.md. To add to an existing file, use >> instead. It can also be installed as a plugin: /plugin marketplace add forrestchang/andrej-karpathy-skills, then /plugin install andrej-karpathy-skills@karpathy-skills."
+      "notes": "This overwrites CLAUDE.md. To add to an existing file, use >> instead. It can also be installed as a plugin: /plugin marketplace add multica-ai/andrej-karpathy-skills, then /plugin install andrej-karpathy-skills@karpathy-skills."
     },
     "verified_at": "2026-11-27"
   },
@@ -6178,7 +6224,7 @@
       "method": "plugin",
       "commands": [
         "claude plugin marketplace add glittercowboy/taches-cc-resources",
-        "claude plugin install taches-cc-resources"
+        "claude plugin install taches-cc-resources@taches-cc-resources"
       ]
     },
     "verified_at": "2026-11-27"

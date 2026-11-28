@@ -95,7 +95,13 @@ export const catalogEntrySchema = z
     /** SPDX id, only when the license was seen at the source. */
     license: z.string().min(1).max(40).optional(),
     tags: z.array(z.enum(CATALOG_TAGS)).min(1).max(5),
-    /** True only when published by Anthropic or by the vendor of the service itself. */
+    /**
+     * True only when the publisher is Anthropic, the Model Context Protocol project
+     * (modelcontextprotocol org), or the company that makes the product or service the
+     * entry connects to or is about (Linear's server for Linear, Exa's server for the Exa API).
+     * A project whose only "product" is the entry itself (Serena, GitMCP, DBHub) is not
+     * official, and neither is a vendor's general advice that isn't about its own product.
+     */
     official: z.boolean(),
     install: catalogInstallSchema,
     verified_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

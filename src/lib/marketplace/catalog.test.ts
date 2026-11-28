@@ -69,6 +69,21 @@ describe("marketplace catalog data", () => {
       for (const c of e.install.commands ?? []) expect(c, e.slug).toMatch(/^(\/plugin |claude plugin )/);
     }
   });
+
+  it("plugin install commands name a marketplace (name@marketplace, not owner/repo)", () => {
+    for (const e of getCatalog()) {
+      for (const c of e.install.commands ?? []) {
+        const m = c.match(/^(?:\/plugin|claude plugin) install (\S+)/);
+        if (m) expect(m[1], e.slug).toMatch(/^[\w.-]+@[\w.-]+$/);
+      }
+    }
+  });
+
+  it("copy installs give the user something to copy", () => {
+    for (const e of getCatalog().filter((x) => x.install.method === "copy")) {
+      expect(Boolean(e.install.commands?.length || e.install.config), e.slug).toBe(true);
+    }
+  });
 });
 
 describe("marketplace collections", () => {
