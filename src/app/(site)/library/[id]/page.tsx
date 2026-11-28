@@ -93,9 +93,15 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
               </a>
             )}
           </nav>
-          <Link href={`/skills/new?to=${h.id}`} className="ds-btn ds-btn-glass ds-btn-sm mt-4">
-            <PlusIcon /> Add a skill
-          </Link>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href={`/skills/new?to=${h.id}`} className="ds-btn ds-btn-glass ds-btn-sm">
+              <PlusIcon /> Add a skill
+            </Link>
+            {/* Always here, not only when there's something new: remove parts or reword rules at any time. */}
+            <Link href={`/library/${h.id}/review`} className="ds-btn ds-btn-glass ds-btn-sm" title="Remove parts or reword rules">
+              <PencilIcon /> Review parts
+            </Link>
+          </div>
           <HarnessNotices id={h.id} name={h.name} notice={notices.get(h.id)} />
         </div>
 
