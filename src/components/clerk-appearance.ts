@@ -24,18 +24,19 @@ export const authAppearance = {
     formFieldInput: {
       height: "44px",
       backgroundColor: "var(--sunken)",
-      boxShadow: "0 0 0 1px var(--hairline-2) !important",
+      boxShadow: "0 0 0 1px var(--control-line) !important",
       "&:focus": { backgroundColor: "var(--raised)", boxShadow: "0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft) !important" },
     },
     formButtonPrimary: {
       height: "44px",
       border: 0,
       borderRadius: "999px",
-      color: "#fff",
+      color: "var(--on-brand)",
       fontSize: "15px",
       fontWeight: 600,
-      textShadow: "0 1px 1px rgb(0 0 0 / 0.15)",
-      backgroundImage: "var(--brand)",
+      textShadow: "var(--on-brand-shadow)",
+      // --brand-strong, not --brand: white text needs 4.5:1 on every stop of the gradient.
+      backgroundImage: "var(--brand-strong)",
       backgroundSize: "160% 100%",
       backgroundPosition: "0% 50%",
       backgroundOrigin: "border-box",

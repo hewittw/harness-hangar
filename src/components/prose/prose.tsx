@@ -71,8 +71,8 @@ export function Stage({ n, title, time, last, children }: { n: number; title: st
         />
       )}
       <span
-        className="relative z-10 grid h-11 w-11 place-items-center rounded-full font-[family-name:var(--font-code)] text-[12.5px] text-white sm:h-14 sm:w-14 sm:text-[13px]"
-        style={{ background: "var(--brand)", boxShadow: "0 0 0 5px var(--canvas), 0 0 24px color-mix(in oklab, var(--g3) 55%, transparent)" }}
+        className="relative z-10 grid h-11 w-11 place-items-center rounded-full font-[family-name:var(--font-code)] text-[12.5px] text-[var(--on-brand)] sm:h-14 sm:w-14 sm:text-[13px]"
+        style={{ background: "var(--brand-strong)", boxShadow: "0 0 0 5px var(--canvas), 0 0 24px color-mix(in oklab, var(--g3) 55%, transparent)" }}
       >
         {String(n).padStart(2, "0")}
       </span>

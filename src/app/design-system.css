@@ -13,10 +13,12 @@
   --raised: #ffffff;
   --sunken: #f3f5fa;
   --ink: #0a1226;
-  --ink-2: rgb(10 18 38 / 0.68);
-  --ink-3: rgb(10 18 38 / 0.6);
+  --ink-2: rgb(10 18 38 / 0.72);
+  --ink-3: rgb(10 18 38 / 0.64);
   --hairline: rgb(10 18 38 / 0.08);
   --hairline-2: rgb(10 18 38 / 0.15);
+  /* Outline of form controls: 3:1 against the canvas and the sunken field fill (WCAG 1.4.11). */
+  --control-line: rgb(10 18 38 / 0.47);
   --glass: rgb(255 255 255 / 0.7);
   --glass-strong: rgb(255 255 255 / 0.86);
   --edge: rgb(10 18 38 / 0.1);
@@ -28,9 +30,10 @@
   --planet: #f6f8fc;
   --mesh-opacity: 0.9;
   --noise-opacity: 0.035;
-  --ok: #067a52;
-  --warn: #8a5a00;
-  --danger: #c4282d;
+  /* Status colors stay 4.5:1 on their own 12% tint over canvas-2 (chips). */
+  --ok: #03704b;
+  --warn: #885903;
+  --danger: #be1c27;
 }
 
 [data-theme="dark"] {
@@ -44,6 +47,7 @@
   --ink-3: rgb(243 244 248 / 0.58);
   --hairline: rgb(255 255 255 / 0.07);
   --hairline-2: rgb(255 255 255 / 0.13);
+  --control-line: rgb(255 255 255 / 0.36);
   --glass: rgb(12 14 23 / 0.6);
   --glass-strong: rgb(12 14 23 / 0.82);
   --edge: rgb(255 255 255 / 0.08);
@@ -61,6 +65,13 @@
 }
 
 /* ---------- palettes (brand gradient + one accent) ---------- */
+/*
+ * Contrast (WCAG 2.2 AA), checked for every stop, since text can sit on any part of a gradient:
+ * --g1..--g5  the palette itself: glows, mesh, rails. Never put text on these.
+ * --b1..--b4  deeper stops behind button and chip text (--on-brand): each stop >= 4.5:1.
+ * --t1..--t4  gradient headline text on the canvas (.ds-brand-text, large text): each stop >= 3:1.
+ * --accent    text, links and focus rings: >= 4.5:1 on the canvas and on its own soft tint.
+ */
 :root,
 [data-palette="ignition"] {
   --g1: #ffb547;
@@ -69,14 +80,22 @@
   --g4: #7a5cff;
   --g5: #2b6bff;
   --accent: #ff5b1f;
+  --b1: #bd5805;
+  --b2: #d24201;
+  --b3: #e40273;
+  --b4: #7657fa;
 }
 [data-palette="aurora"] {
   --g1: #43e8d8;
   --g2: #2bb8ff;
-  --g3: #4f6bff;
+  --g3: #5371ff;
   --g4: #9b5cff;
   --g5: #ff6bd5;
-  --accent: #4f6bff;
+  --accent: #6083ff;
+  --b1: #038379;
+  --b2: #017cb2;
+  --b3: #4b66f9;
+  --b4: #8f4ef1;
 }
 [data-palette="mono"] {
   --g1: #e9ecf4;
@@ -85,19 +104,52 @@
   --g4: #4a5163;
   --g5: #1e2230;
   --accent: #7d8597;
+  --b1: #73757c;
+  --b2: #6f7584;
+  --b3: #6d7587;
+  --b4: #4a5163;
+}
+:root,
+[data-palette] {
+  --on-brand: #fff;
+  --on-brand-shadow: 0 1px 1px rgb(0 0 0 / 0.15);
+  --t1: var(--g1);
+  --t2: var(--g2);
+  --t3: var(--g3);
+  --t4: var(--g4);
 }
 [data-theme="light"][data-palette="ignition"],
 [data-palette="ignition"] [data-theme="light"],
 [data-theme="light"]:not([data-palette]) {
-  --accent: #c2410c;
+  --accent: #af3802;
+  --t1: #e26b05;
+  --t2: #f95516;
+}
+[data-theme="light"][data-palette="aurora"],
+[data-palette="aurora"] [data-theme="light"] {
+  --accent: #3b50e4;
+  --t1: #079e92;
+  --t2: #0196d6;
 }
 [data-theme="light"][data-palette="mono"],
 [data-palette="mono"] [data-theme="light"] {
   --accent: #0a1226;
+  --t1: #8b8d95;
+  --t2: #868d9c;
+  /* The mono mesh is grey to charcoal: keep it faint so ink text over the hero stays readable. */
+  --mesh-opacity: 0.4;
 }
 [data-theme="dark"][data-palette="mono"],
 [data-palette="mono"] [data-theme="dark"] {
   --accent: #f3f4f8;
+  /* Silver button with ink text (white text on silver can't reach 4.5:1). */
+  --b1: #e9ecf4;
+  --b2: #b9c0d0;
+  --b3: #a3abbd;
+  --b4: #8a93a6;
+  --on-brand: #0a1226;
+  --on-brand-shadow: none;
+  --t4: #6f778a;
 }
 
 :root,
@@ -106,6 +158,9 @@
   --accent-soft: color-mix(in oklab, var(--accent) 13%, transparent);
   --accent-line: color-mix(in oklab, var(--accent) 50%, transparent);
   --brand: linear-gradient(100deg, var(--g1) 0%, var(--g2) 28%, var(--g3) 58%, var(--g4) 100%);
+  /* Same shape as --brand, deep enough for --on-brand text at every stop. Use this behind text. */
+  --brand-strong: linear-gradient(100deg, var(--b1) 0%, var(--b2) 28%, var(--b3) 58%, var(--b4) 100%);
+  --brand-text: linear-gradient(100deg, var(--t1) 0%, var(--t2) 28%, var(--t3) 58%, var(--t4) 100%);
   --brand-soft: linear-gradient(100deg, color-mix(in oklab, var(--g2) 18%, transparent), color-mix(in oklab, var(--g4) 18%, transparent));
 }
 
@@ -190,7 +245,7 @@
     letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3);
   }
   .ds-mono { font-family: var(--font-code); font-size: 13px; letter-spacing: 0; }
-  .ds-brand-text { background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ds-brand-text { background: var(--brand-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .ds-fade-text {
     background: linear-gradient(180deg, var(--ink) 35%, color-mix(in oklab, var(--ink) 45%, transparent) 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -219,9 +274,9 @@
   .ds-btn-brand {
     isolation: isolate; will-change: transform; /* own layer: always painted above the animated hero */
     border: 0; background-origin: border-box; background-repeat: no-repeat;
-    color: #fff; background-image: var(--brand); background-size: 160% 100%; background-position: 0% 50%;
+    color: var(--on-brand); background-image: var(--brand-strong); background-size: 160% 100%; background-position: 0% 50%;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 12px 32px -10px color-mix(in oklab, var(--g3) 70%, transparent);
-    text-shadow: 0 1px 1px rgb(0 0 0 / 0.15);
+    text-shadow: var(--on-brand-shadow);
   }
   .ds-btn-brand:hover:not(:disabled) { background-position: 100% 50%; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 18px 44px -12px color-mix(in oklab, var(--g3) 80%, transparent); }
   .ds-btn-glass {
@@ -307,11 +362,12 @@
   /* ---------- form ---------- */
   .ds-input {
     width: 100%; height: 44px; padding: 0 14px; border-radius: var(--r-md); color: var(--ink);
-    background: var(--sunken); border: 1px solid var(--hairline); font: 500 15.5px/1 var(--font-text);
+    background: var(--sunken); border: 1px solid var(--control-line); font: 500 15.5px/1 var(--font-text);
     transition: border-color var(--dur), box-shadow var(--dur), background var(--dur);
   }
   .ds-input::placeholder { color: var(--ink-3); }
-  .ds-input:focus { outline: none; background: var(--raised); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  /* Focus: a solid 2px accent edge (border + 1px ring) inside the soft halo, so it reads at a glance. */
+  .ds-input:focus { outline: none; background: var(--raised); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 5px var(--accent-soft); }
   .ds-field { display: flex; flex-direction: column; gap: 8px; }
   .ds-field > span { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
   .ds-check { width: 17px; height: 17px; accent-color: var(--accent); }
@@ -321,7 +377,7 @@
     display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; white-space: nowrap;
     font: 600 12px/1 var(--font-text); color: var(--ink-2); background: var(--sunken); border: 1px solid var(--hairline);
   }
-  .ds-chip-brand { color: #fff; background: var(--brand); border-color: transparent; }
+  .ds-chip-brand { color: var(--on-brand); background: var(--brand-strong); border-color: transparent; }
   .ds-chip-accent { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); }
   .ds-chip-ok { color: var(--ok); background: color-mix(in oklab, var(--ok) 12%, transparent); border-color: color-mix(in oklab, var(--ok) 35%, transparent); }
   .ds-chip-danger { color: var(--danger); background: color-mix(in oklab, var(--danger) 11%, transparent); border-color: color-mix(in oklab, var(--danger) 35%, transparent); }
