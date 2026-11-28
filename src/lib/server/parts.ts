@@ -14,7 +14,8 @@ import { planPartChange, plainFindings, plainSaveMessage, SCAN_FAILED_MESSAGE } 
 export type AddPartTarget = { harnessId: string } | { newName: string; description?: string };
 
 export type AddPartResult =
-  | Result<{ harnessId: string; harnessName: string; created: boolean }>
+  /** unpublished: the harness was shared and is private again because it changed (#57, UNPUBLISHED_NOTICE). */
+  | Result<{ harnessId: string; harnessName: string; created: boolean; unpublished: boolean }>
   /** Leak-scan refusal: `findings` are plain-words lines that never repeat the flagged value. */
   | { ok: false; message: string; findings: string[] };
 
@@ -94,7 +95,7 @@ async function save(
   if (findings.length) return { ok: false, message: SCAN_FAILED_MESSAGE, findings: plainFindings(findings) };
   const r = await saveHarness(userId, input, opts);
   if (!r.ok) return { ok: false, message: plainSaveMessage(r.message) };
-  return { ok: true, value: { harnessId: r.value.id, harnessName: input.name, created } };
+  return { ok: true, value: { harnessId: r.value.id, harnessName: input.name, created, unpublished: r.value.unpublished } };
 }
 
 function strip(p: PartInput): PartInput {

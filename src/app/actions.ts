@@ -75,10 +75,11 @@ export async function composeHarness(input: {
     return { error: message, conflicts: r.conflicts };
   }
   revalidatePath("/library");
-  redirect(`/library/${r.value.id}`);
+  redirect(`/library/${r.value.id}${r.value.unpublished ? "?unpublished=1" : ""}`);
 }
 
-export type HarnessDetailsState = { ok?: boolean; error?: string; findings?: string[]; savedAt?: number };
+/** unpublished: the harness was shared and is private again because its name or description changed (#57). */
+export type HarnessDetailsState = { ok?: boolean; error?: string; findings?: string[]; savedAt?: number; unpublished?: boolean };
 
 /**
  * Rename a harness and/or change its description from the website. Goes through updateHarness, so the
@@ -93,6 +94,7 @@ export async function updateHarnessDetails(_prev: HarnessDetailsState, formData:
   if (!UUID.test(id)) return { error: "That harness isn't valid. Reload the page and try again." };
   if (!name) return { error: "Give the harness a name." };
 
+  let unpublished = false;
   try {
     const current = await getHarnessMeta(userId, id);
     if (!current) return { error: "This harness no longer exists. Go back to My harnesses." };
@@ -126,13 +128,14 @@ export async function updateHarnessDetails(_prev: HarnessDetailsState, formData:
       if (r.message.startsWith("No harness named")) return { error: "This harness no longer exists. Go back to My harnesses." };
       return { error: r.message };
     }
+    unpublished = r.value.unpublished;
   } catch (e) {
     console.error("updateHarnessDetails", e);
     return { error: "Hangar hit a database error. Nothing was changed. Try again in a minute." };
   }
   revalidatePath("/library");
   revalidatePath(`/library/${id}`);
-  return { ok: true, savedAt: Date.now() };
+  return { ok: true, savedAt: Date.now(), unpublished };
 }
 
 /** Current name and description of one of the user's harnesses (RLS read, also filtered by user). */

@@ -12,7 +12,7 @@ import { defaultPublisherName, type ShareReview } from "@/lib/marketplace/commun
  */
 
 export type ReviewState =
-  | { ok: true; review: ShareReview & { name: string; description: string | null }; defaultName: string }
+  | { ok: true; review: ShareReview & { name: string; description: string | null; version: string }; defaultName: string }
   | { ok: false; message: string };
 
 export async function getShareReview(harnessId: string): Promise<ReviewState> {
@@ -28,13 +28,14 @@ export async function getShareReview(harnessId: string): Promise<ReviewState> {
   }
 }
 
-export type ShareState = { ok: true; slug: string; publisherName: string } | { ok: false; message: string; findings?: string[] };
+export type ShareState = { ok: true; slug: string; publisherName: string } | { ok: false; message: string; findings?: string[]; changed?: boolean };
 
-export async function shareToMarketplace(harnessId: string, displayName: string): Promise<ShareState> {
+/** version: review.version from getShareReview, so only the version the owner reviewed is shared. */
+export async function shareToMarketplace(harnessId: string, displayName: string, version: string): Promise<ShareState> {
   const { userId } = await auth();
   if (!userId) return { ok: false, message: "Sign in again to share this harness." };
   try {
-    const r = await shareHarness(userId, String(harnessId), displayName);
+    const r = await shareHarness(userId, String(harnessId), displayName, version);
     if (r.ok) refresh(String(harnessId));
     return r;
   } catch (e) {
@@ -44,11 +45,12 @@ export async function shareToMarketplace(harnessId: string, displayName: string)
 }
 
 /** The owner checked the hooks and allow rules a save added to a shared harness, and keeps them public. */
-export async function keepSharedChanges(harnessId: string): Promise<ShareState> {
+/** version: the harness's updated_at when the page showed the changes. */
+export async function keepSharedChanges(harnessId: string, version: string): Promise<ShareState> {
   const { userId } = await auth();
   if (!userId) return { ok: false, message: "Sign in again to change this harness." };
   try {
-    const r = await confirmSharedChanges(userId, String(harnessId));
+    const r = await confirmSharedChanges(userId, String(harnessId), version);
     if (r.ok) revalidatePath(`/library/${String(harnessId)}`);
     return r;
   } catch (e) {

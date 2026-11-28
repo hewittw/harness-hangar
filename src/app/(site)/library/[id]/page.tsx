@@ -14,6 +14,7 @@ import { EditForm } from "./edit-form";
 import { DeleteZone } from "./delete-zone";
 import { HarnessNotices } from "../notices";
 import { ShareZone } from "./share-zone";
+import { UnpublishedNotice } from "@/components/unpublished-notice";
 import { getSharing } from "@/lib/server/community";
 import { newSinceShared } from "@/lib/marketplace/community";
 import { siteUrl } from "@/lib/site";
@@ -32,8 +33,8 @@ const INSTALLS_TO: Record<PartKind, string> = {
 
 type Part<K extends PartKind> = Extract<StoredPart, { kind: K }>;
 
-export default async function HarnessPage({ params }: PageProps<"/library/[id]">) {
-  const { id } = await params;
+export default async function HarnessPage({ params, searchParams }: PageProps<"/library/[id]">) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { db, userId } = await userDb();
   const [h, notices, sharing] = await Promise.all([
@@ -102,6 +103,8 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
             </Link>
           </div>
           <HarnessNotices id={h.id} name={h.name} notice={notices.get(h.id)} />
+          {/* #57: a save (here: Combine with "Replace") made this shared harness private again. */}
+          {sp.unpublished === "1" && !sharing?.public && <UnpublishedNotice harnessId={h.id} className="mt-4" />}
         </div>
 
         <section className="ds-glow relative overflow-hidden p-5 sm:p-7" style={{ boxShadow: "var(--shadow-pop)" }} aria-labelledby="launch-title">
@@ -234,6 +237,7 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
           <div className="relative">
             <ShareZone
               harnessId={h.id}
+              version={h.updated_at}
               origin={siteUrl()}
               shared={sharing?.public && sharing.slug ? { slug: sharing.slug, publisherName: sharing.publisherName ?? "Anonymous" } : null}
               changed={sharing?.public ? newSinceShared(h.parts, sharing.sharedRisky) : null}

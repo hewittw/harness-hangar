@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PartInput } from "./harness";
-import { describeAllowRule, describeHook, describeMcpServer, hookWhen, mcpServerWrites, strangerCaution, strangerReview, strangerReviewSteps } from "./stranger-review";
+import { describeAllowRule, describeHook, describeMcpServer, hookWhen, mcpServerWrites, needsStrangerReview, strangerCaution, strangerReview, strangerReviewSteps } from "./stranger-review";
 import { installInstructions } from "./install-safety";
 
 const parts: PartInput[] = [
@@ -166,5 +166,16 @@ describe("stranger install instructions", () => {
     expect(theirs.join("\n")).toContain("Hooks, MCP servers and allow rules: ask about each one on its own");
     expect(theirs.join("\n")).not.toContain("Show every MCP server command or URL and get an explicit yes");
     expect(installInstructions({ update: true, stranger: { count: 1 } }).join("\n")).toContain("stranger_review.items");
+  });
+});
+
+describe("needsStrangerReview (#56)", () => {
+  it("follows has_outside_parts, not the harness's source", () => {
+    expect(needsStrangerReview({ has_outside_parts: true })).toBe(true);
+    // Combined, guided or re-saved from a Marketplace copy: the source changed, the flag didn't.
+    expect(needsStrangerReview({ has_outside_parts: true, source: "compose" } as { has_outside_parts: boolean })).toBe(true);
+    expect(needsStrangerReview({ has_outside_parts: false })).toBe(false);
+    expect(needsStrangerReview({ has_outside_parts: null })).toBe(false);
+    expect(needsStrangerReview({})).toBe(false);
   });
 });

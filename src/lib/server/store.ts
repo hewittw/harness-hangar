@@ -1,4 +1,5 @@
 import "server-only";
+import { revalidateTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { admin } from "./admin";
 import { hashToken, looksLikeToken } from "../tokens";
@@ -9,6 +10,7 @@ import { checkStorageBudget, harnessesFullMessage, saveLimitMessage, secondsUnti
 import { siteUrl } from "../site";
 import { underRateLimit, userStorageBytes } from "./usage";
 import { harnessNameTaken, harnessNotFound, planUpdate, type UpdateHarnessInput } from "../manage";
+import { COMMUNITY_TAG } from "../marketplace/community";
 
 /**
  * Data access for trusted server code (MCP route, server actions).
@@ -27,7 +29,15 @@ export type HarnessSummary = {
   counts: Record<PartKind, number>;
 };
 
-export type HarnessDetail = Omit<HarnessSummary, "counts"> & { parts: StoredPart[] };
+export type HarnessDetail = Omit<HarnessSummary, "counts"> & {
+  parts: StoredPart[];
+  /**
+   * Parts of it were written by someone else (a Marketplace copy, or combined from one), and the owner hasn't
+   * accepted them on the review page yet (#56). get_harness then gives the one-at-a-time stranger review.
+   * Kept by the save_harness database function: Combine, the guide and re-saves never clear it.
+   */
+  has_outside_parts: boolean;
+};
 
 export type Result<T> = { ok: true; value: T } | { ok: false; message: string };
 
@@ -94,7 +104,7 @@ export async function saveHarness(
   userId: string,
   input: HarnessInput,
   opts: { replace?: boolean; source?: HarnessSource; composedFrom?: string[] } = {},
-): Promise<Result<{ id: string; replaced: boolean }>> {
+): Promise<Result<{ id: string; replaced: boolean; unpublished: boolean }>> {
   const seen = new Set<string>();
   const dupes = new Set<string>();
   for (const p of input.parts) {
@@ -123,7 +133,8 @@ export async function saveHarness(
   // Counted only once the upload is valid, so fixing scan findings doesn't burn the quota.
   if (!(await underRateLimit(userId, "save"))) return { ok: false, message: saveLimitMessage(secondsUntilReset("save")) };
 
-  const existing = await findHarnessId(userId, input.name);
+  const found = await findHarness(userId, input.name);
+  const existing = found?.id ?? null;
   if (!existing) {
     const { count, error: countError } = await admin()
       .from("harnesses")
@@ -165,13 +176,40 @@ export async function saveHarness(
     console.error("save_harness rpc failed", error);
     return { ok: false, message: "The database rejected the save. Nothing was saved. Try again; if it keeps failing, tell the user." };
   }
-  return { ok: true, value: { id: data as string, replaced: Boolean(existing) } };
+  const id = data as string;
+  return { ok: true, value: { id, replaced: Boolean(existing), unpublished: found?.visibility === "public" && (await becamePrivate(userId, id)) } };
 }
 
-async function findHarnessId(userId: string, name: string): Promise<string | null> {
-  const { data, error } = await admin().from("harnesses").select("id").eq("user_id", userId).eq("name", name).maybeSingle();
+async function findHarness(userId: string, name: string): Promise<{ id: string; visibility: string } | null> {
+  const { data, error } = await admin().from("harnesses").select("id, visibility").eq("user_id", userId).eq("name", name).maybeSingle();
   if (error) fail("find harness", error);
-  return data?.id ?? null;
+  return data ?? null;
+}
+
+/**
+ * After a save to a harness that was shared: whether the database made it private (#57: save_harness and the
+ * harnesses_unpublish_on_edit trigger do that whenever its content changes). If so, the Marketplace list stops
+ * showing it right away. Callers tell the user with UNPUBLISHED_NOTICE.
+ */
+async function becamePrivate(userId: string, id: string): Promise<boolean> {
+  const { data, error } = await admin().from("harnesses").select("visibility").eq("user_id", userId).eq("id", id).maybeSingle();
+  if (error) {
+    console.error("check visibility", error);
+    return false;
+  }
+  const unpublished = data?.visibility === "private";
+  if (unpublished) {
+    try {
+      revalidateTag(COMMUNITY_TAG, { expire: 0 });
+    } catch (e) {
+      // Outside a request (scripts, tests) there is no cache to clear; the list's own 60-second life still applies.
+      // Note: in the MCP route the reply streams, so Next has already flushed this request's revalidations by the
+      // time a tool runs; there the cached list card may linger up to a minute. The harness page and its parts
+      // are private at once either way (they're read fresh, through the anon RLS policies).
+      console.error("revalidate community list", e instanceof Error ? e.message : e);
+    }
+  }
+  return unpublished;
 }
 
 export async function listHarnesses(userId: string, db: SupabaseClient = admin()): Promise<HarnessSummary[]> {
@@ -193,13 +231,13 @@ export async function getHarness(
   by: { name: string } | { id: string },
   db: SupabaseClient = admin(),
 ): Promise<HarnessDetail | null> {
-  let q = db.from("harnesses").select("id, name, description, source, updated_at").eq("user_id", userId);
+  let q = db.from("harnesses").select("id, name, description, source, updated_at, has_outside_parts").eq("user_id", userId);
   q = "id" in by ? q.eq("id", by.id) : q.eq("name", by.name);
   const { data: h, error } = await q.maybeSingle();
   if (error) fail("get harness", error);
   if (!h) return null;
   const parts = await loadParts(userId, [h.id], db);
-  return { ...h, parts };
+  return { ...h, has_outside_parts: h.has_outside_parts === true, parts };
 }
 
 export async function loadParts(userId: string, harnessIds: string[], db: SupabaseClient = admin()): Promise<StoredPart[]> {
@@ -238,9 +276,10 @@ export async function deleteHarness(userId: string, name: string): Promise<Resul
 export async function updateHarness(
   userId: string,
   input: UpdateHarnessInput,
-): Promise<Result<{ id: string; name: string; description: string | null }>> {
+): Promise<Result<{ id: string; name: string; description: string | null; unpublished: boolean }>> {
   const plan = planUpdate(input);
   if (!plan.ok) return plan;
+  const before = await findHarness(userId, input.name);
   const { data, error } = await admin()
     .from("harnesses")
     .update(plan.changes)
@@ -253,14 +292,14 @@ export async function updateHarness(
     fail("update harness", error);
   }
   if (!data) return { ok: false, message: harnessNotFound(input.name) };
-  return { ok: true, value: data };
+  return { ok: true, value: { ...data, unpublished: before?.visibility === "public" && (await becamePrivate(userId, data.id)) } };
 }
 
 /** Compose by ids (website) and save the result. */
 export async function composeAndSave(
   userId: string,
   req: { name: string; description?: string; harnessIds: string[]; selectedPartIds: string[]; resolutions?: Record<string, string>; replace?: boolean },
-): Promise<Result<{ id: string; autoIncluded: number; parts: PartInput[] }> & { conflicts?: ReturnType<typeof conflictList> }> {
+): Promise<Result<{ id: string; autoIncluded: number; parts: PartInput[]; unpublished: boolean }> & { conflicts?: ReturnType<typeof conflictList> }> {
   const sourceParts = await loadParts(userId, req.harnessIds);
   const r = compose({ sourceParts, selectedPartIds: req.selectedPartIds, resolutions: req.resolutions });
   if (!r.ok) {
@@ -274,7 +313,7 @@ export async function composeAndSave(
     { replace: req.replace, source: "compose", composedFrom: req.harnessIds },
   );
   if (!saved.ok) return saved;
-  return { ok: true, value: { id: saved.value.id, autoIncluded: r.autoIncluded.length, parts: r.parts } };
+  return { ok: true, value: { id: saved.value.id, autoIncluded: r.autoIncluded.length, parts: r.parts, unpublished: saved.value.unpublished } };
 }
 
 function conflictList(conflicts: { key: string; options: { partId: string; harnessId: string }[] }[]) {

@@ -8,6 +8,7 @@ import { findMarketplaceItem, getMarketplaceItem } from "@/lib/marketplace/provi
 import { MARKETPLACE_PICKS, MARKETPLACE_PICKS_DESCRIPTION, itemToPart } from "@/lib/marketplace/to-part";
 import { copyCommunityHarness } from "@/lib/server/community";
 import { plainSaveMessage } from "@/lib/parts";
+import { markUnreviewed } from "@/lib/server/review";
 
 /**
  * Marketplace server actions. Hearts are written with the visitor's own Clerk session (RLS on
@@ -82,7 +83,8 @@ export async function listHarnessChoices(): Promise<HarnessChoice[] | null> {
 }
 
 export type AddResult =
-  | { ok: true; harnessId: string; harnessName: string; created: boolean }
+  /** unpublished: the harness was shared and is private again because it changed (#57). */
+  | { ok: true; harnessId: string; harnessName: string; created: boolean; unpublished: boolean }
   | { ok: false; message: string; findings?: string[] };
 
 /** Add a Marketplace item to one of your harnesses, or to "Marketplace picks" (created if missing). */
@@ -124,6 +126,10 @@ export async function copySharedHarness(slug: string): Promise<CopyResult> {
       }
       return { ok: false, message: plainSaveMessage(r.message) };
     }
+    // Same as the MCP add_from_marketplace: a copy of a stranger's harness waits for the owner's review
+    // ("New: review what was saved"). It also has has_outside_parts set (save_harness does that for every
+    // Marketplace copy), so installs get the one-at-a-time stranger review until the review page is saved.
+    await markUnreviewed(userId, r.id);
     return { ok: true, harnessId: r.id, harnessName: r.name };
   } catch (e) {
     console.error("copySharedHarness", e);

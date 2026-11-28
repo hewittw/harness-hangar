@@ -9,6 +9,7 @@ import {
   countKinds,
   defaultPublisherName,
   emptyCounts,
+  isReservedPublisherName,
   isSlug,
   makeSlug,
   randomSuffix,
@@ -73,6 +74,65 @@ describe("the public display name", () => {
     expect(cleanPublisherName("ghp_" + "a".repeat(36)).ok).toBe(false);
     expect(cleanPublisherName("bad\u202ename").ok).toBe(false);
     expect(cleanPublisherName(42).ok).toBe(false);
+  });
+
+  it("refuses names that look official (Anthropic, Claude, Hangar, official, admin, moderator), as whole words", () => {
+    for (const bad of [
+      "Anthropic Official",
+      "Cl4ude",
+      "Hangar-Team",
+      "ClaudeBot",
+      "Adm1n",
+      "Anthropic",
+      "ANTHROPIC team",
+      "A n t h r o p i c",
+      "Anthr0pic",
+      "\u0421laude", // Cyrillic С
+      "Anthr\u043epic", // Cyrillic о
+      "\u0391dmin", // Greek Α
+      "claude.ai",
+      "hangar_official",
+      "The Official One",
+      "Site Admin",
+      "Moderators",
+      "\u00c1nthropic",
+      "claudeai",
+      "CLAUDEBOT",
+      "Hangarteam",
+      "AnthropicTeam",
+      "Administrator",
+      "Cla-ude",
+      "Clau de",
+      "Claude_AI",
+      "Off1cial",
+    ]) {
+      expect(isReservedPublisherName(bad), bad).toBe(true);
+      const r = cleanPublisherName(bad);
+      expect(r.ok, bad).toBe(false);
+      if (!r.ok) expect(r.message).toMatch(/official/);
+    }
+    for (const fine of [
+      "Claudette",
+      "Claudine Roy",
+      "Badminton Bob",
+      "Philanthropic Phil",
+      "Unofficial Jane",
+      "Brad Minton",
+      "Shangarh",
+      "Lisa Admintz",
+      "Ada Lovelace",
+      "hewitt",
+      "Moderate Mike",
+      "Anonymous",
+    ]) {
+      expect(isReservedPublisherName(fine), fine).toBe(false);
+      expect(cleanPublisherName(fine).ok, fine).toBe(true);
+    }
+  });
+
+  it("falls back to Anonymous when the Clerk username is reserved", () => {
+    expect(defaultPublisherName({ username: "claude" })).toBe(ANONYMOUS);
+    expect(defaultPublisherName({ username: "hangar-admin" })).toBe(ANONYMOUS);
   });
 });
 

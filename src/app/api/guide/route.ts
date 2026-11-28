@@ -2,7 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { guideRequest, encodeEvent, GUIDE_NOT_SET_UP } from "@/lib/guide/protocol";
 import { guideErrorMessage, runGuide } from "@/lib/guide/run";
 import { createToolHandlers, type GuideEvent } from "@/lib/guide/tools";
-import { guideLimitMessage, secondsUntilReset } from "@/lib/limits";
+import { GUIDE_ALL_SUBJECT, guideLimitMessage, guideRestingMessage, secondsUntilReset } from "@/lib/limits";
 import { guideClient, guideConfigured, guideDeps } from "@/lib/server/guide";
 import { underRateLimit } from "@/lib/server/usage";
 
@@ -50,6 +50,11 @@ export async function POST(req: Request) {
   if (!(await underRateLimit(userId, "guide", { failClosed: true }))) {
     const wait = secondsUntilReset("guide");
     return json(429, { error: "daily_limit", message: guideLimitMessage(wait) }, { "Retry-After": String(wait) });
+  }
+  // Then the global daily cap across all users (#38), so many free accounts can't multiply the spend. Also fails closed.
+  if (!(await underRateLimit(GUIDE_ALL_SUBJECT, "guide_all", { failClosed: true }))) {
+    const wait = secondsUntilReset("guide_all");
+    return json(429, { error: "daily_limit", message: guideRestingMessage(wait) }, { "Retry-After": String(wait) });
   }
 
   const { mode, message } = parsed.data;

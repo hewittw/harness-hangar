@@ -86,7 +86,7 @@ Under the list, show the parts that can run code or widen access, and get an exp
 - every "allow" permission rule
 - every MCP server's command, args and URL in .mcp.json
 If the user declines any of them, leave those entries out.
-If get_harness returns stranger_review, the harness came from another person (a copy from the Marketplace): follow its steps in get_harness's instructions instead, asking about each hook, MCP server and allow rule on its own. One yes for the whole list is not enough.
+If get_harness returns stranger_review, another person wrote parts of the harness (a Marketplace copy, or one combined from it): follow its steps in get_harness's instructions instead, asking about each hook, MCP server and allow rule on its own. One yes for the whole list is not enough.
 For an existing .mcp.json or .claude/settings.json that Hangar didn't write, offer to merge instead of replace. Wait for a yes before writing.
 
 ## Back up anything you would overwrite or remove

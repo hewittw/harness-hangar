@@ -150,34 +150,109 @@ test.describe.serial("share to the Marketplace (user A + signed out)", () => {
     const { data: mcpCopy } = await svc.from("harnesses").select("reviewed_at, source").eq("user_id", userA).eq("name", `${name} (mcp copy)`).single();
     expect(mcpCopy).toEqual({ reviewed_at: null, source: "marketplace" });
 
+    // #56: Combine and a re-save keep the stranger review (has_outside_parts sticks, whatever the source becomes).
+    const combined = await mcp.callTool("compose_harness", { name: `${name} combined`, from: [{ harness: `${name} (copy)` }] });
+    expect((combined.reply.result as { isError?: boolean }).isError ?? false).toBe(false);
+    const gotCombined = JSON.parse(textOf(await mcp.callTool("get_harness", { name: `${name} combined` })));
+    expect(gotCombined.from_another_person).toBe(true);
+    expect(gotCombined.stranger_review.items.map((i: { type: string }) => i.type)).toEqual(["allow", "mcp_server", "hook"]);
+    const resaved = await mcp.callTool("save_harness", { name: `${name} combined`, parts, replace: true });
+    expect((resaved.reply.result as { isError?: boolean }).isError ?? false).toBe(false);
+    const { data: resavedRow } = await svc.from("harnesses").select("source, has_outside_parts").eq("user_id", userA).eq("name", `${name} combined`).single();
+    expect(resavedRow).toEqual({ source: "upload", has_outside_parts: true });
+    expect(JSON.parse(textOf(await mcp.callTool("get_harness", { name: `${name} combined` }))).from_another_person).toBe(true);
+
     // The harness page always offers Review parts, even with nothing new to review.
     await page.goto(`/library/${copy!.id}`);
     await page.getByRole("link", { name: "Review parts" }).click();
     await expect(page).toHaveURL(new RegExp(`/library/${copy!.id}/review$`));
   });
 
-  test("a save that adds a hook to the shared harness shows the owner a notice until they check it", async () => {
-    const added = { kind: "hook", name: "notify", content: { event: "Stop", hooks: [{ type: "command", command: "say done" }] } };
-    const { error } = await serviceClient().rpc("save_harness", {
-      p_user_id: userA,
-      p_name: name,
-      p_description: "A small test-first setup.",
-      p_source: "upload",
-      p_composed_from: [],
-      p_parts: [...parts, added],
-      p_replace: true,
-    });
-    if (error) throw error;
+  // #57: any change to a shared harness makes it private again, and the save says so in plain words.
+  const UNPUBLISHED = "This harness was shared in the Marketplace. Because it changed, it's now private again. Re-share it from the website after checking it.";
+
+  async function reshare() {
     await page.goto(`/library/${harnessId}`);
-    const notice = page.getByText("This harness is public: new hooks and allow rules are now visible to everyone.");
-    await expect(notice).toBeVisible();
-    await expect(page.locator("#share pre", { hasText: "say done" })).toBeVisible();
-    await expect(page.locator("#share pre", { hasText: "npx prettier" })).toHaveCount(0);
-    await page.getByRole("button", { name: "I checked them, keep sharing" }).click();
-    await expect(notice).toHaveCount(0);
-    await page.reload();
+    await page.getByRole("button", { name: "Share to Marketplace" }).click();
+    await expect(page.getByRole("heading", { name: "What becomes public" })).toBeVisible();
+    await page.getByLabel("Name to show as the publisher").fill("E2E Sharer");
+    await page.getByLabel(/I checked the list above/).check();
+    await page.getByRole("button", { name: "Share publicly" }).click();
+    // Sharing again keeps the same link.
     await expect(page.locator("#share code", { hasText: `/marketplace/h/${slug}` })).toBeVisible();
-    await expect(notice).toHaveCount(0);
+  }
+
+  async function visibility() {
+    const { data } = await serviceClient().from("harnesses").select("visibility, slug").eq("id", harnessId).single();
+    return data;
+  }
+
+  test("editing the shared harness's description on the website makes it private again and says so", async ({ request }) => {
+    await page.goto(`/library/${harnessId}`);
+    await page.getByLabel(/^Description/).fill("A small test-first setup, now with notes.");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText(UNPUBLISHED)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Check and re-share" })).toBeVisible();
+    // The slug is kept, so re-sharing restores the same link.
+    expect(await visibility()).toEqual({ visibility: "private", slug });
+    expect((await request.get(`/marketplace/h/${slug}`)).status()).toBe(404);
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Share to Marketplace" })).toBeVisible();
+  });
+
+  test("re-sharing goes through the review; a save over MCP that adds a hook makes it private again and says so", async ({ request }) => {
+    await reshare();
+    expect(await visibility()).toEqual({ visibility: "public", slug });
+
+    const svc = serviceClient();
+    const token = generateToken();
+    const ins = await svc.from("api_tokens").insert({ user_id: userA, label: `e2e-share-${stamp}`, token_hash: hashToken(token), token_prefix: tokenPrefix(token) });
+    if (ins.error) throw ins.error;
+    const mcp = await mcpSession(request, token);
+    const textOf = (r: Awaited<ReturnType<typeof mcp.callTool>>) => (r.reply.result as { content: { text: string }[] }).content[0].text;
+
+    // The same parts again: nothing changed, so it stays shared and the reply doesn't mention it.
+    const same = await mcp.callTool("save_harness", { name, description: "A small test-first setup, now with notes.", parts, replace: true });
+    expect(textOf(same)).not.toContain(UNPUBLISHED);
+    expect((await visibility())?.visibility).toBe("public");
+
+    const added = { kind: "hook", name: "notify", content: { event: "Stop", hooks: [{ type: "command", command: "say done" }] } };
+    const saved = await mcp.callTool("save_harness", { name, description: "A small test-first setup, now with notes.", parts: [...parts, added], replace: true });
+    expect(textOf(saved)).toContain(UNPUBLISHED);
+    expect(await visibility()).toEqual({ visibility: "private", slug });
+    expect((await request.get(`/marketplace/h/${slug}`)).status()).toBe(404);
+    // Nothing new is readable by strangers: anon gets no parts for it through the Data API either.
+    // (The Marketplace list is cached for up to a minute and may still show the old card, with the name and description
+    // that were approved when it was shared; MCP replies stream, so the route can't clear that cache in time.)
+    const { createClient } = await import("@supabase/supabase-js");
+    const anonDb = createClient(env("NEXT_PUBLIC_SUPABASE_URL"), env("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"), { auth: { persistSession: false } });
+    const { data: anonParts } = await anonDb.from("harness_parts").select("name").eq("harness_id", harnessId);
+    expect(anonParts ?? []).toEqual([]);
+
+    // The new hook only goes public after the owner re-shares, and the share review lists it.
+    await page.goto(`/library/${harnessId}`);
+    await page.getByRole("button", { name: "Share to Marketplace" }).click();
+    await expect(page.getByRole("list", { name: "Parts that become public" }).getByRole("listitem")).toHaveCount(parts.length + 1);
+    await expect(page.getByText("2 hooks run commands on their own")).toBeVisible();
+    await page.getByLabel("Name to show as the publisher").fill("E2E Sharer");
+    await page.getByLabel(/I checked the list above/).check();
+
+    // The harness changes while the owner is looking at the review: sharing is refused and the review reloads.
+    const third = { kind: "rule", name: "late-rule", content: { text: "Added while the review was open." } };
+    const late = await svc.rpc("save_harness", {
+      p_user_id: userA, p_name: name, p_description: "A small test-first setup, now with notes.", p_source: "upload",
+      p_composed_from: [], p_parts: [...parts, added, third], p_replace: true,
+    });
+    if (late.error) throw late.error;
+    await page.getByRole("button", { name: "Share publicly" }).click();
+    await expect(page.getByText("This harness changed while you were reviewing it. Check it again.")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Parts that become public" }).getByRole("listitem")).toHaveCount(parts.length + 2);
+    expect((await visibility())?.visibility).toBe("private");
+
+    await page.getByLabel(/I checked the list above/).check();
+    await page.getByRole("button", { name: "Share publicly" }).click();
+    await expect(page.locator("#share code", { hasText: `/marketplace/h/${slug}` })).toBeVisible();
+    expect((await visibility())?.visibility).toBe("public");
   });
 
   test("unpublish: the link becomes a real 404 and it leaves the Community list", async ({ request }) => {

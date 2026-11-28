@@ -28,7 +28,8 @@ export type SaveSkillInput = {
 };
 
 export type SaveSkillState = {
-  saved?: { harnessId: string; harnessName: string; skillName: string; created: boolean };
+  /** unpublished: the harness was shared and is private again because it changed (#57). */
+  saved?: { harnessId: string; harnessName: string; skillName: string; created: boolean; unpublished?: boolean };
   error?: string;
   fieldErrors?: SkillErrors;
   /** Leak-scan problems in one of the three fields, shown next to that field. */
@@ -91,6 +92,8 @@ export async function saveSkill(input: SaveSkillInput): Promise<SaveSkillState> 
   revalidatePath("/library");
   revalidatePath(`/library/${saved.harnessId}`);
   // The edit page is keyed by the skill's name, which may have just changed: reload it under the new name.
-  if (input.edit) redirect(`/skills/edit?harness=${saved.harnessId}&skill=${encodeURIComponent(saved.skillName)}&saved=1`);
+  if (input.edit) {
+    redirect(`/skills/edit?harness=${saved.harnessId}&skill=${encodeURIComponent(saved.skillName)}&saved=1${saved.unpublished ? "&unpublished=1" : ""}`);
+  }
   return { saved };
 }

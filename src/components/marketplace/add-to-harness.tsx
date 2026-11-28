@@ -5,6 +5,7 @@ import { useEffect, useId, useState, useTransition } from "react";
 import { useAuth } from "@clerk/nextjs";
 import type { MarketplaceItem } from "@/lib/marketplace/item";
 import { MARKETPLACE_PICKS, planPart } from "@/lib/marketplace/to-part";
+import { UnpublishedNotice } from "@/components/unpublished-notice";
 import { addMarketplaceItem, listHarnessChoices, type AddResult, type HarnessChoice } from "@/app/(site)/marketplace/actions";
 import { PlusIcon } from "./glyphs";
 
@@ -98,6 +99,7 @@ export function AddToHarness({ item }: { item: MarketplaceItem }) {
                   <p className="ds-small">Install that harness into a folder and it comes along. You can see it on My harnesses.</p>
                 </>
               )}
+              {result.unpublished && <UnpublishedNotice harnessId={result.harnessId} />}
               <div className="flex flex-wrap gap-2">
                 <Link href={`/library/${result.harnessId}`} className="ds-btn ds-btn-solid ds-btn-sm">
                   Open {result.harnessName}

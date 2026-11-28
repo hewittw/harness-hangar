@@ -89,6 +89,74 @@ export const isSlug = (s: unknown): s is string => typeof s === "string" && s.le
 // ---------- the public display name ----------
 
 export const PUBLISHER_MAX = 40;
+/**
+ * Words nobody may publish under, because the name would look official. Matched as whole words, ignoring case,
+ * accents and punctuation, after mapping look-alike digits and Cyrillic/Greek letters to Latin, splitting camelCase
+ * and joining spaced-out letters: "Anthr0pic", "Сlaude" (Cyrillic С), "ClaudeBot", "Hangar-Team" and "A d m i n" are
+ * refused, while "Claudette", "Philanthropic Phil", "Unofficial Jane" and "Badminton Bob" are fine.
+ */
+export const RESERVED_PUBLISHER_WORDS = ["anthropic", "claude", "hangar", "official", "admin", "moderator"] as const;
+
+// Cyrillic and Greek letters that look like Latin ones (upper and lower case), plus look-alike digits and symbols.
+const CONFUSABLE: Record<string, string> = {
+  а: "a", в: "b", е: "e", к: "k", м: "m", н: "h", о: "o", р: "p", с: "c", т: "t", у: "y", х: "x", і: "i", ј: "j", ӏ: "l", ѕ: "s", ԁ: "d", ԛ: "q", ԝ: "w",
+  А: "A", В: "B", Е: "E", К: "K", М: "M", Н: "H", О: "O", Р: "P", С: "C", Т: "T", У: "Y", Х: "X", І: "I", Ј: "J", Ѕ: "S",
+  α: "a", β: "b", ε: "e", ι: "i", κ: "k", ν: "v", ο: "o", ρ: "p", τ: "t", υ: "u", χ: "x",
+  Α: "A", Β: "B", Ε: "E", Ζ: "Z", Η: "H", Ι: "I", Κ: "K", Μ: "M", Ν: "N", Ο: "O", Ρ: "P", Τ: "T", Υ: "Y", Χ: "X",
+  "0": "o", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", $: "s", "!": "i", "|": "l",
+};
+
+/** The words of a display name as the reserved-name check sees them, with "1" read as `one` ("l" or "i"). */
+function nameWords(name: string, one: "l" | "i"): string[] {
+  const latin = [...name.normalize("NFKD")]
+    .map((c) => (c === "1" ? one : (CONFUSABLE[c] ?? c)))
+    .join("")
+    .replace(/[\u0300-\u036f]/g, "")
+    // camelCase: "ClaudeBot" -> "Claude Bot".
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .toLowerCase();
+  const tokens = latin.split(/[^a-z]+/).filter(Boolean);
+  // Runs of single letters are one word: "A n t h r o p i c" -> "anthropic".
+  const words: string[] = [];
+  let run = "";
+  for (const t of tokens) {
+    if (t.length === 1) run += t;
+    else {
+      if (run) words.push(run);
+      run = "";
+      words.push(t);
+    }
+  }
+  if (run) words.push(run);
+  return words;
+}
+
+/** Brand words: also refused at the start of a word ("claudeai", "CLAUDEBOT", "Hangarteam"), except real names. */
+const RESERVED_PREFIXES = ["anthropic", "claude", "hangar"] as const;
+const PREFIX_ALLOWED = new Set(["claudette", "claudettes", "claudel", "claudell", "claudelle", "claudene", "claudine", "claudius"]);
+/** Other forms of the role words. */
+const RESERVED_FORMS = ["administrator", "administrators", "sysadmin", "moderators", "mods", "officials", "officially"];
+
+/**
+ * Whether a display name contains a reserved word (see RESERVED_PUBLISHER_WORDS): as a whole word or its plural, a
+ * word starting with a brand word (unless it's a real name such as Claudette), or a reserved word split by spaces or
+ * punctuation ("Cla-ude", "Clau de").
+ */
+export function isReservedPublisherName(name: string): boolean {
+  const reserved = new Set<string>([...RESERVED_PUBLISHER_WORDS.flatMap((w) => [w, `${w}s`]), ...RESERVED_FORMS]);
+  const hit = (w: string) => reserved.has(w) || (!PREFIX_ALLOWED.has(w) && RESERVED_PREFIXES.some((p) => w.startsWith(p)));
+  return (["l", "i"] as const).some((one) => {
+    const words = nameWords(name, one);
+    if (words.some(hit)) return true;
+    // Two or three neighbouring words that together spell a reserved word exactly.
+    for (let i = 0; i < words.length; i++) {
+      for (const n of [2, 3]) {
+        if (i + n <= words.length && reserved.has(words.slice(i, i + n).join(""))) return true;
+      }
+    }
+    return false;
+  });
+}
 export const ANONYMOUS = "Anonymous";
 const EMAIL_LIKE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
 const CONTROL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/;
@@ -106,11 +174,23 @@ export function cleanPublisherName(raw: unknown): { ok: true; value: string } | 
   if (value.length > PUBLISHER_MAX) return { ok: false, message: `Keep the display name under ${PUBLISHER_MAX} characters.` };
   if (CONTROL.test(raw)) return { ok: false, message: "The display name has characters that can't be shown. Use plain letters and numbers." };
   if (EMAIL_LIKE.test(value)) return { ok: false, message: "Don't use an email address as your display name. Pick a name or use Anonymous." };
+  if (isReservedPublisherName(value)) {
+    return { ok: false, message: "That display name could make people think the harness is official (from Anthropic, Claude or Hangar). Pick a different name." };
+  }
   if (scanHarnessMeta({ name: value }).length) {
     return { ok: false, message: "That display name looks like it has something private in it. Pick a different name." };
   }
   return { ok: true, value };
 }
+
+// ---------- changes after sharing (#57) ----------
+
+/** Cache tag of the Marketplace's list of shared harnesses. */
+export const COMMUNITY_TAG = "community-harnesses";
+
+/** Shown by every save that made a shared harness private again because its content changed. */
+export const UNPUBLISHED_NOTICE =
+  "This harness was shared in the Marketplace. Because it changed, it's now private again. Re-share it from the website after checking it.";
 
 // ---------- the review before sharing ----------
 
