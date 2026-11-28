@@ -7,10 +7,10 @@ import { WhyHarness } from "@/components/home/why-harness";
 import { SignedInCtas } from "./signed-in-ctas";
 
 const STAGES = [
-  ["Connect", "One command adds Hangar to Claude Code for every folder on your computer."],
-  ["Save", "In a project you like, run /mcp__hangar__save-harness. Claude distills your instructions into portable rules and keeps skills, MCP servers and deny rules."],
-  ["Combine", "Pick parts from any of your harnesses. Every deny rule comes along, so a new harness is never less safe."],
-  ["Launch", "In an empty folder, run /mcp__hangar__install-harness. Claude writes the whole setup and asks what the folder is for."],
+  ["Connect", "One command adds Hangar to Claude Code, for every folder on your computer."],
+  ["Save", "In a project you like, ask Claude to save its setup. Claude turns your instructions into rules that work in any folder, and keeps your skills, tools and safety rules."],
+  ["Combine", "Pick parts from any of your harnesses. Every safety rule comes along, so a new harness is never less safe."],
+  ["Launch", "In an empty folder, ask Claude to install a harness. It writes the whole setup and asks what the folder is for."],
 ] as const;
 
 export default function Home() {
@@ -72,9 +72,9 @@ export default function Home() {
           <div className="ds-glass">
             <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-6 px-5 sm:px-8 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-hairline">
               {[
-                ["Commands to install", "01"],
-                ["Secrets stored", "00"],
-                ["Deny rules lost", "00"],
+                ["Commands per new project", "01"],
+                ["Passwords or keys stored", "00"],
+                ["Safety rules lost", "00"],
                 ["Price", "$0"],
               ].map(([k, v]) => (
                 <div key={k} className="flex items-baseline justify-between gap-4 py-4 lg:px-6 lg:py-5 lg:first:pl-0 lg:last:pr-0">
@@ -115,15 +115,15 @@ export default function Home() {
         </Section>
 
         {/* ================= terminals ================= */}
-        <Section n="03" kicker="Your terminal" title="Everything is one command away" lede="The website and Claude Code show the same harnesses. Save from one project, install into another.">
+        <Section n="03" kicker="Your terminal" title="Everything is one command away" lede="You type these in Claude Code. The website and Claude Code show the same harnesses: save from one project, install into another.">
           <div className="relative grid items-center gap-6 lg:grid-cols-2 lg:gap-8">
             <div className="pointer-events-none absolute -left-24 top-1/2 h-[380px] w-[560px] -translate-y-1/2 rounded-full opacity-35 blur-[90px]" style={{ background: "var(--brand)" }} aria-hidden />
             <Terminal title="~/web-class — claude">
               <span className="text-white/55">{"> "}</span>
               <span className="text-white">/mcp__hangar__save-harness</span>
               {"\n\n"}
-              <span className="text-white/50">{"⏺ "}</span>Collected AGENTS.md, 2 skills, 1 MCP server, settings.{"\n"}
-              <span className="text-white/50">{"⏺ "}</span>Distilled 32 rules. Dropped 4 project paths.{"\n"}
+              <span className="text-white/50">{"⏺ "}</span>Collected AGENTS.md, 2 skills, 1 tool, settings.{"\n"}
+              <span className="text-white/50">{"⏺ "}</span>Wrote 32 rules. Left out 4 project paths.{"\n"}
               {"  "}
               <span style={{ color: "var(--g1)" }}>Save as &quot;Web app&quot;?</span> <span className="text-white/55">(y/n)</span> y{"\n\n"}
               <span className="text-white/50">{"⏺ "}</span>Leak scan: <span style={{ color: "#3dd68c" }}>0 secrets · 0 emails · 0 home paths</span>
@@ -140,7 +140,7 @@ export default function Home() {
               {"  "}
               <span style={{ color: "var(--g2)" }}>✓</span> AGENTS.md <span className="text-white/55">32 rules</span>
               {"\n  "}
-              <span style={{ color: "var(--g2)" }}>✓</span> .claude/settings.json <span className="text-white/55">4 deny</span>
+              <span style={{ color: "var(--g2)" }}>✓</span> .claude/settings.json <span className="text-white/55">4 safety rules</span>
               {"\n  "}
               <span style={{ color: "var(--g2)" }}>✓</span> .mcp.json <span className="text-white/55">needs SUPABASE_PROJECT_REF</span>
               {"\n\n"}
@@ -155,9 +155,9 @@ export default function Home() {
         </Section>
 
         {/* ================= bento ================= */}
-        <Section n="05" kicker="What a harness is" title="Everything around the model" lede="Plugins share single pieces. Hangar keeps the whole harness, including the parts that enforce rules.">
+        <Section n="05" kicker="What a harness is" title="Everything around the model" lede="Plugins share single pieces. Hangar keeps the whole harness, including the safety settings that block risky actions.">
           <div className="grid gap-4 sm:grid-cols-2 lg:auto-rows-[220px] lg:grid-cols-6">
-            <Bento className="lg:col-span-3 lg:row-span-2" icon={<RulesIcon />} title="Instructions & memory" sub="Distilled into portable rules. Project details stay behind." featured>
+            <Bento className="lg:col-span-3 lg:row-span-2" icon={<RulesIcon />} title="Instructions & memory" sub="Turned into rules that work in any folder. Project details stay behind." featured>
               <div className="mt-6 space-y-2.5">
                 {["Ask before deploying or spending money.", "Verify UI in a real browser at phone and desktop sizes.", "Keys live in env vars. Never print one."].map((r) => (
                   <div key={r} className="flex items-start gap-3 rounded-ds-md border border-hairline bg-canvas/60 px-4 py-3 text-[15px]">
@@ -167,17 +167,17 @@ export default function Home() {
                 ))}
               </div>
             </Bento>
-            <Bento className="lg:col-span-3" icon={<ShieldIcon />} title="Permissions & hooks" sub="Kept exactly. Deny rules always carry over.">
+            <Bento className="lg:col-span-3" icon={<ShieldIcon />} title="Safety settings" sub="What Claude may and may not do (permissions), plus checks that run on their own (hooks). Kept exactly; block rules always carry over.">
               <div className="mt-5 flex flex-wrap gap-2">
-                <span className="ds-chip ds-chip-danger">deny Read(./.env)</span>
-                <span className="ds-chip ds-chip-danger">deny git push --force</span>
-                <span className="ds-chip">allow npm run *</span>
+                <span className="ds-chip ds-chip-danger">block: read .env</span>
+                <span className="ds-chip ds-chip-danger">block: git push --force</span>
+                <span className="ds-chip">allow: npm run *</span>
               </div>
             </Bento>
-            <Bento className="lg:col-span-1" icon={<BoltIcon />} title="Skills" sub="Kept exactly." />
-            <Bento className="lg:col-span-1" icon={<PlugIcon />} title="MCP" sub="Keys → ${VARS}" />
-            <Bento className="lg:col-span-1" icon={<AgentIcon />} title="Subagents" sub="Kept exactly." />
-            <Bento className="sm:col-span-2 lg:col-span-6" icon={<ScanIcon />} title="Leak scan on every upload" sub="Keys, tokens, emails and home-folder paths are rejected before anything is stored, with instructions Claude can follow to fix them.">
+            <Bento className="lg:col-span-1" icon={<BoltIcon />} title="Skills" sub="How-tos for one kind of task." />
+            <Bento className="lg:col-span-1" icon={<PlugIcon />} title="Tools" sub="Connections to apps (MCP). Keys hidden." />
+            <Bento className="lg:col-span-1" icon={<AgentIcon />} title="Helpers" sub="Extra Claudes for one job (subagents)." />
+            <Bento className="sm:col-span-2 lg:col-span-6" icon={<ScanIcon />} title="A leak check on every upload" sub="Passwords, keys, emails and home-folder paths are rejected before anything is stored, with instructions Claude can follow to fix them.">
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <span className="ds-chip ds-chip-ok">
                   <span className="ds-dot" /> 0 secrets
