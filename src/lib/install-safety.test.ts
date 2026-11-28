@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   FOLDER_CHECK_SH,
+  HANGAR_JSON_CHECK_SH,
   SYNC_CHECK_SH,
   backupCommand,
   folderCheckSteps,
@@ -41,6 +42,30 @@ describe("folder check", () => {
     writeFileSync(join(d, "notes.txt"), "hi");
     mkdirSync(join(d, ".claude"));
     expect(sh(FOLDER_CHECK_SH, d).split("\n").sort()).toEqual([".claude", "notes.txt"]);
+  });
+});
+
+describe("hangar.json check", () => {
+  /** Runs a snippet and returns its exit code and output (sh() above swallows the exit code). */
+  const run = (script: string, cwd: string) => {
+    try {
+      return { code: 0, out: execFileSync("sh", ["-c", script], { cwd, env: { ...process.env, HOME: root }, encoding: "utf8" }).trim() };
+    } catch (e) {
+      return { code: (e as { status?: number }).status ?? 1, out: String((e as { stdout?: string }).stdout ?? "").trim() };
+    }
+  };
+  it("prints .claude/hangar.json when it exists and exits 0 when it doesn't", () => {
+    const d = dir("hangar-json");
+    expect(run(HANGAR_JSON_CHECK_SH, d)).toEqual({ code: 0, out: "" });
+    mkdirSync(join(d, ".claude"));
+    writeFileSync(join(d, ".claude", "hangar.json"), '{"harness_id":"x"}');
+    expect(run(HANGAR_JSON_CHECK_SH, d)).toEqual({ code: 0, out: '{"harness_id":"x"}' });
+  });
+  it("the whole folder check exits 0 in a new, empty folder, so Claude doesn't report an error", () => {
+    const block = folderCheckSteps().match(/```sh\n([\s\S]*?)```/)![1];
+    expect(block).toContain(HANGAR_JSON_CHECK_SH);
+    expect(block).not.toContain("test -f");
+    expect(run(block, dir("fresh")).code).toBe(0);
   });
 });
 
@@ -121,8 +146,27 @@ describe("install instructions", () => {
     expect(t).toContain("files_to_remove");
     expect(t).toContain('keep the "## This project" section');
   });
+  it("records the install only after writing, never for a preview", () => {
+    const t = writeSteps();
+    expect(t).toContain("Once every write has succeeded");
+    expect(t).toContain("call record_install with the harness_id and version");
+    expect(t).toContain("its own separate step");
+    expect(t).toContain("never in the same batch of tool calls as a write");
+    expect(t).toContain("if any write failed");
+    expect(updateSteps()).toContain("record_install");
+    const short = installInstructions({ update: false }).join("\n");
+    expect(short).toContain("call record_install");
+    expect(short).toContain("Not for a preview");
+    expect(short).toContain("Only after every write has succeeded");
+    expect(short).toContain("never in the same batch of tool calls as the writes");
+    expect(short.indexOf("Write each file")).toBeLessThan(short.indexOf("record_install"));
+  });
+  it("points to the one-at-a-time review when the harness came from another person", () => {
+    expect(writeSteps()).toContain("If get_harness returns stranger_review");
+    expect(writeSteps()).toContain("One yes for the whole list is not enough");
+  });
   it("puts every step in the install-harness prompt, in order", () => {
-    const order = ["Check the folder first", "Get the harness", "Preview every file", "Back up", "Write the files", "Print the undo command", "Finish", "Updating a folder"];
+    const order = ["Check the folder first", "Get the harness", "Preview every file", "Back up", "Write the files", "Tell Hangar it's installed", "Print the undo command", "Finish", "Updating a folder"];
     const at = order.map((h) => prompt.indexOf(`## ${h}`));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);

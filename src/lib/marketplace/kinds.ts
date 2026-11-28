@@ -15,8 +15,17 @@ export const MARKET_KINDS: readonly { kind: CatalogKind; param: string; chip: st
 
 /** The "Saved" chip's URL value. Saved items are filtered by slug, not by kind. */
 export const SAVED_PARAM = "saved";
+/** The "Community" chip's URL value: harnesses Hangar users shared. Filtered by source, not by kind. */
+export const COMMUNITY_PARAM = "community";
 
-export type KindFilter = CatalogKind | "saved" | null;
+export type KindFilter = CatalogKind | "saved" | "community" | null;
+
+/** What a chip filter means for the search: a kind, or the community source. ("Saved" is handled by slugs.) */
+export function filterToQuery(filter: KindFilter): { kind: CatalogKind | null; source: "community" | null } {
+  if (filter === "community") return { kind: null, source: "community" };
+  if (!filter || filter === "saved") return { kind: null, source: null };
+  return { kind: filter, source: null };
+}
 
 export function kindLabel(kind: CatalogKind): string {
   return MARKET_KINDS.find((k) => k.kind === kind)?.label ?? kind;
@@ -26,12 +35,14 @@ export function kindLabel(kind: CatalogKind): string {
 export function parseKindParam(value: string | null | undefined): KindFilter {
   if (!value) return null;
   if (value === SAVED_PARAM) return "saved";
+  if (value === COMMUNITY_PARAM) return "community";
   return MARKET_KINDS.find((k) => k.param === value || k.kind === value)?.kind ?? null;
 }
 
 export function kindParam(filter: KindFilter): string | null {
   if (!filter) return null;
   if (filter === "saved") return SAVED_PARAM;
+  if (filter === "community") return COMMUNITY_PARAM;
   return MARKET_KINDS.find((k) => k.kind === filter)?.param ?? null;
 }
 

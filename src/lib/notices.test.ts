@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { latestVersions, noticeFor } from "./notices";
+import { installedVersion, latestVersions, noticeFor } from "./notices";
 
 describe("noticeFor", () => {
   it("asks for a review only when reviewed_at is null", () => {
@@ -24,5 +24,23 @@ describe("latestVersions", () => {
       { harness_id: "b", harness_version: "2026-11-01T00:00:00Z" },
     ]);
     expect(Object.fromEntries(m)).toEqual({ a: "2026-11-03T00:00:00Z", b: "2026-11-01T00:00:00Z" });
+  });
+});
+
+describe("installedVersion", () => {
+  const current = "2026-11-28T10:00:00.000Z";
+  it("records the version get_harness sent", () => {
+    expect(installedVersion("2026-11-28T09:00:00Z", current)).toBe("2026-11-28T09:00:00.000Z");
+    expect(installedVersion("2026-11-28T10:00:00+00:00", "2026-11-28T10:00:00.000123+00:00")).toBe("2026-11-28T10:00:00.000123+00:00");
+  });
+  it("falls back to the current version when the sent one is missing, not a date, or newer", () => {
+    expect(installedVersion(undefined, current)).toBe(current);
+    expect(installedVersion("yesterday-ish", current)).toBe(current);
+    expect(installedVersion("2026-12-01T00:00:00Z", current)).toBe(current);
+  });
+  it("an install recorded with an older version still shows the update notice", () => {
+    const v = installedVersion("2026-11-28T09:00:00Z", current);
+    expect(noticeFor({ updated_at: current, reviewed_at: current }, v).updatedSinceInstall).toBe(true);
+    expect(noticeFor({ updated_at: current, reviewed_at: current }, installedVersion(current, current)).updatedSinceInstall).toBe(false);
   });
 });

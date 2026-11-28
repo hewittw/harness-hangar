@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { CatalogKind } from "@/lib/marketplace/catalog";
 import type { MarketplaceItem } from "@/lib/marketplace/item";
-import { MARKET_KINDS, MAX_QUERY, kindParam, marketplaceHref, parseKindParam, type KindFilter } from "@/lib/marketplace/kinds";
+import { COMMUNITY_PARAM, MARKET_KINDS, MAX_QUERY, kindParam, marketplaceHref, parseKindParam, type KindFilter } from "@/lib/marketplace/kinds";
 import { PAGE_SIZE, type SearchPage } from "@/lib/marketplace/search";
 import { MarketCard, SkeletonCard } from "./card";
 import { StoryArt } from "./cover";
@@ -56,6 +57,7 @@ export function MarketplaceFeed({
   const [nextCursor, setNextCursor] = useState<string | null>(initial?.nextCursor ?? null);
   const [total, setTotal] = useState(initial?.total ?? 0);
   const [kindCounts, setKindCounts] = useState<Record<CatalogKind, number> | null>(initial?.kindCounts ?? null);
+  const [communityCount, setCommunityCount] = useState<number | null>(initial?.communityCount ?? null);
   const [status, setStatus] = useState<"idle" | "replacing" | "more" | "error">(initial ? "idle" : "replacing");
   const [seen, setSeen] = useStoredList(SEEN_KEY);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -90,6 +92,7 @@ export function MarketplaceFeed({
       setNextCursor(page.nextCursor);
       setTotal(page.total);
       setKindCounts(page.kindCounts);
+      setCommunityCount(page.communityCount);
       setStatus("idle");
     } catch (e) {
       if ((e as Error).name === "AbortError" || id !== req.current) return;
@@ -242,6 +245,8 @@ export function MarketplaceFeed({
   const chips: { key: string; label: string; filter: KindFilter; count: number | null }[] = [
     { key: "all", label: "All", filter: null, count: kindCounts ? Object.values(kindCounts).reduce((a, b) => a + b, 0) : null },
     ...MARKET_KINDS.map((k) => ({ key: k.param, label: k.chip, filter: k.kind as KindFilter, count: kindCounts?.[k.kind] ?? null })),
+    // Harnesses Hangar users shared. Shown even at 0, so people learn they can share their own.
+    { key: COMMUNITY_PARAM, label: "Community", filter: "community", count: communityCount },
   ];
   const summary = replacing
     ? "Searching…"
@@ -413,6 +418,7 @@ export function MarketplaceFeed({
       ) : items.length === 0 && status !== "error" ? (
         <EmptyState
           saved={isSaved}
+          community={query.kind === "community"}
           q={query.q.trim()}
           onSuggest={(s) => {
             setInput(s);
@@ -487,7 +493,32 @@ export function MarketplaceFeed({
   );
 }
 
-function EmptyState({ saved, q, onSuggest, onReset }: { saved: boolean; q: string; onSuggest: (s: string) => void; onReset: () => void }) {
+function EmptyState({
+  saved,
+  community,
+  q,
+  onSuggest,
+  onReset,
+}: {
+  saved: boolean;
+  community: boolean;
+  q: string;
+  onSuggest: (s: string) => void;
+  onReset: () => void;
+}) {
+  if (community && !q) {
+    return (
+      <div className="ds-glow mt-5 flex flex-col items-center gap-4 px-6 py-14 text-center">
+        <h2 className="ds-h3">No shared harnesses yet</h2>
+        <p className="ds-small max-w-[48ch]">
+          Be the first: open one of your harnesses on My harnesses and press &ldquo;Share to Marketplace&rdquo;. Hangar checks it for anything private first.
+        </p>
+        <Link href="/library" className="ds-btn ds-btn-glass ds-btn-sm">
+          Go to My harnesses
+        </Link>
+      </div>
+    );
+  }
   if (saved && !q) {
     return (
       <div className="ds-glow mt-5 flex flex-col items-center gap-4 px-6 py-14 text-center">
@@ -529,7 +560,7 @@ function EndState({ total, catalogTotal, filtered }: { total: number; catalogTot
       <span className="mk-end-line h-px w-40" aria-hidden />
       <p className="ds-h3 !text-[18px]">You&apos;ve seen everything</p>
       <p className="ds-small">
-        {filtered ? `That's all ${total} for this search, out of ${catalogTotal} add-ons.` : `All ${catalogTotal} add-ons, checked by hand.`}
+        {filtered ? `That's all ${total} for this search, out of ${Math.max(total, catalogTotal)} add-ons.` : `All ${total} add-ons.`}
       </p>
       <button
         type="button"

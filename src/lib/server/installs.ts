@@ -9,8 +9,8 @@ import { latestVersions, noticeFor, type HarnessNotice } from "../notices";
  */
 
 /**
- * Records that a harness was fetched for install, with the version (updated_at) that was sent.
- * Best effort, like markHarnessInstalled: it never throws, and the MCP route runs it in after().
+ * Records that a harness was installed (the MCP record_install tool), with the version (updated_at) that was written.
+ * Best effort, like markHarnessInstalled: it never throws.
  */
 export async function recordInstall(userId: string, harnessId: string, version: string): Promise<void> {
   try {
@@ -44,4 +44,17 @@ export async function harnessNotices(userId: string, db: SupabaseClient, ids?: s
     console.error("harness notices", e);
     return new Map();
   }
+}
+
+/** The newest install version Hangar recorded for this harness, or null. Throws on a database error. */
+export async function latestInstallVersion(userId: string, harnessId: string): Promise<string | null> {
+  const { data, error } = await admin()
+    .from("harness_installs")
+    .select("harness_version")
+    .eq("user_id", userId)
+    .eq("harness_id", harnessId)
+    .order("harness_version", { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  return (data?.[0]?.harness_version as string | undefined) ?? null;
 }

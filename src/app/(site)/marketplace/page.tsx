@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getCollections, CATALOG_VERIFIED_AT } from "@/lib/marketplace/catalog";
 import { allMarketplaceItems, marketplaceSearch } from "@/lib/marketplace/providers";
-import { MAX_QUERY, parseKindParam } from "@/lib/marketplace/kinds";
+import { MAX_QUERY, filterToQuery, parseKindParam } from "@/lib/marketplace/kinds";
 import { MarketplaceFeed, type CollectionChip } from "@/components/marketplace/feed";
 import { SkeletonCard } from "@/components/marketplace/card";
 import { SparkIcon } from "@/components/marketplace/glyphs";
@@ -30,7 +30,7 @@ async function Feed({ searchParams }: { searchParams: PageProps<"/marketplace">[
     collection: collections.some((x) => x.id === c) ? c : null,
   };
   // Saved items live in the visitor's account or browser, so that view loads on the client.
-  const initial = kind === "saved" ? null : marketplaceSearch({ q: query.q, kind, collection: query.collection });
+  const initial = kind === "saved" ? null : await marketplaceSearch({ q: query.q, ...filterToQuery(kind), collection: query.collection });
   return <MarketplaceFeed initial={initial} initialQuery={query} collections={collections} catalogTotal={allMarketplaceItems().length} />;
 }
 
@@ -76,7 +76,8 @@ export default function MarketplacePage({ searchParams }: PageProps<"/marketplac
           <div className="flex items-center gap-3">
             <span className="ds-label !text-accent">{total}</span>
             <span className="h-px w-8 bg-hairline-2" aria-hidden />
-            <span className="ds-label">Add-ons for Claude Code</span>
+            {/* The catalog's count only (static). The All chip below also counts community harnesses. */}
+            <span className="ds-label">Checked add-ons</span>
           </div>
           <Link href="/news" prefetch={false} className="ds-btn ds-btn-glass ds-btn-sm !h-8 !gap-1.5 !px-3 !text-[12.5px]">
             <SparkIcon size={14} /> What&apos;s new
@@ -89,7 +90,9 @@ export default function MarketplacePage({ searchParams }: PageProps<"/marketplac
           Real add-ons that make Claude Code better at your work: skills, tools, helpers and safety settings. Save the ones you like, or add one to a
           harness (your whole Claude Code setup, ready to reuse).
         </p>
-        <p className="ds-small mt-3 !text-[13px]">Every entry was checked against its source on {fmtDate(CATALOG_VERIFIED_AT)}.</p>
+        <p className="ds-small mt-3 !text-[13px]">
+          Every catalog entry was checked against its source on {fmtDate(CATALOG_VERIFIED_AT)}. Community harnesses are shared by Hangar users.
+        </p>
       </header>
       <div className="relative">
         <Suspense fallback={<FeedFallback />}>

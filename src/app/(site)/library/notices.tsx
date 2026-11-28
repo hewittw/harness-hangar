@@ -33,11 +33,12 @@ export function CardNotices({ id, notice }: { id: string; notice?: HarnessNotice
 
 /** On the harness page, under the header. */
 export function HarnessNotices({ id, name, notice }: { id: string; name: string; notice?: HarnessNotice }) {
-  if (!notice) return null;
+  if (!notice || (!notice.needsReview && !notice.updatedSinceInstall)) return null;
   const cmd = installCommand(name);
   return (
     <div className="mt-6 flex flex-col gap-3">
-      {notice.needsReview ? (
+      {/* When nothing is new, the harness page's "Review parts" button (always shown) leads to the same page. */}
+      {notice.needsReview && (
         <section aria-labelledby="review-notice" className="ds-card flex flex-col gap-3 p-5" style={{ borderColor: "var(--accent-line)" }}>
           <h2 id="review-notice" className="flex items-center gap-2 font-semibold text-accent">
             <span className="ds-dot" aria-hidden /> New: review what was saved
@@ -47,10 +48,6 @@ export function HarnessNotices({ id, name, notice }: { id: string; name: string;
             Review what was saved <ArrowIcon />
           </Link>
         </section>
-      ) : (
-        <Link href={`/library/${id}/review`} className={`ds-small self-start font-semibold !text-accent underline-offset-4 hover:underline ${focusRing}`}>
-          Remove parts or reword rules
-        </Link>
       )}
       {notice.updatedSinceInstall && (
         <section aria-labelledby="update-notice" className="ds-card flex flex-col gap-3 p-5">

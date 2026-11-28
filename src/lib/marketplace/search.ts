@@ -3,7 +3,7 @@ import type { MarketplaceItem } from "./item";
 import { MARKET_KINDS, MAX_QUERY } from "./kinds";
 
 /**
- * Marketplace search. Pure: give it item providers (the catalog today, community harnesses later)
+ * Marketplace search. Pure: give it item providers (the catalog, and the community harnesses Hangar users shared)
  * and the collections, and it returns one page of results plus a cursor for the next page.
  *
  * Ranking: every word you type must match somewhere. A match in the name beats a match in the tags,
@@ -21,6 +21,8 @@ export type SearchQuery = {
   limit?: number;
   /** Only these slugs (the "Saved" filter). An empty list matches nothing. */
   only?: readonly string[] | null;
+  /** Only items from this source (the "Community" filter shows harnesses Hangar users shared). */
+  source?: MarketplaceItem["source"] | null;
 };
 
 export type SearchPage = {
@@ -31,6 +33,8 @@ export type SearchPage = {
   total: number;
   /** Matches per kind before the kind filter, for the chip counts. */
   kindCounts: Record<CatalogKind, number>;
+  /** Community harnesses that match, before the kind and source filters, for the Community chip's count. */
+  communityCount: number;
 };
 
 export const PAGE_SIZE = 24;
@@ -185,18 +189,23 @@ export function searchMarketplace(
   }
 
   const kindCounts = emptyKindCounts();
-  for (const x of ranked) kindCounts[x.item.kind]++;
+  let communityCount = 0;
+  for (const x of ranked) {
+    kindCounts[x.item.kind]++;
+    if (x.item.source === "community") communityCount++;
+  }
 
-  const matches = query.kind ? ranked.filter((x) => x.item.kind === query.kind) : ranked;
+  const matches = ranked.filter((x) => (!query.kind || x.item.kind === query.kind) && (!query.source || x.item.source === query.source));
   const limit = Math.min(MAX_LIMIT, Math.max(1, Math.floor(query.limit ?? PAGE_SIZE)));
   const offset = parseCursor(query.cursor);
   // A malformed cursor gets an empty last page, never page one again (that would repeat items).
-  if (offset === null) return { items: [], nextCursor: null, total: matches.length, kindCounts };
+  if (offset === null) return { items: [], nextCursor: null, total: matches.length, kindCounts, communityCount };
   const end = offset + limit;
   return {
     items: matches.slice(offset, end).map((x) => x.item),
     nextCursor: end < matches.length ? String(end) : null,
     total: matches.length,
     kindCounts,
+    communityCount,
   };
 }
