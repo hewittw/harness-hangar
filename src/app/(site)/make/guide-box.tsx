@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { askGuide, GUIDE_NO_ANSWER, GUIDE_NOT_SET_UP, MAX_MESSAGE_CHARS } from "@/lib/guide/protocol";
+import { AI_HELP_SOON, askGuide, GUIDE_NO_ANSWER, MAX_MESSAGE_CHARS } from "@/lib/guide/protocol";
 import { MAX_RULE_CHARS, type GuideProposal } from "@/lib/guide/proposal";
 import { KIND_LABEL } from "@/lib/labels";
 import { kindLabel } from "@/lib/marketplace/kinds";
@@ -39,10 +39,11 @@ const alertStyle = {
   background: "color-mix(in oklab, var(--danger) 9%, transparent)",
 };
 
-export function GuideBox({ ready }: { ready: boolean }) {
+/** Rendered only when the server has an API key (the page shows a one-line note otherwise). */
+export function GuideBox() {
   const ids = useId();
   const [message, setMessage] = useState("");
-  const [phase, setPhase] = useState<Phase>(ready ? { kind: "idle" } : { kind: "unavailable", message: GUIDE_NOT_SET_UP });
+  const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [text, setText] = useState("");
   const [proposal, setProposal] = useState<GuideProposal | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -103,7 +104,8 @@ export function GuideBox({ ready }: { ready: boolean }) {
           setPhase({ kind: "error", message: e.message });
         } else if (e.type === "unavailable") {
           failed = true;
-          setPhase({ kind: "unavailable", message: e.message });
+          // The key went away after the page loaded. Say it calmly; the server's own wording is for logs.
+          setPhase({ kind: "unavailable", message: `${AI_HELP_SOON}.` });
         } else if (e.type === "done" && !gotProposal && !failed) {
           // A plain answer stays on screen; finishing with nothing at all gets a clear message instead of a silent reset.
           setPhase(shown > 0 ? { kind: "idle" } : { kind: "error", message: GUIDE_NO_ANSWER });
