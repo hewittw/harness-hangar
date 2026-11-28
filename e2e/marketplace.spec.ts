@@ -84,6 +84,27 @@ test.describe("marketplace (signed out)", () => {
     await expect(page.getByRole("link", { name: "Sign in to add" })).toHaveAttribute("href", /redirect_url=/);
   });
 
+  test("an unknown item or shared-harness link is a real 404 with a way back", async ({ page }) => {
+    const res = await page.goto("/marketplace/no-such-item-e2e");
+    expect(res?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1, name: "This item isn't in the Marketplace" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Browse the Marketplace/ })).toHaveAttribute("href", "/marketplace");
+    const shared = await page.goto("/marketplace/h/no-such-share-e2e");
+    expect(shared?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1, name: "This harness isn't shared" })).toBeVisible();
+  });
+
+  test("file-like junk links (/marketplace/x.png and friends) are a 404 too, not a rendered page", async ({ page, request }) => {
+    for (const ext of ["png", "jpg", "svg", "css", "js", "webp", "ico", "zip", "csv"]) {
+      const res = await request.get(`/marketplace/x.${ext}`);
+      expect(res.status(), `/marketplace/x.${ext}`).toBe(404);
+      expect((await request.get(`/marketplace/h/x.${ext}`)).status(), `/marketplace/h/x.${ext}`).toBe(404);
+    }
+    const res = await page.goto("/marketplace/x.png");
+    expect(res?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1, name: "This item isn't in the Marketplace" })).toBeVisible();
+  });
+
   test("the heart saves on this device, and the Saved chip shows it after a reload", async ({ page }) => {
     await page.goto("/marketplace?kind=hooks");
     const first = cards(page).first();
