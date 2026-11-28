@@ -34,7 +34,8 @@ function related(item: MarketplaceItem): MarketplaceItem[] {
 
 /**
  * Reading params happens inside Suspense (Cache Components). Every known slug is prerendered by
- * generateStaticParams, so the fallback only ever shows for an unknown slug on its way to the 404.
+ * generateStaticParams, and the proxy (src/proxy.ts) sends an unknown slug to a real 404 before this page renders,
+ * so junk slugs never get a cache entry here. The notFound() below is only a safety net.
  */
 export default function MarketplaceItemPage({ params }: PageProps<"/marketplace/[slug]">) {
   return (
