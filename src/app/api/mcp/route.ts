@@ -8,7 +8,8 @@ import { partsSummary } from "@/lib/labels";
 import { buildInstallTree } from "@/lib/install";
 import { diffInstalled, missedInstallVersion } from "@/lib/install-update";
 import { installInstructions } from "@/lib/install-safety";
-import { strangerReview } from "@/lib/stranger-review";
+import { needsStrangerReview, strangerReview } from "@/lib/stranger-review";
+import { UNPUBLISHED_NOTICE } from "@/lib/marketplace/community";
 import { installedVersion } from "@/lib/notices";
 import { installHarnessPrompt, saveHarnessPrompt } from "@/lib/prompts";
 import { siteUrl } from "@/lib/site";
@@ -48,6 +49,9 @@ function userOf(ctx: unknown): string {
 }
 
 const harnessUrl = (id: string) => `${siteUrl()}/library/${id}`;
+/** #57: a save that made a shared harness private again says so, and asks Claude to pass it on. */
+const unpublishedLine = (unpublished: boolean, id: string) =>
+  unpublished ? `\n${UNPUBLISHED_NOTICE} Tell the user this in those words. Re-share link: ${harnessUrl(id)}#share` : "";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Any unexpected error becomes a fixed, model-readable message; details stay in the server log. */
@@ -77,7 +81,8 @@ const buildHandler = (userId: string) =>
         description:
           "Save a Claude Code harness (rules, skills, subagents, MCP servers, permissions, hooks) to the user's harnesses in Hangar. " +
           "Use the save-harness prompt's steps first: distill instructions and memory into portable rules, strip secrets and personal details, and get the user's confirmation. " +
-          "Hangar scans every upload and rejects anything with secrets, emails or home-directory paths, explaining what to fix.",
+          "Hangar scans every upload and rejects anything with secrets, emails or home-directory paths, explaining what to fix. " +
+          "If the harness being replaced was shared in the Marketplace and its content changes, Hangar makes it private again; the owner re-shares it from the website.",
         inputSchema: harnessInput.extend({
           replace: z.boolean().optional().describe("Replace an existing harness with the same name. Only after the user agrees."),
         }),
@@ -92,7 +97,8 @@ const buildHandler = (userId: string) =>
         return text(
           `${r.value.replaced ? "Replaced" : "Saved"} harness "${input.name}" with ${input.parts.length} parts. View it at ${harnessUrl(r.value.id)}\n` +
             `Review link: ${harnessUrl(r.value.id)}/review\n` +
-            "Give the user the review link: there they can check every part that was saved, untick anything they don't want, and fix the wording of rules.",
+            "Give the user the review link: there they can check every part that was saved, untick anything they don't want, and fix the wording of rules." +
+            unpublishedLine(r.value.unpublished, r.value.id),
         );
       }),
     );
@@ -125,7 +131,7 @@ const buildHandler = (userId: string) =>
           "view 'install' (default) returns the exact files to write into a project folder, each with its size, the env vars the user must set (for example an MCP server's API key), " +
           "and the safety steps to follow: check the folder, preview every file, back up anything it would overwrite, and print an undo command. " +
           "If the folder has .claude/hangar.json, pass its text as installed: the response then lists the parts added, changed and removed since that install. " +
-          "A harness copied from another person (Marketplace) also returns stranger_review: ask about each hook and allow rule on its own before writing it. " +
+          "A harness with parts another person wrote (a Marketplace copy, or one combined from it) also returns stranger_review: ask about each hook, MCP server and allow rule on its own before writing it. " +
           "It doesn't record an install: once every file is written, call record_install as a separate step. " +
           "view 'parts' lists its parts as kind:name keys, for choosing parts in compose_harness.",
         inputSchema: z.object({
@@ -174,7 +180,7 @@ const buildHandler = (userId: string) =>
             }
           });
         }
-        const stranger = h.source === "marketplace" ? strangerReview(h.parts) : undefined;
+        const stranger = needsStrangerReview(h) ? strangerReview(h.parts) : undefined;
         const tree = buildInstallTree(h, { installedAt: new Date().toISOString() });
         const update = installed === undefined ? undefined : diffInstalled(installed, { id: h.id, parts: h.parts, files: tree.files });
         return text(
@@ -294,7 +300,10 @@ const buildHandler = (userId: string) =>
           return fail(r.message);
         }
         const auto = r.value.autoIncluded ? ` (${r.value.autoIncluded} deny rules were added automatically for safety)` : "";
-        return text(`Saved combined harness "${name}" with ${r.value.parts.length} parts${auto}. View it at ${harnessUrl(r.value.id)}`);
+        return text(
+          `Saved combined harness "${name}" with ${r.value.parts.length} parts${auto}. View it at ${harnessUrl(r.value.id)}` +
+            unpublishedLine(r.value.unpublished, r.value.id),
+        );
       }),
     );
 
@@ -304,7 +313,8 @@ const buildHandler = (userId: string) =>
         title: "Update harness",
         description:
           "Rename a harness and/or change its one-line description in the user's Hangar account. Pass new_name, description, or both. " +
-          "Names must be unique among the user's harnesses. Parts are not changed; to change parts, use save_harness with replace: true.",
+          "Names must be unique among the user's harnesses. Parts are not changed; to change parts, use save_harness with replace: true. " +
+          "A harness shared in the Marketplace becomes private again when its name or description changes; the owner re-shares it from the website.",
         inputSchema: updateHarnessInput,
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       },
@@ -315,7 +325,7 @@ const buildHandler = (userId: string) =>
           r.value.name !== input.name ? `renamed "${input.name}" to "${r.value.name}"` : null,
           input.description !== undefined ? (r.value.description ? "updated the description" : "cleared the description") : null,
         ].filter(Boolean);
-        return text(`Updated harness: ${changed.join(" and ")}. View it at ${harnessUrl(r.value.id)}`);
+        return text(`Updated harness: ${changed.join(" and ")}. View it at ${harnessUrl(r.value.id)}` + unpublishedLine(r.value.unpublished, r.value.id));
       }),
     );
 

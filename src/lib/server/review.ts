@@ -32,8 +32,17 @@ export async function markUnreviewed(userId: string, harnessId: string): Promise
   }
 }
 
+/**
+ * The owner saved the review page: the harness counts as reviewed, and any parts someone else wrote (#56,
+ * has_outside_parts) count as checked and accepted, so get_harness stops asking about them one at a time.
+ * This is the only place the flag is cleared. Changing only these columns leaves updated_at alone.
+ */
 async function markReviewed(userId: string, harnessId: string): Promise<boolean> {
-  const { error } = await admin().from("harnesses").update({ reviewed_at: new Date().toISOString() }).eq("user_id", userId).eq("id", harnessId);
+  const { error } = await admin()
+    .from("harnesses")
+    .update({ reviewed_at: new Date().toISOString(), has_outside_parts: false })
+    .eq("user_id", userId)
+    .eq("id", harnessId);
   if (error) console.error("mark reviewed", error);
   return !error;
 }
@@ -47,7 +56,7 @@ export type SaveReviewInput = ReviewEdits & {
 };
 
 export type SaveReviewResult =
-  | { ok: true; changed: boolean; removed: number; edited: number }
+  | { ok: true; changed: boolean; removed: number; edited: number; unpublished: boolean }
   /**
    * `findings` are plain-words leak-scan lines that never repeat the flagged value, each with the
    * kind:name key of its part (null for the harness's name or description), so the page shows it inline.
@@ -79,6 +88,7 @@ export async function saveReview(userId: string, input: SaveReviewInput): Promis
     const plan = applyReview(parts, input);
     if (!plan.ok) return plan;
 
+    let unpublished = false;
     if (plan.changed) {
       const harness = { name: row.name as string, description: (row.description as string | null) ?? undefined, parts: plan.parts };
       // saveHarness scans too; scanning here first gives findings to show in plain words.
@@ -93,6 +103,7 @@ export async function saveReview(userId: string, input: SaveReviewInput): Promis
         composedFrom: (row.composed_from as string[] | null) ?? [],
       });
       if (!saved.ok) return { ok: false, message: plainSaveMessage(saved.message) };
+      unpublished = saved.value.unpublished;
     }
 
     if (!(await markReviewed(userId, row.id))) {
@@ -103,7 +114,7 @@ export async function saveReview(userId: string, input: SaveReviewInput): Promis
           : DB_ERROR,
       };
     }
-    return { ok: true, changed: plan.changed, removed: plan.removed, edited: plan.edited };
+    return { ok: true, changed: plan.changed, removed: plan.removed, edited: plan.edited, unpublished };
   } catch (e) {
     console.error("saveReview", e);
     return { ok: false, message: DB_ERROR };

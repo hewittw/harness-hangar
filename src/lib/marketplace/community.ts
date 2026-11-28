@@ -112,6 +112,15 @@ export function cleanPublisherName(raw: unknown): { ok: true; value: string } | 
   return { ok: true, value };
 }
 
+// ---------- changes after sharing (#57) ----------
+
+/** Cache tag of the Marketplace's list of shared harnesses. */
+export const COMMUNITY_TAG = "community-harnesses";
+
+/** Shown by every save that made a shared harness private again because its content changed. */
+export const UNPUBLISHED_NOTICE =
+  "This harness was shared in the Marketplace. Because it changed, it's now private again. Re-share it from the website after checking it.";
+
 // ---------- the review before sharing ----------
 
 export type PublicPart = { kind: PartKind; name: string; detail: string };

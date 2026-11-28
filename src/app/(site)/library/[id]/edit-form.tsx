@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { updateHarnessDetails, type HarnessDetailsState } from "@/app/actions";
+import { UnpublishedNotice } from "@/components/unpublished-notice";
 
 export function EditForm({ id, name, description }: { id: string; name: string; description: string | null }) {
   const [state, formAction, pending] = useActionState<HarnessDetailsState, FormData>(updateHarnessDetails, {});
@@ -58,6 +59,8 @@ export function EditForm({ id, name, description }: { id: string; name: string; 
           )}
         </div>
       )}
+
+      {state.ok && state.unpublished && <UnpublishedNotice harnessId={id} />}
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="ds-btn ds-btn-solid" disabled={pending}>

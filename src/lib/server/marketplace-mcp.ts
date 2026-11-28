@@ -5,7 +5,7 @@ import { MAX_QUERY } from "../marketplace/kinds";
 import { KIND_ARGS, THIRD_PARTY_NOTE, formatSearch, oneLine, parseKindArg } from "../marketplace/mcp";
 import { getMarketplaceItem, marketplaceSearch } from "../marketplace/providers";
 import { MARKETPLACE_PICKS, MARKETPLACE_PICKS_DESCRIPTION, planPart } from "../marketplace/to-part";
-import { isSlug } from "../marketplace/community";
+import { isSlug, UNPUBLISHED_NOTICE } from "../marketplace/community";
 import { partsSummary } from "../labels";
 import { siteUrl } from "../site";
 import { copyCommunityHarness } from "./community";
@@ -101,7 +101,8 @@ export function registerMarketplaceTools(server: McpServer, userId: string): voi
                 : "a rule with its install steps and source link";
           return text(
             `Added "${oneLine(item.name, 80)}" to ${r.value.created ? "the new harness" : "the harness"} "${r.value.harnessName}" as ${what}. ` +
-              `View it at ${url(r.value.harnessId)}. Source: ${item.sourceUrl}. ${THIRD_PARTY_NOTE}`,
+              `View it at ${url(r.value.harnessId)}. Source: ${item.sourceUrl}. ${THIRD_PARTY_NOTE}` +
+              (r.value.unpublished ? `\n${UNPUBLISHED_NOTICE} Tell the user this in those words. Re-share link: ${url(r.value.harnessId)}#share` : ""),
           );
         }
 

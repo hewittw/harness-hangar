@@ -7,6 +7,7 @@ import { KIND_LABEL, KIND_ORDER, partsSummary } from "@/lib/labels";
 import type { PartKind, StoredPart } from "@/lib/harness";
 import { BackIcon, Kicker, plural } from "../../ui";
 import { ReviewForm, type ReviewGroup, type ReviewItem } from "./review-form";
+import { UnpublishedNotice } from "@/components/unpublished-notice";
 
 export const metadata = { title: "Review what was saved · Hangar" };
 
@@ -73,6 +74,22 @@ export default async function ReviewPage({ params, searchParams }: PageProps<"/l
           <Link href={`/library/${h.id}`} className="ds-btn ds-btn-glass ds-btn-sm relative">
             Back to {h.name}
           </Link>
+        </div>
+      )}
+      {saved && sp.unpublished === "1" && <UnpublishedNotice harnessId={h.id} className="mt-4" />}
+
+      {h.has_outside_parts && (
+        <div
+          role="note"
+          className="mt-8 rounded-ds-md border px-4 py-3 text-[14.5px]"
+          style={{ borderColor: "color-mix(in oklab, var(--warn) 45%, transparent)", background: "color-mix(in oklab, var(--warn) 8%, var(--raised))" }}
+        >
+          <p className="font-semibold text-ink">Someone else wrote parts of this harness.</p>
+          <p className="ds-small mt-1.5">
+            It is, or was combined from, a copy of a harness another person shared in the Marketplace. Until you save this review, Claude asks you about each
+            hook, MCP tool and allow rule on its own when you install it. Check those parts below, untick any you don&apos;t want, then press Save review to
+            accept the rest as your own.
+          </p>
         </div>
       )}
 

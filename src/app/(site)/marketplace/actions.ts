@@ -82,7 +82,8 @@ export async function listHarnessChoices(): Promise<HarnessChoice[] | null> {
 }
 
 export type AddResult =
-  | { ok: true; harnessId: string; harnessName: string; created: boolean }
+  /** unpublished: the harness was shared and is private again because it changed (#57). */
+  | { ok: true; harnessId: string; harnessName: string; created: boolean; unpublished: boolean }
   | { ok: false; message: string; findings?: string[] };
 
 /** Add a Marketplace item to one of your harnesses, or to "Marketplace picks" (created if missing). */

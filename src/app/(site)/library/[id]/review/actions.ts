@@ -22,6 +22,6 @@ export async function submitReview(input: ReviewInput): Promise<ReviewState> {
 
   revalidatePath("/library");
   revalidatePath(`/library/${harnessId}`);
-  const done = r.changed ? `removed=${r.removed}&edited=${r.edited}` : "unchanged=1";
+  const done = (r.changed ? `removed=${r.removed}&edited=${r.edited}` : "unchanged=1") + (r.unpublished ? "&unpublished=1" : "");
   redirect(`/library/${harnessId}/review?saved=1&${done}`);
 }

@@ -22,6 +22,7 @@ import { saveSkill, type SaveSkillState } from "./actions";
 import { MY_SKILLS } from "./constants";
 import { AiHelpSoon } from "@/components/ai-help-soon";
 import { DraftWithClaude } from "./draft-with-claude";
+import { UnpublishedNotice } from "@/components/unpublished-notice";
 
 export type SkillEditorProps = {
   /** Harnesses the skill can be saved to. */
@@ -34,6 +35,8 @@ export type SkillEditorProps = {
   edit?: { harnessId: string; harnessName: string; name: string; extraFrontmatter: string; otherFiles: number };
   /** Editing: the skill was just saved (show the confirmation first). */
   justSaved?: boolean;
+  /** Editing: that save made a shared harness private again (#57). */
+  justUnpublished?: boolean;
   /** Show "Draft with Claude" (new skills only). false (no API key on the server) shows a one-line "AI help is coming soon". */
   guideReady?: boolean;
 };
@@ -49,11 +52,13 @@ const alertStyle = {
  * "Write a skill": three fields, a live SKILL.md preview, three one-click examples, then "Save to".
  * All state lives in `fields`; `fill` replaces it (used by the examples, and the way to prefill from elsewhere).
  */
-export function SkillEditor({ harnesses, initial = BLANK_SKILL, defaultSaveTo = MY_SKILLS, edit, justSaved, guideReady }: SkillEditorProps) {
+export function SkillEditor({ harnesses, initial = BLANK_SKILL, defaultSaveTo = MY_SKILLS, edit, justSaved, justUnpublished, guideReady }: SkillEditorProps) {
   const [fields, setFields] = useState<SkillFields>(initial);
   const [saveTo, setSaveTo] = useState(defaultSaveTo);
   const [state, setState] = useState<SaveSkillState>(
-    edit && justSaved ? { saved: { harnessId: edit.harnessId, harnessName: edit.harnessName, skillName: edit.name, created: false } } : {},
+    edit && justSaved
+      ? { saved: { harnessId: edit.harnessId, harnessName: edit.harnessName, skillName: edit.name, created: false, unpublished: justUnpublished } }
+      : {},
   );
   const [shownErrors, setShownErrors] = useState<SkillErrors>({});
   const [pending, start] = useTransition();
@@ -124,6 +129,7 @@ export function SkillEditor({ harnesses, initial = BLANK_SKILL, defaultSaveTo = 
           {s.created ? ", a new harness made for your skills" : ""}. When you install {s.harnessName} into a folder, Claude gets this skill at{" "}
           <code className="ds-mono text-ink">{skillPath(s.skillName)}</code>.
         </p>
+        {s.unpublished && <UnpublishedNotice harnessId={s.harnessId} className="relative mt-5" />}
         <div className="relative mt-7 flex flex-wrap gap-3">
           <Link href={`/library/${s.harnessId}#skill`} className="ds-btn ds-btn-solid">
             See it in {s.harnessName}

@@ -8,6 +8,7 @@ import { partInput, type PartInput } from "../harness";
 import { saveLimitMessage, secondsUntilReset } from "../limits";
 import { getCatalog } from "../marketplace/catalog";
 import {
+  COMMUNITY_TAG,
   cleanPublisherName,
   copyName,
   countKinds,
@@ -29,7 +30,7 @@ import {
  * - Copies go through saveHarness: the leak scan runs again, and the harness count, size and storage caps apply.
  */
 
-export const COMMUNITY_TAG = "community-harnesses";
+export { COMMUNITY_TAG };
 /** How many shared harnesses the Marketplace search loads (newest first). */
 const COMMUNITY_LIMIT = 500;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

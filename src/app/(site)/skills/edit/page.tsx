@@ -11,7 +11,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** /skills/edit?harness=<id>&skill=<name>. Keyed by name because part ids change on every save. */
 export default async function EditSkillPage({ searchParams }: PageProps<"/skills/edit">) {
-  const { harness, skill, saved } = await searchParams;
+  const { harness, skill, saved, unpublished } = await searchParams;
   const { db, userId } = await userDb();
   const h = typeof harness === "string" && UUID.test(harness) ? await getHarness(userId, { id: harness }, db) : null;
   const part = h && typeof skill === "string" ? h.parts.find((p) => p.kind === "skill" && p.name === skill) : undefined;
@@ -41,6 +41,7 @@ export default async function EditSkillPage({ searchParams }: PageProps<"/skills
         key={`${part.name}:${saved === "1"}`}
         harnesses={[]}
         justSaved={saved === "1"}
+        justUnpublished={saved === "1" && unpublished === "1"}
         initial={initial}
         edit={{
           harnessId: h.id,
