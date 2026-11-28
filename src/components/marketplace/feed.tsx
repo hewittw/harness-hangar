@@ -9,7 +9,7 @@ import { COMMUNITY_PARAM, MARKET_KINDS, MAX_QUERY, kindParam, marketplaceHref, p
 import { PAGE_SIZE, type SearchPage } from "@/lib/marketplace/search";
 import { MarketCard, SkeletonCard } from "./card";
 import { StoryArt } from "./cover";
-import { ArrowUpIcon, CloseIcon, HeartIcon, SearchIcon } from "./glyphs";
+import { ArrowUpIcon, CloseIcon, CommunityIcon, HeartIcon, SearchIcon } from "./glyphs";
 import { ItemDetail } from "./detail";
 import { Modal } from "./modal";
 import { useSaves } from "./saves";
@@ -245,8 +245,9 @@ export function MarketplaceFeed({
   const chips: { key: string; label: string; filter: KindFilter; count: number | null }[] = [
     { key: "all", label: "All", filter: null, count: kindCounts ? Object.values(kindCounts).reduce((a, b) => a + b, 0) : null },
     ...MARKET_KINDS.map((k) => ({ key: k.param, label: k.chip, filter: k.kind as KindFilter, count: kindCounts?.[k.kind] ?? null })),
-    // Harnesses Hangar users shared. Shown even at 0, so people learn they can share their own.
-    { key: COMMUNITY_PARAM, label: "Community", filter: "community", count: communityCount },
+    // Harnesses Hangar users shared. The tab stays so people learn they can share their own, but a 0 count is
+    // hidden: an empty tab opens a "Be the first" message instead.
+    { key: COMMUNITY_PARAM, label: "Community", filter: "community", count: communityCount ? communityCount : null },
   ];
   const summary = replacing
     ? "Searching…"
@@ -509,9 +510,13 @@ function EmptyState({
   if (community && !q) {
     return (
       <div className="ds-glow mt-5 flex flex-col items-center gap-4 px-6 py-14 text-center">
-        <h2 className="ds-h3">No shared harnesses yet</h2>
+        <span className="grid h-14 w-14 place-items-center rounded-full ds-mark" aria-hidden>
+          <CommunityIcon size={24} />
+        </span>
+        <h2 className="ds-h3">Be the first to share a harness</h2>
         <p className="ds-small max-w-[48ch]">
-          Be the first: open one of your harnesses on My harnesses and press &ldquo;Share to Marketplace&rdquo;. Hangar checks it for anything private first.
+          Nobody has shared one yet. Open one of your harnesses on My harnesses and press &ldquo;Share to Marketplace&rdquo;. Hangar checks it for
+          anything private before anyone else can see it.
         </p>
         <Link href="/library" className="ds-btn ds-btn-glass ds-btn-sm">
           Go to My harnesses
