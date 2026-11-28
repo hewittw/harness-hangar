@@ -6,6 +6,7 @@ import type { MarketplaceItem } from "../marketplace/item";
 import { itemToPart } from "../marketplace/to-part";
 import { partTitle } from "./data";
 import { samePart } from "../parts";
+import { scanPart } from "../scan";
 import { SKILL_DESCRIPTION_MAX, cleanDescription, normalizeSkillName, validateSkill, type SkillFields } from "../skills";
 
 /**
@@ -231,19 +232,24 @@ export type GuidePlan =
     }
   | { ok: false; message: string };
 
-/** A rule part name from its text: "guide-always-run-the-tests", unique among `taken`. */
+/**
+ * A rule part name from its text: "guide-always-run-the-tests", unique among `taken`.
+ * If the leak scan flags the text (or the name made from it), the name is the plain "guide-rule", so a
+ * finding never repeats a secret or an email address through the part's name.
+ */
 export function ruleName(text: string, taken: Set<string>): string {
-  const base =
-    "guide-" +
-    (text
-      .normalize("NFKD")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim()
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 6)
-      .join("-") || "rule");
+  const slug = text
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 6)
+    .join("-");
+  const candidate = slug ? `guide-${slug}` : "guide-rule";
+  const flagged = scanPart({ kind: "rule", name: candidate, content: { text } }).length > 0;
+  const base = flagged ? "guide-rule" : candidate;
   let name = base.slice(0, 120);
   for (let i = 2; taken.has(`rule:${name}`); i++) name = `${base.slice(0, 120)}-${i}`;
   taken.add(`rule:${name}`);

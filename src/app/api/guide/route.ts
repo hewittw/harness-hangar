@@ -15,7 +15,8 @@ import { underRateLimit } from "@/lib/server/usage";
  * 401 signed out, 400 bad body, 413 too big, 503 not set up, 429 daily cap reached.
  */
 
-// Up to MAX_TURNS model calls of a few seconds each.
+// Up to MAX_TURNS model calls of a few seconds each. runGuide stops itself at DEADLINE_MS (90 s) and says so,
+// so the platform never cuts the stream off silently.
 export const maxDuration = 120;
 
 const MAX_BODY_BYTES = 4_000;

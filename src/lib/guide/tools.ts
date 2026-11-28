@@ -28,6 +28,8 @@ import {
 /** What the server streams to the browser (one JSON object per line). */
 export type GuideEvent =
   | { type: "text"; text: string }
+  /** Take back the last `chars` characters of streamed text (a turn is being re-run after its stream broke). */
+  | { type: "rewind"; chars: number }
   | { type: "status"; message: string }
   | { type: "proposal"; proposal: GuideProposal }
   | { type: "skill"; fields: SkillFields }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { askGuide, GUIDE_NOT_SET_UP, MAX_MESSAGE_CHARS } from "@/lib/guide/protocol";
+import { askGuide, GUIDE_NO_ANSWER, GUIDE_NOT_SET_UP, MAX_MESSAGE_CHARS } from "@/lib/guide/protocol";
 import { MAX_RULE_CHARS, type GuideProposal } from "@/lib/guide/proposal";
 import { KIND_LABEL } from "@/lib/labels";
 import { kindLabel } from "@/lib/marketplace/kinds";
@@ -73,11 +73,19 @@ export function GuideBox({ ready }: { ready: boolean }) {
     setPhase({ kind: "running", status: "Thinking…" });
     let gotProposal = false;
     let failed = false;
+    let shown = 0; // Characters of streamed text currently on screen.
     void askGuide(
       { mode: "harness", message: msg },
       (e) => {
         if (ctrl.signal.aborted) return;
-        if (e.type === "text") setText((t) => t + e.text);
+        if (e.type === "text") {
+          shown += e.text.length;
+          setText((t) => t + e.text);
+        } else if (e.type === "rewind") {
+          // A turn is being re-run: take back its text so it doesn't show twice.
+          shown = Math.max(0, shown - e.chars);
+          setText((t) => t.slice(0, Math.max(0, t.length - e.chars)));
+        }
         else if (e.type === "status") setPhase((p) => (p.kind === "running" ? { kind: "running", status: e.message } : p));
         else if (e.type === "proposal") {
           gotProposal = true;
@@ -96,7 +104,10 @@ export function GuideBox({ ready }: { ready: boolean }) {
         } else if (e.type === "unavailable") {
           failed = true;
           setPhase({ kind: "unavailable", message: e.message });
-        } else if (e.type === "done" && !gotProposal && !failed) setPhase({ kind: "idle" });
+        } else if (e.type === "done" && !gotProposal && !failed) {
+          // A plain answer stays on screen; finishing with nothing at all gets a clear message instead of a silent reset.
+          setPhase(shown > 0 ? { kind: "idle" } : { kind: "error", message: GUIDE_NO_ANSWER });
+        }
       },
       ctrl.signal,
     );

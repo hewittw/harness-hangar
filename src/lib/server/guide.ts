@@ -18,7 +18,8 @@ export function guideConfigured(): boolean {
 
 export function guideClient(): GuideClient {
   // Explicit key: the server should never fall back to another credential source for a public site.
-  // Two SDK retries cover brief 429/5xx blips; the per-request timeout keeps a stuck call from hanging the function.
+  // Two SDK retries cover brief 429/5xx blips; the per-request timeout keeps a stuck call from hanging the function,
+  // and runGuide's DEADLINE_MS stops the whole request well before the route's maxDuration.
   return new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 2, timeout: 50_000 });
 }
 

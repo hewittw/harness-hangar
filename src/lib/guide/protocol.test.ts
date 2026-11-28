@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { MAX_MESSAGE_CHARS, encodeEvent, guideRequest, parseLines } from "./protocol";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { GUIDE_STOPPED_EARLY, MAX_MESSAGE_CHARS, askGuide, encodeEvent, guideRequest, parseLines } from "./protocol";
 import { HARNESS_SYSTEM, SKILL_SYSTEM, userTurn } from "./prompt";
 
 describe("guide wire format", () => {
@@ -21,6 +21,25 @@ describe("guide wire format", () => {
   it("skips malformed and unknown lines", () => {
     const { events } = parseLines('not json\n{"type":"exec","cmd":"x"}\n{"type":"done"}\n');
     expect(events).toEqual([{ type: "done" }]);
+  });
+});
+
+describe("askGuide", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const reply = (body: string) => vi.stubGlobal("fetch", vi.fn(async () => new Response(body, { status: 200 })));
+
+  it("passes rewind events through", async () => {
+    reply(encodeEvent({ type: "text", text: "ab" }) + encodeEvent({ type: "rewind", chars: 2 }) + encodeEvent({ type: "done" }));
+    const events: unknown[] = [];
+    await askGuide({ mode: "harness", message: "x" }, (e) => events.push(e));
+    expect(events).toEqual([{ type: "text", text: "ab" }, { type: "rewind", chars: 2 }, { type: "done" }]);
+  });
+
+  it("says the guide stopped early when the stream ends without the server's done", async () => {
+    reply(encodeEvent({ type: "status", message: "Thinking…" }) + encodeEvent({ type: "text", text: "Let me" }));
+    const events: unknown[] = [];
+    await askGuide({ mode: "harness", message: "x" }, (e) => events.push(e));
+    expect(events.slice(-2)).toEqual([{ type: "error", message: GUIDE_STOPPED_EARLY }, { type: "done" }]);
   });
 });
 

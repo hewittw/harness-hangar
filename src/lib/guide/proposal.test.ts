@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { harnessInput } from "../harness";
 import { catalogProvider } from "../marketplace/providers";
 import { itemToPart } from "../marketplace/to-part";
-import { scanParts } from "../scan";
+import { plainFindings } from "../parts";
+import { formatFindings, scanParts } from "../scan";
 import { GUIDE_RULE_SECTION, planGuideHarness, resolveProposal, ruleName, toSkillFields, type ProposeHarnessInput } from "./proposal";
 import { H1, H2, fixture, part } from "./test-fixtures";
 
@@ -146,6 +147,23 @@ describe("ruleName", () => {
     const taken = new Set(["rule:guide-be-brief"]);
     expect(ruleName("Be brief.", taken)).toBe("guide-be-brief-2");
     expect(ruleName("???", taken)).toBe("guide-rule");
+  });
+  it("never puts a secret or an email address from the rule text into the name", () => {
+    const taken = new Set<string>();
+    const token = "ghp_" + "a1B2c3D4e5F6g7H8i9J0k1L2";
+    expect(ruleName(`Use pytest. Token ${token}`, taken)).toBe("guide-rule");
+    expect(ruleName("Send reports to jane.doe@uni-lab.edu", taken)).toBe("guide-rule-2");
+  });
+  it("keeps a leak-scan finding for a guide rule free of the secret", () => {
+    const token = "ghp_" + "a1B2c3D4e5F6g7H8i9J0k1L2";
+    const plan = planGuideHarness({ name: "Lab", rules: [`Use pytest with token ${token}`] }, { ownParts: [], item: () => undefined });
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    const findings = scanParts(plan.harness.parts);
+    expect(findings.length).toBeGreaterThan(0);
+    const shown = plainFindings(findings).join("\n") + formatFindings(findings);
+    expect(shown).not.toContain(token);
+    expect(shown.toLowerCase()).not.toContain(token.slice(4).toLowerCase());
   });
 });
 

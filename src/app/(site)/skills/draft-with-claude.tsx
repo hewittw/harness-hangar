@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { askGuide, GUIDE_NOT_SET_UP } from "@/lib/guide/protocol";
+import { askGuide, GUIDE_NO_ANSWER, GUIDE_NOT_SET_UP } from "@/lib/guide/protocol";
 import type { SkillFields } from "@/lib/skills";
 
 /**
@@ -35,24 +35,29 @@ export function DraftWithClaude({ ready, onDraft }: { ready: boolean; onDraft: (
     setStatus("Writing the draft…");
     let reply = "";
     let filled = false;
+    let failed = false;
     void askGuide(
       { mode: "skill", message: q },
       (e) => {
         if (ctrl.signal.aborted) return;
         if (e.type === "text") reply += e.text;
+        else if (e.type === "rewind") reply = reply.slice(0, Math.max(0, reply.length - e.chars));
         else if (e.type === "skill") {
           filled = onDraft(e.fields);
           if (filled) setNote("Draft filled in below. Read it, change anything you like, then save.");
         } else if (e.type === "error") {
+          failed = true;
           setError(e.message);
           setStatus(null);
         } else if (e.type === "unavailable") {
+          failed = true;
           setUnavailable(e.message);
           setStatus(null);
         } else if (e.type === "done") {
           setStatus(null);
           // No draft: the guide answered in words instead (for example, the idea isn't something a skill can do).
           if (!filled && reply.trim()) setNote(reply.trim());
+          else if (!filled && !failed) setError(GUIDE_NO_ANSWER);
         }
       },
       ctrl.signal,
@@ -81,7 +86,7 @@ export function DraftWithClaude({ ready, onDraft }: { ready: boolean; onDraft: (
             </label>
             <input
               id={`${ids}-idea`}
-              className="ds-input flex-1"
+              className="ds-input min-h-11 w-full sm:min-w-0 sm:flex-1"
               value={idea}
               maxLength={MAX_IDEA}
               onChange={(e) => setIdea(e.target.value)}

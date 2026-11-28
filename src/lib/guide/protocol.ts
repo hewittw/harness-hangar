@@ -10,6 +10,12 @@ export const MAX_MESSAGE_CHARS = 1_000;
 
 export const GUIDE_NOT_SET_UP = "The AI guide isn't set up on this server yet.";
 
+/** Shown when the reply stream ends without the server's final "done" (for example, the server hit its time limit). */
+export const GUIDE_STOPPED_EARLY = "The guide took too long and stopped before it finished. Try again, maybe with a shorter description.";
+
+/** Shown when the guide finished without a proposal, a draft, an answer or an error. */
+export const GUIDE_NO_ANSWER = "The guide stopped without an answer. Try again.";
+
 export const guideRequest = z.object({
   mode: z.enum(["harness", "skill"]),
   message: z.string().trim().min(1).max(MAX_MESSAGE_CHARS),
@@ -18,7 +24,7 @@ export type GuideRequest = z.infer<typeof guideRequest>;
 
 export const encodeEvent = (e: GuideEvent) => `${JSON.stringify(e)}\n`;
 
-const KNOWN = new Set(["text", "status", "proposal", "skill", "error", "done"]);
+const KNOWN = new Set(["text", "rewind", "status", "proposal", "skill", "error", "done"]);
 
 /** Split a growing buffer into complete lines; returns the events and the unfinished remainder. */
 export function parseLines(buffer: string): { events: GuideEvent[]; rest: string } {
@@ -98,5 +104,9 @@ export async function askGuide(
     if (e.type === "done") sawDone = true;
     onEvent(e);
   }
-  if (!sawDone && !signal?.aborted) onEvent({ type: "done" });
+  if (!sawDone && !signal?.aborted) {
+    // The server always ends with "done"; a stream that ends without it was cut off (time limit, crash).
+    onEvent({ type: "error", message: GUIDE_STOPPED_EARLY });
+    onEvent({ type: "done" });
+  }
 }
