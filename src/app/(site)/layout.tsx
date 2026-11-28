@@ -5,8 +5,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { NavLinks } from "./nav-links";
 
-/** Footer links, in display order. The Project report lives here, not in the top nav. */
+/** Footer links, in display order. The Project report and What's new live here, not in the top nav. */
 const FOOTER_LINKS: { href: string; label: string; external?: true }[] = [
+  { href: "/news", label: "What's new" },
   { href: "/report", label: "Project report" },
   { href: "/demo", label: "Demo" },
   { href: "https://github.com/hewittw/harness-hangar", label: "GitHub", external: true },

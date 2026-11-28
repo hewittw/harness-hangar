@@ -1,0 +1,141 @@
+{
+  "verified_at": "2026-11-28",
+  "items": [
+    {
+      "title": "Context7 can now hand Claude your team's skills",
+      "date": "2026-11-26",
+      "summary": "Context7's MCP server can now give Claude the skills your team picked in its dashboard, next to the up-to-date library docs it already serves.",
+      "source_url": "https://github.com/upstash/context7/releases/tag/%40upstash%2Fcontext7-mcp%404.9.0",
+      "kind": "mcp_server",
+      "marketplace_slug": "context7-mcp"
+    },
+    {
+      "title": "A new hook can stop shell commands inside skills",
+      "date": "2026-11-25",
+      "summary": "A new hook (a small script Claude Code runs at set moments) can refuse a skill's built-in shell commands before they run.",
+      "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.332",
+      "kind": "hook",
+      "marketplace_slug": null
+    },
+    {
+      "title": "MCP servers can now bring their own skills",
+      "date": "2026-11-24",
+      "summary": "Tools you connect to Claude (MCP servers) can now ship skills, and Claude loads each one only when it needs it. Long background jobs work too.",
+      "source_url": "https://claude.com/resources/articles/skills-over-mcp-tasks-and-more",
+      "kind": "feature",
+      "marketplace_slug": null
+    },
+    {
+      "title": "Chrome DevTools MCP can fake network responses",
+      "date": "2026-11-11",
+      "summary": "While testing a site in Chrome, Claude can swap a page's network responses for test files. It's off until you turn it on with a setting.",
+      "source_url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/releases/tag/chrome-devtools-mcp-v1.13.0",
+      "kind": "mcp_server",
+      "marketplace_slug": "chrome-devtools-mcp"
+    },
+    {
+      "title": "Vercel plugin adds two website security skills",
+      "date": "2026-11-24",
+      "summary": "The Vercel plugin now teaches Claude to block bots and to limit which scripts can run on your site.",
+      "source_url": "https://github.com/vercel/vercel-plugin/releases/tag/v0.57.0",
+      "kind": "plugin",
+      "marketplace_slug": "vercel-plugin"
+    },
+    {
+      "title": "Claude Ship: type /ship to get a change merged",
+      "date": "2026-11-23",
+      "summary": "Type /ship and Claude pushes your change, opens a pull request, reviews it and works on feedback and failing checks. In beta for teams on GitHub.",
+      "source_url": "https://claude.com/resources/articles/introducing-claude-ship",
+      "kind": "feature",
+      "marketplace_slug": null
+    },
+    {
+      "title": "Playwright MCP gets better control of browser tabs",
+      "date": "2026-11-18",
+      "summary": "The Playwright browser tool lets Claude work only in the Chrome tabs you pick, and refuses browser-wide changes such as setting cookies.",
+      "source_url": "https://github.com/microsoft/playwright-mcp/releases/tag/v0.0.86",
+      "kind": "mcp_server",
+      "marketplace_slug": "playwright-mcp"
+    },
+    {
+      "title": "GitHub's MCP server now ships skills",
+      "date": "2026-11-16",
+      "summary": "GitHub's server now gives Claude short how-to guides (skills) for its tools instead of one long block of instructions.",
+      "source_url": "https://github.com/github/github-mcp-server/releases/tag/v2.2.0",
+      "kind": "mcp_server",
+      "marketplace_slug": "github-mcp"
+    },
+    {
+      "title": "Anthropic's Office file skills are now open source",
+      "date": "2026-11-06",
+      "summary": "Anthropic's skills for Word, Excel, PowerPoint and PDF files now use a free open-source license, so you can copy and change them.",
+      "source_url": "https://github.com/anthropics/skills/commit/2c5958e",
+      "kind": "skill",
+      "marketplace_slug": "anthropic-docx"
+    },
+    {
+      "title": "The MCP builder skill learns the new TypeScript SDK",
+      "date": "2026-10-28",
+      "summary": "Anthropic's skill for building your own MCP server (a tool Claude can use) now walks Claude through version 2 of the TypeScript toolkit.",
+      "source_url": "https://github.com/anthropics/skills/commit/ca45fc4",
+      "kind": "skill",
+      "marketplace_slug": "anthropic-mcp-builder"
+    },
+    {
+      "title": "Skills become a shared standard across AI tools",
+      "date": "2026-10-22",
+      "summary": "Anthropic gave the Agent Skills format to a Linux Foundation group, so a skill you write works in more than 70 AI tools, not just Claude.",
+      "source_url": "https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation",
+      "kind": "skill",
+      "marketplace_slug": null
+    },
+    {
+      "title": "Superpowers 7.0 rebuilds brainstorming",
+      "date": "2026-10-10",
+      "summary": "The Superpowers plugin now asks what you want and why, then sizes the plan to the job before Claude builds anything.",
+      "source_url": "https://github.com/obra/superpowers/releases/tag/v7.0.0",
+      "kind": "plugin",
+      "marketplace_slug": "superpowers"
+    },
+    {
+      "title": "Check whether a plugin helps with claude plugin eval",
+      "date": "2026-09-11",
+      "summary": "A new command scores a plugin on test tasks, so you can see whether it actually makes Claude better.",
+      "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.269",
+      "kind": "feature",
+      "marketplace_slug": null
+    },
+    {
+      "title": "Claude Code sessions can message each other",
+      "date": "2026-08-07",
+      "summary": "Your Claude Code sessions, even on different computers, can now send each other messages (on macOS and Linux).",
+      "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.224",
+      "kind": "feature",
+      "marketplace_slug": null
+    },
+    {
+      "title": "Claude Security plugin hunts for security holes",
+      "date": "2026-07-22",
+      "summary": "A team of Claude helpers maps your code, looks for security holes, double-checks each one and drafts fixes for you to review.",
+      "source_url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-security",
+      "kind": "plugin",
+      "marketplace_slug": "claude-security"
+    },
+    {
+      "title": "Receipts plugin shows what you shipped",
+      "date": "2026-07-17",
+      "summary": "Run /receipts for a report of what you made with Claude Code. Only counts and project names go to Claude; the report stays on your computer.",
+      "source_url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/receipts",
+      "kind": "plugin",
+      "marketplace_slug": "receipts"
+    },
+    {
+      "title": "Project status pages with project-artifact",
+      "date": "2026-06-19",
+      "summary": "This plugin turns a big project's code, tickets and docs into a status page you can share, and Claude updates it when you ask.",
+      "source_url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/project-artifact",
+      "kind": "plugin",
+      "marketplace_slug": "project-artifact"
+    }
+  ]
+}
