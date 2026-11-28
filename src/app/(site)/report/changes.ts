@@ -5,7 +5,7 @@
  * PRs that are still open (verified but not merged into prod yet). Every item that links one of these shows
  * "In review" instead of "Done". When a PR merges, delete its number here; nothing else needs to change.
  */
-export const IN_REVIEW_PRS: ReadonlySet<number> = new Set([67, 68]);
+export const IN_REVIEW_PRS: ReadonlySet<number> = new Set([67]);
 
 export type Change = {
   title: string;

@@ -426,7 +426,7 @@ export default function ReportPage() {
           </li>
           <li>
             <b>Dev workers built them in parallel.</b> Each worker agent took one issue in its own git worktree and its own
-            dev server port, so workers never touched each other&apos;s files. Each opened a pull request into a long-lived{" "}
+            dev server port, so workers could build at the same time without getting in each other&apos;s way. Each opened a pull request into a long-lived{" "}
             <code>prod</code> branch.
           </li>
           <li>
@@ -437,8 +437,8 @@ export default function ReportPage() {
           <li>
             <b>Merged only when green.</b> Pull requests were squash-merged into <code>prod</code> after CI passed (lint,
             types, unit tests, build). <code>main</code> stayed the live v1 the whole time, until <code>prod</code> is
-            promoted. The tag <Ext href={`${REPO}/tree/pre-final`}><code>pre-final</code></Ext> marks v1, so we can roll
-            back in one step.
+            promoted. The tag <Ext href={`${REPO}/tree/pre-final`}><code className="!text-accent">pre-final</code></Ext> marks the live
+            v1 on <code>main</code>, so we can roll back in one step.
           </li>
           <li>
             <b>Wave 4 checked the whole thing.</b> A security review of everything new, a fresh-eyes test where an agent
@@ -450,7 +450,7 @@ export default function ReportPage() {
           <b>In numbers</b> (as of Nov 28): {ISSUE_COUNT} issues and {PR_COUNT} pull requests into <code>prod</code>, of
           which {PR_COUNT - IN_REVIEW_PRS.size} are merged and {IN_REVIEW_PRS.size} are in review. Verifiers asked for
           changes {CHANGES_ROUNDS} times, on {PRS_WITH_CHANGES} of the pull requests. Every pull request was marked verified
-          before it merged, except #21, the first header fix, which came before this process started.
+          before it merged, except <Ext href={`${REPO}/pull/21`}>#21</Ext>, the first header fix, which came before this process started.
         </p>
       </ProseSection>
 
