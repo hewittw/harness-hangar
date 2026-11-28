@@ -6,7 +6,8 @@
  *   1. Connect Claude Code: the user has an active (not revoked) token, or has already signed in over OAuth.
  *      (With OAuth there is nothing to make first, so the guide moves on when the user says they ran the command.)
  *   2. Sign in from Claude Code: an active token was used for an MCP call, or Claude Code called over OAuth.
- *   3. Install your first harness: Claude installed one of the user's harnesses (record_install).
+ *   3. Install your first harness: Claude installed one of the user's harnesses (a harness_installs row, written by
+ *      record_install only after every file is on disk; a get_harness fetch or preview never counts).
  */
 
 export type SetupStep = 1 | 2 | 3 | "done";
@@ -26,7 +27,7 @@ export function setupStep({ hasToken, tokenUsed, oauthUsed = false, installed }:
 }
 
 /**
- * Facts from the raw rows: active tokens (with last_used_at), how many harnesses have last_installed_at,
+ * Facts from the raw rows: active tokens (with last_used_at), how many installs were recorded (harness_installs),
  * and how many OAuth connections (oauth_connections rows) the user has.
  */
 export function setupState(
