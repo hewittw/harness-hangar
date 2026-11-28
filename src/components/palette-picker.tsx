@@ -5,7 +5,7 @@ import { PALETTE_KEY } from "./theme";
 
 const PALETTES = [
   { id: "ignition", label: "Ignition", swatch: "linear-gradient(100deg,#ffb547,#ff5b1f,#ff2d87,#7a5cff)" },
-  { id: "aurora", label: "Aurora", swatch: "linear-gradient(100deg,#43e8d8,#2bb8ff,#4f6bff,#9b5cff)" },
+  { id: "aurora", label: "Aurora", swatch: "linear-gradient(100deg,#43e8d8,#2bb8ff,#5371ff,#9b5cff)" },
   { id: "mono", label: "Mono", swatch: "linear-gradient(100deg,#e9ecf4,#7d8597,#1e2230)" },
 ] as const;
 

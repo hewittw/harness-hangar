@@ -70,7 +70,8 @@
 /* ---------- palettes (brand gradient + one accent) ---------- */
 /*
  * The brand colors stay as they are; contrast is solved per use (WCAG 2.2 AA), checked at the worst point of each gradient:
- * --g1..--g5  the palette itself: glows, mesh, rails, step circles, icon tiles (--brand). Never put body text on these.
+ * --g1..--g5  the palette itself: glows, mesh, rails, step circles and icon tiles (--brand, --brand-mark: aurora uses the
+ *             nudged --k1/--k2 there too). Never put body text on these.
  * --k1..--k4  big brand buttons (.ds-btn-brand.ds-btn-lg, --brand-btn): the --g stops, nudged only where white large
  *             text can't reach 3:1 even with the soft dark halo (--on-brand-halo) behind the label.
  * --b1..--b4  small text on brand (default and small buttons, chips; --brand-strong): each stop >= 4.5:1 with --on-brand.
@@ -91,8 +92,9 @@
   --on-brand-halo: 0 0 1px rgb(0 0 0 / 0.8), 0 0 2px rgb(0 0 0 / 0.6), 0 0 4px rgb(0 0 0 / 0.45), 0 0 10px rgb(0 0 0 / 0.3);
   /* Numerals and icons on --brand marks (step circles, icon tiles) are graphics: 3:1 against the color around them. */
   --on-mark: #fff;
-  --mark-halo: 0 0 1px rgb(0 0 0 / 0.5), 0 0 3px rgb(0 0 0 / 0.3);
-  --mark-icon-halo: drop-shadow(0 0 1px rgb(0 0 0 / 0.5)) drop-shadow(0 0 2px rgb(0 0 0 / 0.3));
+  --brand-mark: var(--brand);
+  --mark-halo: 0 0 1px rgb(0 0 0 / 0.6), 0 0 2px rgb(0 0 0 / 0.45), 0 0 4px rgb(0 0 0 / 0.25);
+  --mark-icon-halo: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.7)) drop-shadow(0 0 1px rgb(0 0 0 / 0.55)) drop-shadow(0 0 3px rgb(0 0 0 / 0.3));
   --t1: var(--g1);
   --t2: var(--g2);
   --t3: var(--g3);
@@ -114,13 +116,14 @@
 [data-palette="aurora"] {
   --g1: #43e8d8;
   --g2: #2bb8ff;
-  --g3: #4f6bff;
+  --g3: #5371ff; /* was #4f6bff: a hair lighter so it reads 4.5:1 as text on the dark terminals */
   --g4: #9b5cff;
   --g5: #ff6bd5;
   --accent: #6083ff;
   /* Cyan and sky are too light for white text even with the halo: nudged a little, same hues. */
   --k1: #38d6c8;
   --k2: #26aff6;
+  --brand-mark: linear-gradient(100deg, var(--k1) 0%, var(--k2) 28%, var(--g3) 58%, var(--g4) 100%);
   --b1: #038379;
   --b2: #017cb2;
   --b3: #4b66f9;
@@ -423,7 +426,7 @@
   }
   .ds-chip-brand { color: var(--on-brand); background: var(--brand-strong); border-color: transparent; }
   /* Step circles and icon tiles: the brand gradient itself; their numerals and icons are graphics (3:1). */
-  .ds-mark { background: var(--brand); color: var(--on-mark); text-shadow: var(--mark-halo); }
+  .ds-mark { background: var(--brand-mark); color: var(--on-mark); text-shadow: var(--mark-halo); }
   .ds-mark svg { filter: var(--mark-icon-halo); }
   .ds-chip-accent { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); }
   .ds-chip-ok { color: var(--ok); background: color-mix(in oklab, var(--ok) 12%, transparent); border-color: color-mix(in oklab, var(--ok) 35%, transparent); }
