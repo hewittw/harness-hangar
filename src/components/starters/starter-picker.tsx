@@ -17,7 +17,7 @@ export type PackCard = {
  * Pick a starter library and load it into your account.
  * `next` is where the success state points (Library by default; Connect on the welcome page).
  */
-export function StarterPicker({ packs, next = { href: "/library", label: "Open your library" } }: { packs: PackCard[]; next?: { href: string; label: string } }) {
+export function StarterPicker({ packs, next = { href: "/library", label: "Open My harnesses" } }: { packs: PackCard[]; next?: { href: string; label: string } }) {
   const [loading, setLoading] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, StarterResult>>({});
   const [, start] = useTransition();
@@ -55,7 +55,7 @@ export function StarterPicker({ packs, next = { href: "/library", label: "Open y
                   <div className="flex flex-col gap-3">
                     <p className="flex items-center gap-2 text-[14px] text-ok">
                       <span className="ds-dot" />
-                      {r.added.length ? `Added ${r.added.length} harness${r.added.length === 1 ? "" : "es"}` : "Already in your library"}
+                      {r.added.length ? `Added ${r.added.length} harness${r.added.length === 1 ? "" : "es"}` : "Already in My harnesses"}
                       {r.skipped.length > 0 && r.added.length > 0 && <span className="text-ink-3"> · {r.skipped.length} already there</span>}
                     </p>
                     <Link href={next.href} className="ds-btn ds-btn-solid self-start">
