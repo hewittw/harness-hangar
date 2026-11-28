@@ -13,8 +13,9 @@ export default function Loading() {
         <div className="h-[52px] w-40 animate-pulse rounded-full bg-ink/[0.07]" />
       </div>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => (
+      {/* Same grid as the action cards on the page (one row of five on wide screens). */}
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col">
+        {[0, 1, 2, 3, 4].map((i) => (
           <div key={i} className="h-[196px] animate-pulse rounded-ds-lg border border-hairline bg-ink/[0.04]" />
         ))}
       </div>
