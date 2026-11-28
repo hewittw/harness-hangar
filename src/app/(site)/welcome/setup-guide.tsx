@@ -182,7 +182,7 @@ function Step({
 
 function RunCommand() {
   return (
-    <div className="ds-glow p-6 sm:p-7">
+    <div className="ds-glow p-5 sm:p-7">
       <div className="relative">
         <ol className="space-y-3 text-[15px] text-ink-2">
           <li className="flex gap-3">
@@ -212,7 +212,7 @@ function RunCommand() {
 
 function InstallFirst({ tryName, tryCmd }: { tryName: string | null; tryCmd: string }) {
   return (
-    <div className="ds-glow p-6 sm:p-7">
+    <div className="ds-glow p-5 sm:p-7">
       <div className="relative">
         <p className="ds-small max-w-[62ch]">
           {tryName ? (
@@ -300,8 +300,10 @@ function Waiting({ what }: { what: string }) {
         </>
       ) : (
         <p className="flex items-center gap-3 text-[14.5px] text-ink-2">
-          <span className="ds-pulse shrink-0" aria-hidden />
-          {what} <span className="text-ink-3">This turns green on its own.</span>
+          <span className="ds-pulse ml-1 shrink-0" aria-hidden />
+          <span>
+            {what} <span className="text-ink-3">This turns green on its own.</span>
+          </span>
         </p>
       )}
     </div>
