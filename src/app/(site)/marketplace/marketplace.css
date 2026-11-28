@@ -30,6 +30,8 @@
   letter-spacing: -0.04em;
   text-shadow: 0 2px 18px rgb(10 18 38 / 0.45), 0 1px 2px rgb(10 18 38 / 0.35);
 }
+/* Collection icons get the same lift as the letters, so they read on every gradient. */
+.mk-story-glyph { filter: drop-shadow(0 1px 2px rgb(10 18 38 / 0.45)) drop-shadow(0 2px 10px rgb(10 18 38 / 0.35)); }
 
 /* The "Official" chip: ds-chip-accent text is a bit under 4.5:1 on its tint in light mode, so mix the accent toward ink
    (darker on light, lighter on dark) until it passes. */

@@ -1,7 +1,7 @@
 import type { CatalogKind } from "@/lib/marketplace/catalog";
 import { coverStyle } from "@/lib/marketplace/cover";
 import { monogram } from "@/lib/marketplace/item";
-import { KindGlyph } from "./glyphs";
+import { CollectionGlyph, KindGlyph, hasCollectionGlyph } from "./glyphs";
 
 /**
  * An item's generated cover: the slug's mesh gradient, the kind's glyph and a monogram.
@@ -38,13 +38,13 @@ export function Cover({
   );
 }
 
-/** A collection's circle for the stories row: the collection id's gradient and its first letter. */
+/** A collection's circle for the stories row: the collection id's gradient and its own icon (first letter if it has none). */
 export function StoryArt({ id, label }: { id: string; label: string }) {
   return (
     <span className="relative block h-full w-full overflow-hidden rounded-full" aria-hidden>
       <span className="absolute inset-0" style={coverStyle(`collection:${id}`)} />
       <span className="mk-monogram absolute inset-0 grid place-items-center font-[family-name:var(--font-display)] text-[22px] font-extrabold text-white">
-        {label.trim()[0]?.toUpperCase()}
+        {hasCollectionGlyph(id) ? <CollectionGlyph id={id} className="mk-story-glyph" /> : label.trim()[0]?.toUpperCase()}
       </span>
     </span>
   );
