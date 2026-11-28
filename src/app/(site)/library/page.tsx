@@ -68,7 +68,7 @@ const actions = (setUp: boolean): Action[] => [
     title: "Browse the Marketplace",
     icon: <SparkIcon size={18} />,
     text: "Find real skills, MCP tools and helpers other people use, and add one to a harness in a click.",
-    link: { href: "/marketplace", label: "Browse the Marketplace" },
+    link: { href: "/marketplace", label: "Marketplace" },
   },
 ];
 
