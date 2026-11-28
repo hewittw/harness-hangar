@@ -20,8 +20,9 @@ const NAV: { href: string; label: string; signedIn?: true; /** Path prefix that 
 export function NavLinks({ signedIn }: { signedIn: boolean }) {
   const items = NAV.filter((n) => signedIn || !n.signedIn);
   const path = usePathname();
-  // Five signed-in items fit a 390 px phone row (tighter padding below sm). On anything narrower the row scrolls
-  // sideways inside itself (never cut off on the left), with a fade on the edge that has more.
+  // Five signed-in items fit a 390 px phone row with 8 px clear of each screen edge (tighter type and padding below
+  // sm). On anything narrower the row scrolls sideways inside itself (never cut off on the left), with a fade on the
+  // edge that has more. The account menu sits in the top row, so it is always reachable whatever this row does.
   const ref = useRef<HTMLElement>(null);
   const [fade, setFade] = useState<"" | "left" | "right" | "both">("");
   useEffect(() => {
@@ -44,15 +45,15 @@ export function NavLinks({ signedIn }: { signedIn: boolean }) {
   }, []);
   const mask = {
     "": undefined,
-    left: "linear-gradient(to right, transparent, #000 28px)",
-    right: "linear-gradient(to left, transparent, #000 28px)",
-    both: "linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent)",
+    left: "linear-gradient(to right, transparent, #000 40px)",
+    right: "linear-gradient(to left, transparent, #000 40px)",
+    both: "linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent)",
   }[fade];
   return (
     <nav
       ref={ref}
       aria-label="Main"
-      className="flex max-w-full items-center gap-0 overflow-x-auto [scrollbar-width:none] sm:mr-2 sm:gap-1"
+      className="flex max-w-full items-center gap-0 overflow-x-auto px-2 [scrollbar-width:none] [scroll-padding-inline:8px] sm:mr-2 sm:gap-1 sm:px-0"
       style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
     >
       {items.map((n) => {
@@ -65,7 +66,7 @@ export function NavLinks({ signedIn }: { signedIn: boolean }) {
             aria-current={active ? "page" : undefined}
             // When the phone row scrolls, keep the focused item fully in view.
             onFocus={(e) => e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })}
-            className={`ds-btn ds-btn-ghost ds-btn-sm shrink-0 whitespace-nowrap !px-1.5 !text-[12.5px] sm:!px-2 sm:!text-[13px] md:!px-2.5 md:!text-[13.5px] lg:!px-3.5 focus-visible:!outline-offset-[-2px] ${active ? "!bg-sunken !text-ink" : ""}`}
+            className={`ds-btn ds-btn-ghost ds-btn-sm shrink-0 whitespace-nowrap !px-1.5 !text-[12px] sm:!px-2 sm:!text-[13px] md:!px-2.5 md:!text-[13.5px] lg:!px-3.5 focus-visible:!outline-offset-[-2px] ${active ? "!bg-sunken !text-ink" : ""}`}
           >
             {n.label}
           </Link>
