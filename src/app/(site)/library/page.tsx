@@ -11,6 +11,7 @@ import { ArrowIcon, DownloadIcon, KindIcon, Kicker, LayersIcon, RocketIcon, Uplo
 import { starterCards } from "@/lib/starters/cards";
 import { ensureSeeded } from "@/lib/server/seed";
 import { StarterPicker } from "@/components/starters/starter-picker";
+import { SparkIcon } from "@/components/marketplace/glyphs";
 
 export const metadata = { title: "My harnesses · Hangar" };
 
@@ -62,6 +63,12 @@ const actions = (setUp: boolean): Action[] => [
     icon: <KindIcon kind="skill" />,
     text: "Teach Claude one task your way, like your commit message style. Three fields, about a minute.",
     link: { href: "/skills/new", label: "Write a skill" },
+  },
+  {
+    title: "Browse the Marketplace",
+    icon: <SparkIcon size={18} />,
+    text: "Find real skills, MCP tools and helpers other people use, and add one to a harness in a click.",
+    link: { href: "/marketplace", label: "Marketplace" },
   },
 ];
 

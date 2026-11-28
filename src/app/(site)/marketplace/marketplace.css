@@ -1,0 +1,139 @@
+/*
+ * Marketplace-only styles: keyframes and a few effects Tailwind utilities can't express.
+ * Colors come from the design-system tokens; every animation stops under prefers-reduced-motion.
+ */
+
+/* ---------- cards ---------- */
+.mk-rise {
+  animation: mk-rise 520ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+@keyframes mk-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The glow behind the header: a plain radial gradient (a blur filter this big is slow on phones). */
+.mk-glow { background: radial-gradient(closest-side, color-mix(in oklab, var(--g3) 55%, transparent), color-mix(in oklab, var(--g1) 25%, transparent) 55%, transparent); }
+
+.mk-card { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.mk-card .mk-cover-art { transition: transform 600ms var(--ease); }
+.mk-card:hover .mk-cover-art { transform: scale(1.045); }
+
+/* Dark translucent pill for white text and icons on the covers (readable on every palette). */
+/* No backdrop blur: dozens of blurred chips over gradients are slow to paint on phones. */
+.mk-glass {
+  background: rgb(10 18 38 / 0.56);
+  border: 1px solid rgb(255 255 255 / 0.22);
+}
+.mk-monogram {
+  letter-spacing: -0.04em;
+  text-shadow: 0 2px 18px rgb(10 18 38 / 0.45), 0 1px 2px rgb(10 18 38 / 0.35);
+}
+
+/* The "Official" chip: ds-chip-accent text is a bit under 4.5:1 on its tint in light mode, so mix the accent toward ink
+   (darker on light, lighter on dark) until it passes. */
+.mk-chip-official { color: color-mix(in oklab, var(--accent) 78%, var(--ink)); }
+
+/* ---------- hearts ---------- */
+.mk-heart-btn.mk-heart-on { color: var(--g3); border-color: color-mix(in oklab, var(--g3) 40%, var(--edge)); }
+[data-palette="mono"] .mk-heart-btn.mk-heart-on { color: var(--danger); }
+.mk-pop { animation: mk-pop 380ms var(--ease); }
+@keyframes mk-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+.mk-burst-wrap { width: 0; height: 0; }
+.mk-burst {
+  position: absolute; left: -46px; top: -46px; width: 92px; height: 92px;
+  animation: mk-burst 900ms var(--ease) forwards;
+}
+@keyframes mk-burst {
+  0% { transform: scale(0); opacity: 0; }
+  15% { transform: scale(1.25); opacity: 1; }
+  30% { transform: scale(0.94); }
+  45%, 75% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.08) translateY(-14px); opacity: 0; }
+}
+.mk-spark {
+  position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 999px;
+  animation: mk-spark 700ms var(--ease) forwards; animation-delay: 80ms; opacity: 0;
+}
+@keyframes mk-spark {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(-10px) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-78px) scale(0.2); }
+}
+
+/* ---------- stories ---------- */
+.mk-stories, .mk-chips { scrollbar-width: none; scroll-snap-type: x proximity; }
+.mk-stories::-webkit-scrollbar, .mk-chips::-webkit-scrollbar { display: none; }
+.mk-stories > li { scroll-snap-align: start; }
+.mk-ring { isolation: isolate; }
+.mk-ring::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
+  background: conic-gradient(from 210deg, var(--g1), var(--g2), var(--g3), var(--g4), var(--g5), var(--g1));
+}
+.mk-ring[data-seen]::before { background: var(--hairline-2); }
+.mk-ring[data-active]::before { animation: mk-spin 5s linear infinite; }
+.mk-ring[data-active] { box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--accent); }
+@keyframes mk-spin { to { transform: rotate(360deg); } }
+.mk-story:focus-visible { outline-offset: 4px; }
+
+/* ---------- search ---------- */
+.mk-search { transition: border-color var(--dur), box-shadow var(--dur); -webkit-appearance: none; appearance: none; }
+.mk-search::-webkit-search-cancel-button { display: none; }
+.mk-search:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-card); }
+
+/* ---------- skeletons ---------- */
+.mk-skel {
+  display: block;
+  background: linear-gradient(90deg, var(--sunken) 0%, color-mix(in oklab, var(--sunken) 55%, var(--hairline-2)) 50%, var(--sunken) 100%);
+  background-size: 200% 100%;
+  animation: mk-shimmer 1.3s linear infinite;
+}
+@keyframes mk-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+.mk-end-line { background: var(--brand); opacity: 0.8; border-radius: 999px; }
+
+/* ---------- dialog ---------- */
+.mk-dialog {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 48px 20px; border: 0; background: transparent; color: var(--ink);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.mk-dialog:focus { outline: none; }
+.mk-dialog::backdrop {
+  background: rgb(4 5 10 / 0.6);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.mk-dialog[open] .mk-sheet { animation: mk-sheet 300ms var(--ease); }
+.mk-dialog[open]::backdrop { animation: mk-fade 220ms var(--ease); }
+@keyframes mk-sheet { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes mk-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Phones: a sheet that rises from the bottom. */
+@media (max-width: 639px) {
+  .mk-dialog { padding: 40px 0 0; }
+  .mk-sheet { min-height: 100%; }
+  .mk-dialog[open] .mk-sheet { animation-name: mk-sheet-up; }
+  @keyframes mk-sheet-up { from { transform: translateY(40px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+}
+
+/* ---------- toast ---------- */
+.mk-toast-layer {
+  position: fixed; inset: auto 0 24px 0; margin: 0 auto; width: max-content; max-width: calc(100vw - 32px);
+  padding: 0; border: 0; background: transparent; overflow: visible; pointer-events: none;
+}
+.mk-toast { box-shadow: var(--shadow-pop); animation: mk-toast 260ms var(--ease); }
+@keyframes mk-toast { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-rise, .mk-pop, .mk-burst, .mk-spark, .mk-skel, .mk-toast, .mk-ring[data-active]::before,
+  .mk-dialog[open] .mk-sheet, .mk-dialog[open]::backdrop { animation: none !important; }
+  .mk-card .mk-cover-art, .mk-card:hover .mk-cover-art { transition: none; transform: none; }
+  /* No movement: the big heart just shows for a moment, without the sparks. */
+  .mk-spark { display: none; }
+}
