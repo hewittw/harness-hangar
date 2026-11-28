@@ -5,7 +5,7 @@ import { hashToken, looksLikeToken } from "../tokens";
 import { LIMITS, partInput, type HarnessInput, type PartInput, type PartKind, type StoredPart } from "../harness";
 import { formatFindings, scanHarnessMeta, scanParts } from "../scan";
 import { compose, keyOf } from "../compose";
-import { checkStorageBudget, saveLimitMessage, secondsUntilReset } from "../limits";
+import { checkStorageBudget, harnessesFullMessage, saveLimitMessage, secondsUntilReset } from "../limits";
 import { siteUrl } from "../site";
 import { underRateLimit, userStorageBytes } from "./usage";
 import { harnessNameTaken, harnessNotFound, planUpdate, type UpdateHarnessInput } from "../manage";
@@ -115,7 +115,7 @@ export async function saveHarness(
     if ((count ?? 0) >= MAX_HARNESSES_PER_USER) {
       return {
         ok: false,
-        message: `The library is full (${MAX_HARNESSES_PER_USER} harnesses). Ask the user which one to delete (delete_harness, only after they say yes) or replace an existing harness. Nothing was saved.`,
+        message: harnessesFullMessage(MAX_HARNESSES_PER_USER),
       };
     }
   }
