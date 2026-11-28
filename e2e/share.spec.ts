@@ -221,10 +221,13 @@ test.describe.serial("share to the Marketplace (user A + signed out)", () => {
     expect(textOf(saved)).toContain(UNPUBLISHED);
     expect(await visibility()).toEqual({ visibility: "private", slug });
     expect((await request.get(`/marketplace/h/${slug}`)).status()).toBe(404);
-    const listed = async () =>
-      ((await (await request.get(`/api/marketplace?kind=community&q=${encodeURIComponent(name)}`)).json()).items as { slug: string }[]).map((i) => i.slug);
-    // The save clears the list's cache tag; the first request after it may still race the invalidation.
-    await expect.poll(listed, { timeout: 10_000, intervals: [500] }).not.toContain(slug);
+    // Nothing new is readable by strangers: anon gets no parts for it through the Data API either.
+    // (The Marketplace list is cached for up to a minute and may still show the old card, with the name and description
+    // that were approved when it was shared; MCP replies stream, so the route can't clear that cache in time.)
+    const { createClient } = await import("@supabase/supabase-js");
+    const anonDb = createClient(env("NEXT_PUBLIC_SUPABASE_URL"), env("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"), { auth: { persistSession: false } });
+    const { data: anonParts } = await anonDb.from("harness_parts").select("name").eq("harness_id", harnessId);
+    expect(anonParts ?? []).toEqual([]);
 
     // The new hook only goes public after the owner re-shares, and the share review lists it.
     await page.goto(`/library/${harnessId}`);

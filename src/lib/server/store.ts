@@ -203,6 +203,9 @@ async function becamePrivate(userId: string, id: string): Promise<boolean> {
       revalidateTag(COMMUNITY_TAG, { expire: 0 });
     } catch (e) {
       // Outside a request (scripts, tests) there is no cache to clear; the list's own 60-second life still applies.
+      // Note: in the MCP route the reply streams, so Next has already flushed this request's revalidations by the
+      // time a tool runs; there the cached list card may linger up to a minute. The harness page and its parts
+      // are private at once either way (they're read fresh, through the anon RLS policies).
       console.error("revalidate community list", e instanceof Error ? e.message : e);
     }
   }
