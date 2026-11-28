@@ -38,19 +38,30 @@ describe("harnessImpact", () => {
     expect(impact?.areas[0]).toBe("hooks");
     expect(impact?.areas).toEqual(["hooks", "skills", "mcp"]);
     expect(impact?.line).toBe(
-      "New or better options for hooks, skills and MCP tools. If your harness uses them, the items below are worth a look.",
+      "New options for hooks, skills and MCP tools. If your harness uses them, the new items below are worth a look.",
     );
   });
 
   it("uses singular words for one area", () => {
+    const impact = harnessImpact(release("- Added a plugin install command"));
+    expect(impact?.line).toBe("New options for plugins. If your harness uses it, the new items below are worth a look.");
+  });
+
+  it("ranks new areas by how many new things they got", () => {
+    const impact = harnessImpact(release("- Added hook one\n- Added MCP one\n- Added MCP two\n- Fixed hook a\n- Fixed hook b"));
+    expect(impact?.areas).toEqual(["mcp", "hooks"]);
+  });
+
+  it("treats improvements alone as tweaks, not new options", () => {
     const impact = harnessImpact(release("- Improved plugin install speed"));
-    expect(impact?.line).toBe("New or better options for plugins. If your harness uses it, the items below are worth a look.");
+    expect(impact?.adds).toBe(false);
+    expect(impact?.areas).toEqual(["plugins"]);
   });
 
   it("says 'mostly fixes' when a release only fixes harness parts", () => {
     const impact = harnessImpact(release("- Fixed MCP servers hanging\n- Fixed a freeze"));
     expect(impact).toEqual({
-      line: "Mostly fixes. If your harness uses MCP tools, it should work more smoothly after you update.",
+      line: "Nothing brand new for your harness, but fixes and tweaks for MCP tools. Update Claude Code and it should work more smoothly.",
       areas: ["mcp"],
       adds: false,
     });
@@ -59,11 +70,12 @@ describe("harnessImpact", () => {
   it("says nothing needs to change when no harness part is mentioned", () => {
     const impact = harnessImpact(release("- Fixed a freeze\n- Improved startup time"));
     expect(impact?.areas).toEqual([]);
-    expect(impact?.line).toMatch(/Nothing in your harness needs to change/);
+    expect(impact?.line).toBe("Nothing here touches the parts of a harness, so your setup can stay as it is.");
   });
 
   it("counts nested bullets toward their parent", () => {
     const impact = harnessImpact(release("- Added a new settings panel\n  - Includes permission rules"));
+    expect(impact?.adds).toBe(true);
     expect(impact?.areas).toEqual(["permissions"]);
   });
 

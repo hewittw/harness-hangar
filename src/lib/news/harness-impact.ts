@@ -46,7 +46,7 @@ export type HarnessImpact = {
   line: string;
   /** The parts of a harness this release touches most, strongest first (at most 3). */
   areas: HarnessArea[];
-  /** True when the release adds something new to those parts (not just fixes). */
+  /** True when the release adds something brand new to those parts (not just fixes or tweaks). */
   adds: boolean;
 };
 
@@ -56,38 +56,42 @@ export type HarnessImpact = {
  */
 export function harnessImpact(release: Release, maxAreas = 3): HarnessImpact | null {
   if (release.bullets.length === 0) return null;
-  const score = new Map<HarnessArea, number>();
-  const added = new Set<HarnessArea>();
+  // Areas that got something brand new ("Added ...") rank by how many new things they got.
+  const added = new Map<HarnessArea, number>();
+  // Everything else (improvements, fixes) ranks by a weighted count.
+  const touched = new Map<HarnessArea, number>();
   for (const b of release.bullets) {
     const kind = changeKind(b.plain);
     const text = [b.plain, ...b.children.map((c) => c.plain)].join(" ");
     for (const area of areasIn(text)) {
-      score.set(area, (score.get(area) ?? 0) + WEIGHT[kind]);
-      if (kind === "new" || kind === "improved") added.add(area);
+      if (kind === "new") added.set(area, (added.get(area) ?? 0) + 1);
+      touched.set(area, (touched.get(area) ?? 0) + WEIGHT[kind]);
     }
   }
+  const rank = (m: Map<HarnessArea, number>) =>
+    [...m.entries()].sort((a, b) => b[1] - a[1] || (touched.get(b[0]) ?? 0) - (touched.get(a[0]) ?? 0)).map(([a]) => a);
 
-  const ranked = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([a]) => a);
-  const newAreas = ranked.filter((a) => added.has(a)).slice(0, maxAreas);
+  const newAreas = rank(added).slice(0, maxAreas);
   if (newAreas.length > 0) {
     const labels = listWords(newAreas.map((a) => HARNESS_AREA_LABELS[a]));
     return {
-      line: `New or better options for ${labels}. If your harness uses ${newAreas.length === 1 ? "it" : "them"}, the items below are worth a look.`,
+      line: `New options for ${labels}. If your harness uses ${newAreas.length === 1 ? "it" : "them"}, the new items below are worth a look.`,
       areas: newAreas,
       adds: true,
     };
   }
+  const ranked = rank(touched);
   const fixedAreas = ranked.slice(0, maxAreas);
   if (fixedAreas.length > 0) {
     const labels = listWords(fixedAreas.map((a) => HARNESS_AREA_LABELS[a]));
     return {
-      line: `Mostly fixes. If your harness uses ${labels}, ${fixedAreas.length === 1 ? "it" : "they"} should work more smoothly after you update.`,
+      line: `Nothing brand new for your harness, but fixes and tweaks for ${labels}. Update Claude Code and ${fixedAreas.length === 1 ? "it" : "they"} should work more smoothly.`,
       areas: fixedAreas,
       adds: false,
     };
   }
   return {
-    line: "Mostly behind-the-scenes fixes. Nothing in your harness needs to change; just update Claude Code.",
+    line: "Nothing here touches the parts of a harness, so your setup can stay as it is.",
     areas: [],
     adds: false,
   };
