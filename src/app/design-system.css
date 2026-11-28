@@ -457,6 +457,12 @@
     background: var(--glass-strong); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
     border: 1px solid var(--edge); box-shadow: inset 0 1px 0 var(--edge-hi);
   }
+  /* Phones: the page gutter (20px) is too small for the negative left margin, so the pill sits inside the gutter
+     instead of touching the screen edge, and the label tightens its tracking so it still fits on one line. */
+  @media (max-width: 639px) {
+    .ds-eyebrow { margin-left: 0; max-width: 100%; gap: 10px; padding: 6px 12px 6px 10px; }
+    .ds-eyebrow .ds-label { letter-spacing: 0.12em; }
+  }
   .ds-pulse { position: relative; width: 8px; height: 8px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
   .ds-pulse::after { content: ""; position: absolute; inset: -5px; border-radius: 999px; border: 1px solid var(--accent); opacity: 0; animation: ds-ping 2.4s var(--ease) infinite; }
   @keyframes ds-ping { 0% { opacity: 0.7; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.9); } }
