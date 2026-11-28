@@ -27,7 +27,7 @@ export function ProsePage({
         <div className="ds-mesh-fade" aria-hidden />
         <div className="ds-stars" aria-hidden />
         <div className="relative z-10 mx-auto max-w-[1240px] px-5 pb-20 pt-20 sm:px-8 sm:pb-24 sm:pt-28">
-          <div className="flex items-center gap-3">
+          <div className="ds-eyebrow">
             <span className="ds-pulse" aria-hidden />
             <span className="ds-label !text-ink-2">{kicker}</span>
           </div>

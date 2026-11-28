@@ -28,7 +28,7 @@ export default function DemoPage() {
         <div className="ds-mesh-fade" aria-hidden />
         <div className="ds-stars" aria-hidden />
         <div className="relative z-10 mx-auto max-w-[1240px] px-5 pb-6 pt-20 sm:px-8 sm:pt-20">
-          <div className="flex items-center gap-3">
+          <div className="ds-eyebrow">
             <span className="ds-pulse" aria-hidden />
             <span className="ds-label !text-ink-2">See Hangar in 75 seconds</span>
           </div>

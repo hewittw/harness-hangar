@@ -174,6 +174,11 @@
   --accent: #f3f4f8;
   --t4: #6f778a;
 }
+/* Dark aurora: the accent ring is too close to the blue hero mesh behind the glass top bar, so focus uses a lighter tint. */
+[data-theme="dark"][data-palette="aurora"],
+[data-palette="aurora"] [data-theme="dark"] {
+  --ds-focus: #8ea4ff;
+}
 
 :root,
 [data-theme],
@@ -442,6 +447,12 @@
 
   /* ---------- telemetry ---------- */
   .ds-stat { font-family: var(--font-display); font-stretch: 112%; font-weight: 700; font-size: 44px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  /* Eyebrow over a hero mesh: a small glass pill, so the label reads at 4.5:1 whatever blob drifts behind it. */
+  .ds-eyebrow {
+    display: flex; width: fit-content; align-items: center; gap: 12px; padding: 7px 14px 7px 12px; border-radius: 999px;
+    background: var(--glass-strong); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid var(--edge); box-shadow: inset 0 1px 0 var(--edge-hi);
+  }
   .ds-pulse { position: relative; width: 8px; height: 8px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
   .ds-pulse::after { content: ""; position: absolute; inset: -5px; border-radius: 999px; border: 1px solid var(--accent); opacity: 0; animation: ds-ping 2.4s var(--ease) infinite; }
   @keyframes ds-ping { 0% { opacity: 0.7; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.9); } }

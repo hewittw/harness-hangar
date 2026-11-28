@@ -30,7 +30,7 @@ export default function Home() {
         <div className="ds-horizon" aria-hidden />
 
         <div className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col justify-center px-5 pb-36 pt-16 sm:px-8 sm:pt-24">
-          <div className="flex items-center gap-3">
+          <div className="ds-eyebrow">
             <span className="ds-pulse" aria-hidden />
             <span className="ds-label !text-ink-2">Your setup manager for Claude Code</span>
           </div>
