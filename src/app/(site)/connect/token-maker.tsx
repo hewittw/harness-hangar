@@ -79,7 +79,7 @@ export function TokenMaker({ mcpUrl, connected, tryCmd }: { mcpUrl: string; conn
           </p>
           <div className="mt-6 rounded-ds-md border border-hairline bg-sunken/60 p-4">
             <p className="ds-label !text-accent">Try it now</p>
-            <p className="ds-small mt-2">In a new, empty folder, start Claude Code and run this. It&apos;s the simplest harness in your library.</p>
+            <p className="ds-small mt-2">In a new, empty folder, start Claude Code and run this. It&apos;s the simplest of your harnesses.</p>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start">
               <pre className="ds-code min-w-0 flex-1 !break-normal">{tryCmd}</pre>
               <CopyButton text={tryCmd} />

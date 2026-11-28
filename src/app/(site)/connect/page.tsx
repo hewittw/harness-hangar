@@ -28,8 +28,8 @@ const nextSteps = (tryName: string | null): { cmd: string; text: ReactNode }[] =
   {
     cmd: installCmd(tryName),
     text: tryName
-      ? `Try it now: in a new, empty folder, install "${tryName}", the simplest harness in your library. Put the name in double quotes, exactly as it appears in your Library. Or leave the name off and Claude lists your harnesses.`
-      : "Try it now: in a new, empty folder, run this and pick a harness from your library. To choose one directly, add its name in double quotes, exactly as it appears in your Library.",
+      ? `Try it now: in a new, empty folder, install "${tryName}", the simplest of your harnesses. Put the name in double quotes, exactly as it appears in My harnesses. Or leave the name off and Claude lists your harnesses.`
+      : "Try it now: in a new, empty folder, run this and pick one of your harnesses. To choose one directly, add its name in double quotes, exactly as it appears in My harnesses.",
   },
   {
     cmd: "/mcp__hangar__save-harness",

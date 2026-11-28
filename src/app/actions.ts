@@ -94,7 +94,7 @@ export async function updateHarnessDetails(_prev: HarnessDetailsState, formData:
 
   try {
     const current = await getHarnessMeta(userId, id);
-    if (!current) return { error: "This harness no longer exists. Go back to your library." };
+    if (!current) return { error: "This harness no longer exists. Go back to My harnesses." };
     const input = updateHarnessInput.safeParse({
       name: current.name,
       new_name: name !== current.name ? name : undefined,
@@ -122,7 +122,7 @@ export async function updateHarnessDetails(_prev: HarnessDetailsState, formData:
         };
       }
       if (r.message.includes("already has a harness named")) return { error: `You already have a harness named "${name}". Pick another name.` };
-      if (r.message.startsWith("No harness named")) return { error: "This harness no longer exists. Go back to your library." };
+      if (r.message.startsWith("No harness named")) return { error: "This harness no longer exists. Go back to My harnesses." };
       return { error: r.message };
     }
   } catch (e) {
@@ -177,11 +177,11 @@ export async function loadStarterPack(packId: string): Promise<StarterResult> {
     }
     const m = r.message.toLowerCase();
     const error = m.includes("library is full")
-      ? "Your library is full. Delete a harness, then load the pack again."
+      ? "You have the most harnesses allowed. Delete one, then load the pack again."
       : m.includes("per hour") || m.includes("rate") || m.includes("try again")
         ? "You've hit the hourly save limit. Try again later."
         : m.includes("mb")
-          ? "Your library is out of storage space. Delete a harness, then try again."
+          ? "Your harnesses are out of storage space. Delete one, then try again."
           : "This pack couldn't be loaded.";
     if (added.length) revalidatePath("/library");
     return { added, skipped, error };

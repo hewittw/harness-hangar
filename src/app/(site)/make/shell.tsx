@@ -13,12 +13,12 @@ export function MakeShell({ children }: { children: ReactNode }) {
         <div className="flex items-center gap-3">
           <span className="ds-label !text-accent">01</span>
           <span className="h-px w-8 bg-hairline-2" />
-          <span className="ds-label">Make harness</span>
+          <span className="ds-label">Combine</span>
         </div>
-        <h1 className="ds-h1 mt-5 max-w-[20ch]">Compose a new harness</h1>
+        <h1 className="ds-h1 mt-5 max-w-[20ch]">Combine harnesses</h1>
         <p className="ds-lead mt-5 max-w-[60ch] !text-[clamp(17px,1.8vw,21px)]">
-          Pick parts from any of your harnesses. Every deny rule from a harness you use comes along automatically, so a new
-          harness is never less safe than the ones it came from.
+          Pick the parts you want from your harnesses and save them together as one new harness. Their safety rules always
+          come along, so the new one is never less safe.
         </p>
       </div>
       <div className="relative mt-10 sm:mt-14">{children}</div>

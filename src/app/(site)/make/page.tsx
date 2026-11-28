@@ -5,7 +5,7 @@ import { listHarnesses, loadParts } from "@/lib/server/store";
 import { Composer } from "./composer";
 import { MakeShell } from "./shell";
 
-export const metadata = { title: "Make harness · Hangar" };
+export const metadata = { title: "Combine harnesses · Hangar" };
 
 export default async function MakePage() {
   const { db, userId } = await userDb();
@@ -29,7 +29,7 @@ export default async function MakePage() {
                 <path d="m3 13 9 5 9-5" />
               </svg>
             </span>
-            <h2 className="ds-h2 mt-6">Nothing to compose yet</h2>
+            <h2 className="ds-h2 mt-6">Nothing to combine yet</h2>
             <p className="ds-small mx-auto mt-3 max-w-[44ch]">
               Save a harness from Claude Code first. Once you have one, you can pick parts from it here.
             </p>

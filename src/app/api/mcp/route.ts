@@ -75,7 +75,7 @@ const buildHandler = (userId: string) =>
       {
         title: "Save harness",
         description:
-          "Save a Claude Code harness (rules, skills, subagents, MCP servers, permissions, hooks) to the user's Hangar library. " +
+          "Save a Claude Code harness (rules, skills, subagents, MCP servers, permissions, hooks) to the user's harnesses in Hangar. " +
           "Use the save-harness prompt's steps first: distill instructions and memory into portable rules, strip secrets and personal details, and get the user's confirmation. " +
           "Hangar scans every upload and rejects anything with secrets, emails or home-directory paths, explaining what to fix.",
         inputSchema: harnessInput.extend({
@@ -96,16 +96,16 @@ const buildHandler = (userId: string) =>
       "list_harnesses",
       {
         title: "List harnesses",
-        description: "List the harnesses in the user's Hangar library, newest first, with what each contains.",
+        description: "List the user's harnesses in Hangar, newest first, with what each contains.",
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
       safe(async (ctx) => {
         await ensureSeeded(userOf(ctx));
         const list = await listHarnesses(userOf(ctx));
-        if (!list.length) return text("The library is empty. Use the save-harness prompt in a project folder to save the first harness.");
+        if (!list.length) return text("No harnesses saved yet. Use the save-harness prompt in a project folder to save the first harness.");
         return text(
           list
-            .map((h) => `- ${h.name}${h.source === "compose" ? " (composed)" : ""}: ${h.description ?? "no description"} [${countsLine(h.counts)}]`)
+            .map((h) => `- ${h.name}${h.source === "compose" ? " (combined)" : ""}: ${h.description ?? "no description"} [${countsLine(h.counts)}]`)
             .join("\n"),
         );
       }),
@@ -158,9 +158,9 @@ const buildHandler = (userId: string) =>
     server.registerTool(
       "compose_harness",
       {
-        title: "Compose harness",
+        title: "Combine harnesses",
         description:
-          "Make a new harness from parts of the user's existing harnesses and save it. Every deny permission from each source harness is always included. " +
+          "Combine parts of the user's existing harnesses into a new harness and save it. Every deny permission from each source harness is always included. " +
           "If two sources have a part with the same kind:name but different contents, the tool returns the conflicts; ask the user which to keep and call again with prefer.",
         inputSchema: z.object({
           name: z.string().min(1).max(80).describe("Name for the new harness."),
@@ -223,7 +223,7 @@ const buildHandler = (userId: string) =>
           return fail(r.message);
         }
         const auto = r.value.autoIncluded ? ` (${r.value.autoIncluded} deny rules were added automatically for safety)` : "";
-        return text(`Saved composed harness "${name}" with ${r.value.parts.length} parts${auto}. View it at ${harnessUrl(r.value.id)}`);
+        return text(`Saved combined harness "${name}" with ${r.value.parts.length} parts${auto}. View it at ${harnessUrl(r.value.id)}`);
       }),
     );
 
@@ -232,8 +232,8 @@ const buildHandler = (userId: string) =>
       {
         title: "Update harness",
         description:
-          "Rename a harness and/or change its one-line description in the user's Hangar library. Pass new_name, description, or both. " +
-          "Names must be unique in the user's library. Parts are not changed; to change parts, use save_harness with replace: true.",
+          "Rename a harness and/or change its one-line description in the user's Hangar account. Pass new_name, description, or both. " +
+          "Names must be unique among the user's harnesses. Parts are not changed; to change parts, use save_harness with replace: true.",
         inputSchema: updateHarnessInput,
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       },
@@ -253,9 +253,9 @@ const buildHandler = (userId: string) =>
       {
         title: "Delete harness",
         description:
-          "Permanently delete one harness and all its parts from the user's Hangar library. This cannot be undone. " +
+          "Permanently delete one harness and all its parts from the user's Hangar account. This cannot be undone. " +
           "Before calling, tell the user exactly which harness will be deleted and get their explicit yes in this conversation; " +
-          "never delete on your own initiative (for example to make room). Harnesses composed from it keep their own copies of its parts.",
+          "never delete on your own initiative (for example to make room). Harnesses combined from it keep their own copies of its parts.",
         inputSchema: deleteHarnessInput,
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
       },
@@ -285,7 +285,7 @@ const buildHandler = (userId: string) =>
         description: "Set up this folder as a new Claude Code project from one of your harnesses.",
         argsSchema: z.object({
           // The SDK looks for the completer under .optional(), so completable() wraps the inner string.
-          harness: completable(z.string().describe("Harness to install. Leave blank to pick from your library."), async (value) => {
+          harness: completable(z.string().describe("Harness to install. Leave blank to pick from your harnesses."), async (value) => {
             await ensureSeeded(userId);
             const q = (value ?? "").toLowerCase();
             const names = (await listHarnesses(userId)).map((h) => h.name);
