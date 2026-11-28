@@ -72,8 +72,15 @@ export function plainFindings(findings: Finding[]): string[] {
   return findings.map((f) => {
     const where = f.where.replace(/^files\//, "").replace(/ \(path\)$/, " (file name)");
     const part = f.part === "the harness" ? "Harness" : f.part.charAt(0).toUpperCase() + f.part.slice(1);
-    return `${part}, ${where}: this looks like ${article(f.issue)} ${f.issue}. ${f.fix}`;
+    return `${part}, ${where}: this looks like ${article(f.issue)} ${f.issue}. ${plainFix(f)}`;
   });
+}
+
+/** The scan's fixes are written for a model; these say the same thing for a person. */
+export function plainFix(f: Pick<Finding, "issue">): string {
+  if (f.issue === "email address") return "Remove it, or write <your-email> instead.";
+  if (f.issue === "home directory path") return "Write ~ instead of your home folder, or leave the path out.";
+  return "Remove it. If Claude needs a key, write a placeholder like ${API_KEY} instead and keep the real key on your computer.";
 }
 
 export const SCAN_FAILED_MESSAGE =

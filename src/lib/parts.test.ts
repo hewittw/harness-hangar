@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planPartChange, plainFindings, plainSaveMessage, samePart, SCAN_FAILED_MESSAGE } from "./parts";
+import { planPartChange, plainFindings, plainFix, plainSaveMessage, samePart, SCAN_FAILED_MESSAGE } from "./parts";
 import { LIMITS, type PartInput } from "./harness";
 import { formatFindings, scanPart } from "./scan";
 import { checkStorageBudget, saveLimitMessage } from "./limits";
@@ -67,6 +67,14 @@ describe("plainFindings", () => {
     const lines = plainFindings(scanPart(skill("x", "Mail someone@realcompany.com")));
     expect(lines[0]).toContain("this looks like an email address");
     expect(lines[0]).not.toContain("someone@realcompany.com");
+  });
+});
+
+describe("plainFix", () => {
+  it("gives a person-friendly fix for each kind of finding", () => {
+    expect(plainFix({ issue: "email address" })).toBe("Remove it, or write <your-email> instead.");
+    expect(plainFix({ issue: "home directory path" })).toMatch(/^Write ~ instead/);
+    expect(plainFix({ issue: "GitHub token" })).toMatch(/placeholder like \$\{API_KEY\}/);
   });
 });
 
