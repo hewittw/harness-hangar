@@ -77,7 +77,7 @@ export default async function ConnectPage() {
       {/* ================= header ================= */}
       <div className="flex items-center gap-3">
         <span className="ds-pulse" aria-hidden />
-        <span className="ds-label !text-ink-2">Connect · one-time setup</span>
+        <span className="ds-label !text-ink-2">Connect · MCP server</span>
       </div>
       <h1 className="ds-h1 mt-5">Connect Claude Code</h1>
       <p className="ds-lead mt-5 max-w-[60ch] !text-[clamp(17px,1.8vw,21px)]">

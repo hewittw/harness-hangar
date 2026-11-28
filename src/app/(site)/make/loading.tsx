@@ -1,12 +1,28 @@
+import { guideConfigured } from "@/lib/server/guide";
 import { MakeShell } from "./shell";
 
 /** Skeleton of the composer: source cards on the left, the summary panel on the right. */
 export default function Loading() {
+  // The loading shell is prerendered, so this is the build-time value. That matches the live one on Vercel,
+  // where a changed env var only takes effect in a new deployment. It only sizes the skeleton.
+  const guideReady = guideConfigured();
   return (
     <MakeShell>
-      {/* The AI guide box, then the "Or pick parts yourself" divider. */}
-      <div className="ds-glow h-[260px] animate-pulse !rounded-ds-xl sm:h-[280px]" aria-hidden />
-      <div className="my-10 h-px bg-hairline sm:my-12" aria-hidden />
+      {/* The AI guide box (or, with no API key, the one-line "AI help is coming soon"), then the divider,
+          sized like page.tsx so nothing shifts when the page arrives. */}
+      {guideReady ? (
+        <>
+          <div className="ds-glow h-[260px] animate-pulse !rounded-ds-xl sm:h-[280px]" aria-hidden />
+          <div className="my-10 h-px bg-hairline sm:my-12" aria-hidden />
+        </>
+      ) : (
+        <>
+          <div className="h-[54px] w-[min(420px,100%)] animate-pulse rounded-ds-md bg-sunken sm:h-[26px] sm:rounded-full" aria-hidden />
+          <div className="mb-10 mt-8 flex h-[13px] items-center sm:mb-12" aria-hidden>
+            <span className="h-px flex-1 bg-hairline" />
+          </div>
+        </>
+      )}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" aria-busy="true" aria-label="Loading your harnesses">
         <div className="flex flex-col gap-3">
           {[0, 1, 2].map((i) => (
