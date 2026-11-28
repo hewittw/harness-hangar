@@ -1,4 +1,5 @@
 import { LIMITS, type PartInput, type PartKind } from "./harness";
+import { isHarnessesFull } from "./limits";
 import type { Finding } from "./scan";
 
 /**
@@ -90,10 +91,10 @@ export const SCAN_FAILED_MESSAGE =
 export function plainSaveMessage(message: string): string {
   const m = message.toLowerCase();
   if (m.startsWith("upload rejected: the leak scan")) return SCAN_FAILED_MESSAGE;
-  if (m.includes("library is full")) {
+  if (isHarnessesFull(message) || m.includes("library is full")) {
     return "You have the most harnesses allowed. Delete one on My harnesses, or save to a harness you already have. Nothing was saved.";
   }
-  if (m.includes("saves or composes per hour")) {
+  if (m.startsWith("hangar limit:") && m.includes("per hour")) {
     const wait = /Wait ([^,.]+)/.exec(message)?.[1];
     return `You've reached the limit of saves per hour. ${wait ? `Wait ${wait}, then try again.` : "Try again later."} Nothing was saved.`;
   }

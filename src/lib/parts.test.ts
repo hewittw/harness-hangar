@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { planPartChange, plainFindings, plainFix, plainSaveMessage, samePart, SCAN_FAILED_MESSAGE } from "./parts";
 import { LIMITS, type PartInput } from "./harness";
 import { formatFindings, scanPart } from "./scan";
-import { checkStorageBudget, saveLimitMessage } from "./limits";
+import { checkStorageBudget, harnessesFullMessage, saveLimitMessage } from "./limits";
 
 const skill = (name: string, body = "# Hi"): PartInput => ({ kind: "skill", name, content: { files: [{ path: "SKILL.md", content: body }] } });
 const rule: PartInput = { kind: "rule", name: "r1", content: { text: "Be kind." } };
@@ -81,7 +81,7 @@ describe("plainFix", () => {
 describe("plainSaveMessage", () => {
   it("translates the common saveHarness refusals", () => {
     expect(plainSaveMessage(formatFindings([{ part: "x", where: "y", issue: "z", fix: "f" }]))).toBe(SCAN_FAILED_MESSAGE);
-    expect(plainSaveMessage("The library is full (25 harnesses). Ask the user which one to delete.")).toMatch(/^You have the most harnesses allowed/);
+    expect(plainSaveMessage(harnessesFullMessage(25))).toMatch(/^You have the most harnesses allowed/);
     expect(plainSaveMessage(saveLimitMessage(600))).toBe("You've reached the limit of saves per hour. Wait 10 minutes, then try again. Nothing was saved.");
     const budget = checkStorageBudget({ usedBytes: 20_000_000, incomingBytes: 10, libraryUrl: "x" });
     expect(budget.ok).toBe(false);
