@@ -1,3 +1,5 @@
+import { folderCheckSteps, updateSteps, writeSteps } from "./install-safety";
+
 /**
  * Text for the MCP prompts. In Claude Code these appear as
  * /mcp__hangar__save-harness and /mcp__hangar__install-harness.
@@ -50,22 +52,24 @@ Show a compact summary: how many rules (list them), and the names of the skills,
 Call save_harness with name, a one-line description of what kind of work this harness is for, and the parts.
 - If Hangar rejects the upload, follow its fix instructions exactly, show the user what you changed, and call save_harness again. Never weaken a fix to get past the scan.
 - If the name is taken, ask the user whether to replace it.
-When it saves, tell the user the link it returns.`;
+When it saves, give the user the review link it returns and say: "Open this to check what was saved. You can untick anything you don't want and fix the wording of rules."`;
 }
 
 export function installHarnessPrompt(name?: string): string {
-  return `Set up this folder as a new Claude Code project from the user's Hangar harness${name ? ` "${name}"` : ""}.
+  return `Set up this folder as a Claude Code project from the user's Hangar harness${name ? ` "${name}"` : ""}. Explain each step to the user in plain words: they may never have used Claude Code before.
 
-1. ${name ? `Call get_harness with name "${name}".` : "Call list_harnesses, show the user their harnesses, and ask which one to install. Then call get_harness with that name."}
-2. Ask the user in one sentence what this new folder is for. Wait for the answer.
-3. Check which of the files from get_harness already exist here. Do not overwrite any existing file without asking. For an existing .mcp.json or .claude/settings.json, offer to merge instead of replace.
-4. Before writing anything, show the user the parts that can run code or widen access, and get an explicit yes:
-   - every hook command in .claude/settings.json
-   - every "allow" permission rule
-   - every MCP server's command, args and URL in .mcp.json
-   If the user declines any of them, leave those entries out.
-5. Write the approved files exactly as returned, at the paths given. Only write paths inside this folder; refuse any path that is absolute or contains "..". Do not otherwise change skills, subagents, settings or MCP configs.
-6. Add a short "## This project" section at the top of AGENTS.md, after the title, with what the user said the folder is for.
-7. If get_harness lists env vars, tell the user which ones to set and where they are used. Never invent or ask them to paste secret values into chat.
-8. Tell the user to restart Claude Code in this folder (or run /mcp) so the new MCP servers, permissions and hooks load. Then summarize what was installed.`;
+${folderCheckSteps()}
+
+## Get the harness
+${name ? `Call get_harness with name "${name}".` : "Call list_harnesses, show the user their harnesses, and ask which one to install. Then call get_harness with that name."} For an update, pass installed (see "Updating a folder").
+For a new install, ask the user in one sentence what this folder is for. Wait for the answer.
+
+${writeSteps()}
+
+## Finish
+- For a new install, add a short "## This project" section at the top of AGENTS.md, after the title, with what the user said the folder is for.
+- If get_harness lists env vars, tell the user which ones to set and where they are used. Never invent them or ask the user to paste secret values into chat.
+- Tell the user to restart Claude Code in this folder (or run /mcp) so the new MCP servers, permissions and hooks load. Then summarize what was installed and repeat the undo command.
+
+${updateSteps()}`;
 }

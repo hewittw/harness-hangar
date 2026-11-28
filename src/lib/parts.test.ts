@@ -27,6 +27,12 @@ describe("planPartChange", () => {
     if (!r.ok) expect(r.message).toBe('"My skills" already has a skill named "a". Pick a different name, or edit that skill instead. Nothing was saved.');
   });
 
+  it('says "an MCP tool", not "a MCP tool"', () => {
+    const mcp = { kind: "mcp_server", name: "github", content: { config: { type: "http", url: "https://example.com/mcp" } } } as const;
+    const r = planPartChange([mcp], { ...mcp }, undefined, "Web");
+    expect(!r.ok && r.message).toBe('"Web" already has an MCP tool named "github". Pick a different name, or edit that MCP tool instead. Nothing was saved.');
+  });
+
   it("replaces in place when editing", () => {
     const r = planPartChange([skill("a"), rule, skill("b")], skill("a", "# New"), { kind: "skill", name: "a" });
     expect(r).toEqual({ ok: true, parts: [skill("a", "# New"), rule, skill("b")], replaced: true });
