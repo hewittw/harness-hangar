@@ -65,6 +65,8 @@ export const USER_B_EMAIL = val("E2E_CLERK_USER_B_EMAIL") ?? "hangar-b+clerk_tes
 
 /** Browser state of user A, signed in once by global setup (git-ignored). */
 export const AUTH_FILE_A = "playwright/.clerk/user-a.json";
+/** Browser state of user B (the "second user" in e2e/user-b.spec.ts), signed in the same way (git-ignored). */
+export const AUTH_FILE_B = "playwright/.clerk/user-b.json";
 
 export const env = (name: string): string => {
   const v = val(name);
