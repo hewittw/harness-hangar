@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
 import { AUTH_FILE_A, baseURL, env, skipNoRls } from "./env";
-import { serviceClient } from "./helpers";
+import { mcpSession, serviceClient } from "./helpers";
+import { generateToken, hashToken, tokenPrefix } from "../src/lib/tokens";
 
 // #33: share a harness to the Marketplace -> browse it signed out -> copy it -> a save adds a hook -> unpublish.
 // Signed in as test user A only (global setup's saved session); the copy is A copying their own shared harness,
@@ -41,6 +42,7 @@ test.describe.serial("share to the Marketplace (user A + signed out)", () => {
 
   test.afterAll(async () => {
     await page?.context().close();
+    if (userA) await serviceClient().from("api_tokens").delete().eq("user_id", userA).eq("label", `e2e-share-${stamp}`);
     if (userA) await serviceClient().from("harnesses").delete().eq("user_id", userA).like("name", "E2E share %");
   });
 
@@ -89,6 +91,47 @@ test.describe.serial("share to the Marketplace (user A + signed out)", () => {
     const { data } = await serviceClient().from("harnesses").select("source, visibility, harness_parts(kind)").eq("user_id", userA).eq("name", `${name} (copy)`).single();
     expect(data).toMatchObject({ source: "marketplace", visibility: "private" });
     expect(data?.harness_parts).toHaveLength(parts.length);
+  });
+
+  test("installing the copy over MCP: each hook and allow rule on its own, and the install is recorded only by record_install", async ({ request }) => {
+    const svc = serviceClient();
+    const { data: copy } = await svc.from("harnesses").select("id, updated_at, last_installed_at").eq("user_id", userA).eq("name", `${name} (copy)`).single();
+    expect(copy?.last_installed_at ?? null).toBeNull();
+    const token = generateToken();
+    const ins = await svc.from("api_tokens").insert({ user_id: userA, label: `e2e-share-${stamp}`, token_hash: hashToken(token), token_prefix: tokenPrefix(token) });
+    if (ins.error) throw ins.error;
+    const mcp = await mcpSession(request, token);
+    const textOf = (r: Awaited<ReturnType<typeof mcp.callTool>>) => (r.reply.result as { content: { text: string }[] }).content[0].text;
+
+    // A preview: get_harness returns the stronger review and records nothing.
+    const got = JSON.parse(textOf(await mcp.callTool("get_harness", { id: copy!.id })));
+    expect(got.from_another_person).toBe(true);
+    expect(got.stranger_review.items.map((i: { type: string; writes: string }) => [i.type, i.writes])).toEqual([
+      ["allow", "Bash(npm test:*)"],
+      ["hook", "npx prettier --write ."],
+    ]);
+    expect(got.stranger_review.items[0].what).toContain('starts with "npm test"');
+    expect(got.stranger_review.items[1].what).toContain("after Claude uses Edit or Write");
+    expect(got.instructions.join("\n")).toContain("Add this one? (yes/no)");
+    await new Promise((r) => setTimeout(r, 1500)); // the old code recorded installs in after(), once the response was sent
+    const before = await svc.from("harness_installs").select("id").eq("user_id", userA).eq("harness_id", copy!.id);
+    expect(before.data).toEqual([]);
+
+    // After writing, Claude calls record_install: last_installed_at and the install row with the version sent.
+    const rec = await mcp.callTool("record_install", { harness_id: copy!.id, version: got.version });
+    expect((rec.reply.result as { isError?: boolean }).isError ?? false).toBe(false);
+    const after = await svc.from("harness_installs").select("harness_version").eq("user_id", userA).eq("harness_id", copy!.id);
+    expect(after.data).toHaveLength(1);
+    expect(Date.parse(after.data![0].harness_version)).toBe(Date.parse(got.version));
+    const { data: marked } = await svc.from("harnesses").select("last_installed_at").eq("id", copy!.id).single();
+    expect(marked?.last_installed_at).toBeTruthy();
+    const bad = await mcp.callTool("record_install", { harness_id: "00000000-0000-0000-0000-000000000000" });
+    expect((bad.reply.result as { isError?: boolean }).isError).toBe(true);
+
+    // The harness page always offers Review parts, even with nothing new to review.
+    await page.goto(`/library/${copy!.id}`);
+    await page.getByRole("link", { name: "Review parts" }).click();
+    await expect(page).toHaveURL(new RegExp(`/library/${copy!.id}/review$`));
   });
 
   test("a save that adds a hook to the shared harness shows the owner a notice until they check it", async () => {
