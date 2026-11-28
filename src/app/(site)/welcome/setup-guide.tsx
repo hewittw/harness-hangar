@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { TokenMaker } from "../connect/token-maker";
+import { ConnectCommand, SignInSteps, TokenDisclosure } from "../connect/connect-command";
 import { CopyButton } from "@/components/copy-button";
 import { SAVE_PROMPT } from "@/lib/install-command";
 import { POLL_EVERY_MS, POLL_FOR_MS, SETUP_STEP_COUNT, stepStatus, type SetupState, type SetupStep } from "@/lib/setup";
@@ -12,8 +13,8 @@ const DEMO_DIR_CMD = "mkdir ~/hangar-demo && cd ~/hangar-demo && claude";
 
 type StepNo = 1 | 2 | 3;
 const STEPS: { n: StepNo; title: string; short: string; doneText: string }[] = [
-  { n: 1, title: "Connect Claude Code", short: "Connect", doneText: "Token made." },
-  { n: 2, title: "Run the command", short: "Run", doneText: "Claude Code reached Hangar." },
+  { n: 1, title: "Connect Claude Code", short: "Connect", doneText: "Hangar added to Claude Code." },
+  { n: 2, title: "Sign in from Claude Code", short: "Sign in", doneText: "Claude Code reached Hangar." },
   { n: 3, title: "Install your first harness", short: "Install", doneText: "First harness installed." },
 ];
 
@@ -22,11 +23,20 @@ const STEPS: { n: StepNo; title: string; short: string; doneText: string }[] = [
  * steps 2 and 3 refresh it every few seconds, so they turn green on their own when Claude Code calls Hangar.
  */
 export function SetupGuide({ state, mcpUrl, tryName, tryCmd }: { state: SetupState; mcpUrl: string; tryName: string | null; tryCmd: string }) {
-  // The token is shown only once, so step 1 stays open until the user says they've copied the command,
+  // With OAuth there is nothing for the server to see until Claude Code signs in, so step 1 moves on to step 2
+  // when the user says they ran the command. "Back" (from step 2) shows step 1 again.
+  const [added, setAdded] = useState(false);
+  const [back, setBack] = useState(false);
+  // A token is shown only once, so step 1 stays open until the user says they've copied its command,
   // even though the server already counts the token (and would move on to step 2).
-  const [makerOpen, setMakerOpen] = useState(state.step === 1);
-  const current: SetupStep = state.step === 1 || makerOpen ? 1 : state.step;
+  const [makerOpen, setMakerOpen] = useState(false);
+  let current: SetupStep = state.step === 1 && added ? 2 : state.step;
+  if (makerOpen || (back && (state.step === 1 || state.step === 2))) current = 1;
   const done = current === "done";
+  const next = () => {
+    setAdded(true);
+    setBack(false);
+  };
 
   return (
     <>
@@ -62,20 +72,40 @@ export function SetupGuide({ state, mcpUrl, tryName, tryCmd }: { state: SetupSta
               {s.n === 1 && (
                 <>
                   <p className="ds-small max-w-[62ch]">
-                    Claude Code talks to Hangar with a token, a private key for this computer. Make one, then copy the command it
-                    shows.
+                    Copy this command into your terminal. It has nothing secret in it: Claude Code signs in through your browser in
+                    the next step.
                   </p>
                   <div className="mt-5">
-                    <TokenMaker
-                      mcpUrl={mcpUrl}
-                      tryCmd={tryCmd}
-                      connected={null}
-                      embedded={{ onToken: () => setMakerOpen(true), onDone: () => setMakerOpen(false) }}
-                    />
+                    <ConnectCommand mcpUrl={mcpUrl}>
+                      <button type="button" className="ds-btn ds-btn-solid mt-6" onClick={next}>
+                        I&apos;ve run it: next step
+                      </button>
+                    </ConnectCommand>
+                    <TokenDisclosure activeTokens={state.hasToken ? 1 : 0}>
+                      <TokenMaker
+                        mcpUrl={mcpUrl}
+                        tryCmd={tryCmd}
+                        connected={null}
+                        embedded={{
+                          onToken: () => setMakerOpen(true),
+                          onDone: () => {
+                            setMakerOpen(false);
+                            next();
+                          },
+                        }}
+                      />
+                    </TokenDisclosure>
                   </div>
                 </>
               )}
-              {s.n === 2 && <RunCommand />}
+              {s.n === 2 && (
+                <RunCommand
+                  onBack={() => {
+                    setBack(true);
+                    setAdded(false);
+                  }}
+                />
+              )}
               {s.n === 3 && <InstallFirst tryName={tryName} tryCmd={tryCmd} />}
             </Step>
           ))}
@@ -180,29 +210,19 @@ function Step({
 
 /* ---------------- step 2 and 3 bodies ---------------- */
 
-function RunCommand() {
+function RunCommand({ onBack }: { onBack: () => void }) {
   return (
     <div className="ds-glow p-5 sm:p-7">
       <div className="relative">
-        <ol className="space-y-3 text-[15px] text-ink-2">
-          <li className="flex gap-3">
-            <Num n={1} /> <span>Paste the command into your terminal and press Enter.</span>
-          </li>
-          <li className="flex gap-3">
-            <Num n={2} />
-            <span>
-              Type <code className="ds-mono rounded-ds-sm border border-hairline bg-sunken px-1.5 py-0.5 text-ink">claude</code> and press
-              Enter to start Claude Code. It connects to Hangar on its own.
-            </span>
-          </li>
-        </ol>
+        <SignInSteps />
+        <p className="ds-small mt-4">Used a token instead? Skip the sign-in: just start Claude Code and it connects on its own.</p>
         <Waiting what="Waiting for Claude Code…" />
         <p className="ds-small mt-5 border-t border-hairline pt-4">
           Claude Code was already open? Type <kbd className="ds-kbd">/exit</kbd>, then <kbd className="ds-kbd">claude</kbd> again so
-          it loads Hangar. Lost the command?{" "}
-          <Link href="/connect" className="font-medium text-accent">
-            Make a new token
-          </Link>
+          it loads Hangar. Need the command again?{" "}
+          <button type="button" className="font-medium text-accent underline-offset-2 hover:underline" onClick={onBack}>
+            Go back to step 1
+          </button>
           .
         </p>
       </div>
@@ -358,14 +378,6 @@ function NextSteps() {
 }
 
 /* ---------------- bits ---------------- */
-
-function Num({ n }: { n: number }) {
-  return (
-    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-hairline-2 font-[family-name:var(--font-code)] text-[11.5px] text-ink-2" aria-hidden>
-      {n}
-    </span>
-  );
-}
 
 function Check({ size, className }: { size: number; className?: string }) {
   return (
