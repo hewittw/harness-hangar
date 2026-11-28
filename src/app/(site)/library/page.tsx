@@ -132,7 +132,7 @@ export default async function LibraryPage() {
             </div>
             <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {harnesses.map((h) => (
-                <li key={h.id} className="flex">
+                <li key={h.id} className="flex min-w-0">
                   <HarnessCard h={h} />
                 </li>
               ))}
@@ -189,11 +189,11 @@ function HarnessCard({ h }: { h: HarnessSummary }) {
         </span>
         <span className={`ds-chip ${isComposed ? "ds-chip-brand" : ""}`}>{isComposed ? "Combined" : "Saved"}</span>
       </div>
-      <h3 id={titleId} className="ds-h3 relative mt-2 break-words">
+      <h3 id={titleId} className="ds-h3 relative mt-2 [overflow-wrap:anywhere]">
         {h.name}
       </h3>
       {h.description ? (
-        <p className="ds-small relative line-clamp-3">{h.description}</p>
+        <p className="ds-small relative line-clamp-3 [overflow-wrap:anywhere]">{h.description}</p>
       ) : (
         <p className="ds-small relative !text-ink-3">No description.</p>
       )}

@@ -59,9 +59,9 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
             <span className={`ds-chip ${isComposed ? "ds-chip-brand" : ""}`}>{isComposed ? "Combined" : "Saved"}</span>
             <span className="ds-label">Updated {formatDate(h.updated_at)}</span>
           </div>
-          <h1 className="ds-h1 mt-6 break-words">{h.name}</h1>
+          <h1 className="ds-h1 mt-6 [overflow-wrap:anywhere]">{h.name}</h1>
           {h.description ? (
-            <p className="ds-lead mt-5 max-w-[56ch] !text-[clamp(17px,1.8vw,21px)]">{h.description}</p>
+            <p className="ds-lead mt-5 max-w-[56ch] !text-[clamp(17px,1.8vw,21px)] [overflow-wrap:anywhere]">{h.description}</p>
           ) : (
             <p className="ds-lead mt-5 !text-[clamp(17px,1.8vw,21px)] !text-ink-3">No description yet. Add one below.</p>
           )}
