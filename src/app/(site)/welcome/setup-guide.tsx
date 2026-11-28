@@ -148,7 +148,7 @@ function Step({
             <Check size={17} />
           </span>
         ) : status === "current" ? (
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full font-[family-name:var(--font-code)] text-[13px] font-semibold text-white" style={{ background: "var(--brand)" }}>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full font-[family-name:var(--font-code)] text-[13px] font-semibold text-[var(--on-brand)]" style={{ background: "var(--brand-strong)" }}>
             {step.n}
           </span>
         ) : (

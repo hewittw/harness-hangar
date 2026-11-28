@@ -42,8 +42,8 @@ export function DemoVideo() {
           <li key={c.title} className="flex gap-3 sm:flex-col sm:gap-1.5">
             <span className="flex shrink-0 items-center gap-2">
               <span
-                className="grid h-6 w-6 place-items-center rounded-full font-[family-name:var(--font-code)] text-[11px] text-white"
-                style={{ background: "var(--brand)" }}
+                className="grid h-6 w-6 place-items-center rounded-full font-[family-name:var(--font-code)] text-[11px] text-[var(--on-brand)]"
+                style={{ background: "var(--brand-strong)" }}
                 aria-hidden
               >
                 {i + 1}
@@ -76,7 +76,7 @@ function Placeholder() {
           <Wordmark showText={false} />
         </span>
         <p className="ds-caps mt-4 text-[16px] sm:mt-6 sm:text-[26px]">Demo video coming soon</p>
-        <p className="mt-1.5 text-[13px] text-white/60 sm:mt-2 sm:text-[16px]">About 75 seconds, from a plain folder to your own setup.</p>
+        <p className="mt-1.5 text-[13px] text-white/85 sm:mt-2 sm:text-[16px]">About 75 seconds, from a plain folder to your own setup.</p>
       </div>
     </div>
   );

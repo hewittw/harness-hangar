@@ -243,9 +243,9 @@ export function Composer({
                   aria-expanded={isOpen}
                 >
                   <span
-                    className={`hidden h-10 w-10 shrink-0 place-items-center rounded-ds-md border sm:grid ${isSource ? "border-transparent text-white" : "border-hairline bg-sunken text-ink-2"}`}
+                    className={`hidden h-10 w-10 shrink-0 place-items-center rounded-ds-md border sm:grid ${isSource ? "border-transparent text-[var(--on-brand)]" : "border-hairline bg-sunken text-ink-2"}`}
                     style={
-                      isSource ? { background: "var(--brand)" } : undefined
+                      isSource ? { background: "var(--brand-strong)" } : undefined
                     }
                   >
                     <StackIcon />
