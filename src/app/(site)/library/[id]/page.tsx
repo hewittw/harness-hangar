@@ -141,7 +141,7 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
                 Adds {plural(tree.files.length, "file")} to that folder, and changes nothing outside it.{" "}
                 <span className="font-semibold text-accent underline-offset-4 group-hover:underline">Which files?</span>
               </span>
-              <ChevronIcon className="shrink-0 text-ink-3 transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+              <ChevronIcon className="shrink-0 rotate-90 text-ink-3 transition-transform group-open:-rotate-90 motion-reduce:transition-none" />
             </summary>
             <ul className="mt-3 space-y-2">
               {tree.files.map((f) => (
