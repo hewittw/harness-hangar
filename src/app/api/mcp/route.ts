@@ -12,6 +12,7 @@ import {
   deleteHarness,
   getHarness,
   listHarnesses,
+  markHarnessInstalled,
   saveHarness,
   updateHarness,
 } from "@/lib/server/store";
@@ -136,6 +137,7 @@ const buildHandler = (userId: string) =>
             })].join("\n"),
           );
         }
+        markHarnessInstalled(userOf(ctx), h.id);
         const tree = buildInstallTree(h);
         return text(
           JSON.stringify(

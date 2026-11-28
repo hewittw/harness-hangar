@@ -5,6 +5,7 @@ import { revokeToken } from "@/app/actions";
 import { TokenMaker } from "./token-maker";
 import { ensureSeeded } from "@/lib/server/seed";
 import { listHarnesses } from "@/lib/server/store";
+import { SIMPLEST_FIRST, installCmd } from "@/lib/install-command";
 
 export const metadata = { title: "Connect · Hangar" };
 
@@ -16,12 +17,6 @@ const when = (iso: string) => {
   const sameYear = d.getFullYear() === new Date().getFullYear();
   return d.toLocaleString("en-US", { month: "short", day: "numeric", year: sameYear ? undefined : "numeric", hour: "numeric", minute: "2-digit" });
 };
-
-// Simplest first: Research papers has no MCP servers, hooks or env vars to set up.
-const SIMPLEST_FIRST = ["Research papers", "Family calendar & school", "Landing page studio", "Product engineer"];
-
-const installCmd = (name: string | null) =>
-  name ? `/mcp__hangar__install-harness ${/\s/.test(name) ? `"${name}"` : name}` : "/mcp__hangar__install-harness";
 
 const nextSteps = (tryName: string | null): { cmd: string; text: ReactNode }[] => [
   { cmd: "/mcp", text: <>Check that <span className="font-semibold text-ink">hangar</span> says connected.</> },

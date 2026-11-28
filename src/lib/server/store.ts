@@ -56,6 +56,22 @@ export async function authenticateToken(token: string): Promise<{ userId: string
   return { userId: data.user_id, tokenId: data.id };
 }
 
+/**
+ * Records that a harness was fetched for install (drives step 3 of the setup guide on /welcome).
+ * Best effort, like the token's last_used_at above: never blocks or fails the tool call.
+ * Changing only this column leaves updated_at alone (see the harness_last_installed_at migration).
+ */
+export function markHarnessInstalled(userId: string, harnessId: string): void {
+  void admin()
+    .from("harnesses")
+    .update({ last_installed_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .eq("id", harnessId)
+    .then(({ error }) => {
+      if (error) console.error("mark harness installed", error);
+    });
+}
+
 export async function saveHarness(
   userId: string,
   input: HarnessInput,
