@@ -20,6 +20,7 @@ import {
 } from "@/lib/skills";
 import { saveSkill, type SaveSkillState } from "./actions";
 import { MY_SKILLS } from "./constants";
+import { DraftWithClaude } from "./draft-with-claude";
 
 export type SkillEditorProps = {
   /** Harnesses the skill can be saved to. */
@@ -32,6 +33,8 @@ export type SkillEditorProps = {
   edit?: { harnessId: string; harnessName: string; name: string; extraFrontmatter: string; otherFiles: number };
   /** Editing: the skill was just saved (show the confirmation first). */
   justSaved?: boolean;
+  /** Show "Draft with Claude" (new skills only). false shows that the AI guide isn't set up on this server. */
+  guideReady?: boolean;
 };
 
 const same = (a: SkillFields, b: SkillFields) => a.name === b.name && a.description === b.description && a.instructions === b.instructions;
@@ -45,7 +48,7 @@ const alertStyle = {
  * "Write a skill": three fields, a live SKILL.md preview, three one-click examples, then "Save to".
  * All state lives in `fields`; `fill` replaces it (used by the examples, and the way to prefill from elsewhere).
  */
-export function SkillEditor({ harnesses, initial = BLANK_SKILL, defaultSaveTo = MY_SKILLS, edit, justSaved }: SkillEditorProps) {
+export function SkillEditor({ harnesses, initial = BLANK_SKILL, defaultSaveTo = MY_SKILLS, edit, justSaved, guideReady }: SkillEditorProps) {
   const [fields, setFields] = useState<SkillFields>(initial);
   const [saveTo, setSaveTo] = useState(defaultSaveTo);
   const [state, setState] = useState<SaveSkillState>(
@@ -157,6 +160,16 @@ export function SkillEditor({ harnesses, initial = BLANK_SKILL, defaultSaveTo = 
     >
       {/* ---------- fields ---------- */}
       <div className="flex min-w-0 flex-col gap-7">
+        {!edit && guideReady !== undefined && (
+          <DraftWithClaude
+            ready={guideReady}
+            onDraft={(next) => {
+              if (!pristine && !window.confirm("Replace what you've written with Claude's draft?")) return false;
+              fill(next);
+              return true;
+            }}
+          />
+        )}
         {!edit && (
           <div>
             <p className="ds-label" id={`${ids}-examples`}>

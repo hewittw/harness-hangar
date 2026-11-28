@@ -1,0 +1,127 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { askGuide, GUIDE_NOT_SET_UP } from "@/lib/guide/protocol";
+import type { SkillFields } from "@/lib/skills";
+
+/**
+ * "Draft with Claude" on Write a skill: a one-line idea in, the three fields filled in.
+ * Nothing is saved here; the person edits the draft and saves it with the normal Save button (leak-scanned).
+ */
+
+const MAX_IDEA = 300;
+
+export function DraftWithClaude({ ready, onDraft }: { ready: boolean; onDraft: (fields: SkillFields) => boolean }) {
+  const ids = useId();
+  const [idea, setIdea] = useState("");
+  const [status, setStatus] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState<string | null>(ready ? null : GUIDE_NOT_SET_UP);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  const busy = status !== null;
+
+  const draft = () => {
+    const q = idea.trim();
+    if (!q || busy) return;
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    setError(null);
+    setNote(null);
+    setStatus("Writing the draft…");
+    let reply = "";
+    let filled = false;
+    void askGuide(
+      { mode: "skill", message: q },
+      (e) => {
+        if (ctrl.signal.aborted) return;
+        if (e.type === "text") reply += e.text;
+        else if (e.type === "skill") {
+          filled = onDraft(e.fields);
+          if (filled) setNote("Draft filled in below. Read it, change anything you like, then save.");
+        } else if (e.type === "error") {
+          setError(e.message);
+          setStatus(null);
+        } else if (e.type === "unavailable") {
+          setUnavailable(e.message);
+          setStatus(null);
+        } else if (e.type === "done") {
+          setStatus(null);
+          // No draft: the guide answered in words instead (for example, the idea isn't something a skill can do).
+          if (!filled && reply.trim()) setNote(reply.trim());
+        }
+      },
+      ctrl.signal,
+    );
+  };
+
+  return (
+    <div className="rounded-ds-lg border border-[var(--accent-line)] bg-accent-soft/60 p-4 sm:p-5">
+      <p className="flex items-center gap-2 text-[15px] font-semibold text-ink" id={`${ids}-title`}>
+        <span className="text-accent">
+          <SparkIcon />
+        </span>
+        Draft with Claude
+      </p>
+      {unavailable ? (
+        <p className="ds-small mt-2 !text-[14px]" role="status">
+          {unavailable} You can still write the skill yourself or start from an example.
+        </p>
+      ) : (
+        <>
+          <p className="ds-small mt-1.5 !text-[14px]">Say in one line what the skill should do. Claude fills in the three fields; you check them before saving.</p>
+          <form
+            className="mt-3 flex flex-col gap-2.5 sm:flex-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              draft();
+            }}
+          >
+            <label htmlFor={`${ids}-idea`} className="sr-only">
+              Your skill idea, in one line
+            </label>
+            <input
+              id={`${ids}-idea`}
+              className="ds-input flex-1"
+              value={idea}
+              maxLength={MAX_IDEA}
+              onChange={(e) => setIdea(e.target.value)}
+              placeholder="For example: summarize a pull request for my team"
+              disabled={busy}
+              autoComplete="off"
+            />
+            <button type="submit" className="ds-btn ds-btn-brand shrink-0" disabled={busy || !idea.trim()}>
+              {busy ? "Drafting…" : "Draft it"}
+            </button>
+          </form>
+          <div aria-live="polite" className="empty:hidden">
+            {status && (
+              <p className="mt-3 flex items-center gap-2.5 text-[14px] font-semibold text-ink-2">
+                <span className="ds-pulse" aria-hidden />
+                {status}
+              </p>
+            )}
+            {note && <p className="mt-3 whitespace-pre-wrap text-[14.5px] text-ink-2">{note}</p>}
+          </div>
+          {error && (
+            <p role="alert" className="mt-3 text-[14px] font-semibold text-danger">
+              {error}
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function SparkIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8" />
+    </svg>
+  );
+}
