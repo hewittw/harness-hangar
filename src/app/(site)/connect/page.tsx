@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { userDb } from "@/lib/server/user-db";
 import { siteUrl } from "@/lib/site";
-import { revokeToken } from "@/app/actions";
 import { TokenMaker } from "./token-maker";
+import { RevokeButton } from "./revoke-button";
 import { ConnectCommand, SignInSteps, TokenDisclosure } from "./connect-command";
 import { ensureSeeded } from "@/lib/server/seed";
 import { listHarnesses } from "@/lib/server/store";
@@ -215,12 +215,7 @@ export default async function ConnectPage() {
                   ) : (
                     <span className="ds-chip">Never used</span>
                   )}
-                  <form action={revokeToken}>
-                    <input type="hidden" name="id" value={t.id} />
-                    <button className="ds-btn ds-btn-danger ds-btn-sm" aria-label={`Revoke ${t.label}`}>
-                      Revoke
-                    </button>
-                  </form>
+                  <RevokeButton id={t.id} label={t.label} />
                 </div>
               </li>
             ))}
