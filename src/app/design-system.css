@@ -408,3 +408,12 @@
     .ds *, .ds *::before, .ds *::after { animation: none !important; transition: none !important; }
   }
 }
+
+/*
+ * Clerk's own styles are unlayered and remove the outline on its buttons, which beats the layered focus ring above.
+ * Give every Clerk control (sign-in card, user menu) the same visible accent ring.
+ */
+:where(.ds) :is([class*="cl-"]):is(button, a, [role="button"], [role="menuitem"]):focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}

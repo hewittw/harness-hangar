@@ -301,7 +301,7 @@ export function Composer({
                         <fieldset key={k} className="mt-5 min-w-0">
                           <legend className="ds-label mb-2.5 flex items-center gap-2">
                             {KIND_LABEL[k].many}
-                            <span className="text-ink-3/70">{kp.length}</span>
+                            <span className="text-ink-3">{kp.length}</span>
                           </legend>
                           <ul className="flex flex-col gap-1.5">
                             {kp.map((p) => row(p))}
