@@ -221,8 +221,10 @@ test.describe.serial("share to the Marketplace (user A + signed out)", () => {
     expect(textOf(saved)).toContain(UNPUBLISHED);
     expect(await visibility()).toEqual({ visibility: "private", slug });
     expect((await request.get(`/marketplace/h/${slug}`)).status()).toBe(404);
-    const api = await (await request.get(`/api/marketplace?kind=community&q=${encodeURIComponent(name)}`)).json();
-    expect(api.items.map((i: { slug: string }) => i.slug)).not.toContain(slug);
+    const listed = async () =>
+      ((await (await request.get(`/api/marketplace?kind=community&q=${encodeURIComponent(name)}`)).json()).items as { slug: string }[]).map((i) => i.slug);
+    // The save clears the list's cache tag; the first request after it may still race the invalidation.
+    await expect.poll(listed, { timeout: 10_000, intervals: [500] }).not.toContain(slug);
 
     // The new hook only goes public after the owner re-shares, and the share review lists it.
     await page.goto(`/library/${harnessId}`);
