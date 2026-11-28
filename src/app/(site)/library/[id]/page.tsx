@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { userDb } from "@/lib/server/user-db";
 import { getHarness } from "@/lib/server/store";
+import { harnessNotices } from "@/lib/server/installs";
 import { buildInstallTree } from "@/lib/install";
 import { KIND_LABEL, KIND_ORDER, kindCount } from "@/lib/labels";
 import { installCommand } from "@/lib/install-command";
@@ -11,6 +12,7 @@ import { CopyButton } from "@/components/copy-button";
 import { BackIcon, ChevronIcon, KindIcon, Kicker, PencilIcon, PlusIcon, RocketIcon, formatDate, pad2, plural } from "../ui";
 import { EditForm } from "./edit-form";
 import { DeleteZone } from "./delete-zone";
+import { HarnessNotices } from "../notices";
 
 export const metadata = { title: "Harness · Hangar" };
 
@@ -30,7 +32,7 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { db, userId } = await userDb();
-  const h = await getHarness(userId, { id }, db);
+  const [h, notices] = await Promise.all([getHarness(userId, { id }, db), harnessNotices(userId, db, [id])]);
   if (!h) notFound();
 
   const tree = buildInstallTree(h);
@@ -83,6 +85,7 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
           <Link href={`/skills/new?to=${h.id}`} className="ds-btn ds-btn-glass ds-btn-sm mt-4">
             <PlusIcon /> Add a skill
           </Link>
+          <HarnessNotices id={h.id} name={h.name} notice={notices.get(h.id)} />
         </div>
 
         <section className="ds-glow relative overflow-hidden p-5 sm:p-7" style={{ boxShadow: "var(--shadow-pop)" }} aria-labelledby="launch-title">

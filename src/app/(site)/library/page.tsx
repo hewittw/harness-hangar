@@ -2,6 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { userDb } from "@/lib/server/user-db";
 import { listHarnesses, type HarnessSummary } from "@/lib/server/store";
+import { harnessNotices } from "@/lib/server/installs";
+import type { HarnessNotice } from "@/lib/notices";
+import { CardNotices } from "./notices";
 import { getSetupState } from "@/lib/server/setup";
 import { partsSummary } from "@/lib/labels";
 import { INSTALL_PROMPT, SAVE_PROMPT, installCommand } from "@/lib/install-command";
@@ -75,13 +78,14 @@ const actions = (setUp: boolean): Action[] => [
 export default async function LibraryPage() {
   const { db, userId } = await userDb();
   await ensureSeeded(userId);
-  const [harnesses, setUp] = await Promise.all([
+  const [harnesses, setUp, notices] = await Promise.all([
     listHarnesses(userId, db),
     // If setup can't be read, keep showing the "Get set up" link.
     getSetupState(userId, db).then(
       (s) => s.step === "done",
       () => false,
     ),
+    harnessNotices(userId, db),
   ]);
 
   return (
@@ -146,7 +150,7 @@ export default async function LibraryPage() {
             <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {harnesses.map((h) => (
                 <li key={h.id} className="flex min-w-0">
-                  <HarnessCard h={h} />
+                  <HarnessCard h={h} notice={notices.get(h.id)} />
                 </li>
               ))}
             </ul>
@@ -183,7 +187,7 @@ function ActionCard({ a }: { a: Action }) {
   );
 }
 
-function HarnessCard({ h }: { h: HarnessSummary }) {
+function HarnessCard({ h, notice }: { h: HarnessSummary; notice?: HarnessNotice }) {
   const isComposed = h.source === "compose";
   const titleId = `harness-${h.id}`;
   return (
@@ -217,6 +221,7 @@ function HarnessCard({ h }: { h: HarnessSummary }) {
         </p>
         <p className="ds-label mt-2">Updated {formatDate(h.updated_at)}</p>
       </div>
+      <CardNotices id={h.id} notice={notice} />
       <div className="relative mt-1 flex items-center justify-between gap-3 border-t border-hairline pt-4">
         <div className="relative z-[2]" role="group" aria-label={`Install ${h.name}`}>
           <CopyButton text={installCommand(h.name)} label="Copy install command" />

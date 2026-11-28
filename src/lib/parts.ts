@@ -28,6 +28,9 @@ const KIND_WORD: Record<PartKind, string> = {
   hook: "hook",
 };
 
+/** "an MCP tool", "an email address", "a skill": MCP is said "em-see-pee", so it takes "an". */
+const article = (word: string) => (/^([aeiou]|mcp\b)/i.test(word) ? "an" : "a");
+
 export type PartChange =
   | { ok: true; parts: PartInput[]; replaced: boolean }
   | { ok: false; message: string };
@@ -49,7 +52,7 @@ export function planPartChange(
     const word = KIND_WORD[part.kind];
     return {
       ok: false,
-      message: `"${harnessName}" already has a ${word} named "${clash.name}". Pick a different name, or edit that ${word} instead. Nothing was saved.`,
+      message: `"${harnessName}" already has ${article(word)} ${word} named "${clash.name}". Pick a different name, or edit that ${word} instead. Nothing was saved.`,
     };
   }
   if (at === -1) {
@@ -62,8 +65,6 @@ export function planPartChange(
   parts[at] = part;
   return { ok: true, parts, replaced: true };
 }
-
-const article = (word: string) => (/^[aeiou]/i.test(word) ? "an" : "a");
 
 /**
  * Leak-scan findings in plain words: where it is and what it looks like, never the value itself.

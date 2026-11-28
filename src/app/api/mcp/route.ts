@@ -6,6 +6,8 @@ import { harnessInput } from "@/lib/harness";
 // Same plain words as the website ("12 rules · 1 MCP tool · 4 safety rules"), so Claude's replies match it.
 import { partsSummary } from "@/lib/labels";
 import { buildInstallTree } from "@/lib/install";
+import { diffInstalled } from "@/lib/install-update";
+import { installInstructions } from "@/lib/install-safety";
 import { installHarnessPrompt, saveHarnessPrompt } from "@/lib/prompts";
 import { siteUrl } from "@/lib/site";
 import { deleteHarnessInput, updateHarnessInput } from "@/lib/manage";
@@ -21,6 +23,8 @@ import {
   updateHarness,
 } from "@/lib/server/store";
 import { underRateLimit } from "@/lib/server/usage";
+import { recordInstall } from "@/lib/server/installs";
+import { markUnreviewed } from "@/lib/server/review";
 import { ensureSeeded } from "@/lib/server/seed";
 import { rateLimitedBody, secondsUntilReset } from "@/lib/limits";
 
@@ -39,6 +43,7 @@ function userOf(ctx: unknown): string {
 }
 
 const harnessUrl = (id: string) => `${siteUrl()}/library/${id}`;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Any unexpected error becomes a fixed, model-readable message; details stay in the server log. */
 function safe<A extends unknown[]>(fn: (...args: A) => Promise<ToolResult>): (...args: A) => Promise<ToolResult> {
@@ -74,10 +79,15 @@ const buildHandler = (userId: string) =>
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
       },
       safe(async ({ replace, ...input }, ctx) => {
-        const r = await saveHarness(userOf(ctx), input, { replace });
+        const userId = userOf(ctx);
+        const r = await saveHarness(userId, input, { replace });
         if (!r.ok) return fail(r.message);
+        // Turns on "New: review what was saved" until the user reviews it on the website.
+        await markUnreviewed(userId, r.value.id);
         return text(
-          `${r.value.replaced ? "Replaced" : "Saved"} harness "${input.name}" with ${input.parts.length} parts. View it at ${harnessUrl(r.value.id)}`,
+          `${r.value.replaced ? "Replaced" : "Saved"} harness "${input.name}" with ${input.parts.length} parts. View it at ${harnessUrl(r.value.id)}\n` +
+            `Review link: ${harnessUrl(r.value.id)}/review\n` +
+            "Give the user the review link: there they can check every part that was saved, untick anything they don't want, and fix the wording of rules.",
         );
       }),
     );
@@ -106,18 +116,34 @@ const buildHandler = (userId: string) =>
       {
         title: "Get harness",
         description:
-          "Get one harness by name. view 'install' (default) returns the exact files to write into a new project folder plus the env vars the user must set; " +
+          "Get one harness by name (or id). view 'install' (default) returns the exact files to write into a project folder, each with its size, the env vars the user must set, " +
+          "and the safety steps to follow: check the folder, preview every file, back up anything it would overwrite, and print an undo command. " +
+          "If the folder has .claude/hangar.json, pass its text as installed: the response then lists the parts added, changed and removed since that install. " +
           "view 'parts' lists its parts as kind:name keys, for choosing parts in compose_harness.",
         inputSchema: z.object({
-          name: z.string().describe("Harness name, as shown by list_harnesses."),
+          name: z.string().optional().describe("Harness name, as shown by list_harnesses."),
+          id: z.string().optional().describe("Harness id: harness_id in .claude/hangar.json. Finds the harness even if it was renamed."),
           view: z.enum(["install", "parts"]).optional(),
+          installed: z
+            .string()
+            .max(500_000)
+            .optional()
+            .describe("Full text of .claude/hangar.json when this folder already has one. Makes the install an update."),
         }),
         annotations: { readOnlyHint: true, openWorldHint: false },
       },
-      safe(async ({ name, view }, ctx) => {
+      safe(async ({ name, id, view, installed }, ctx) => {
         await ensureSeeded(userOf(ctx));
-        const h = await getHarness(userOf(ctx), { name });
-        if (!h) return fail(`No harness named "${name}". Call list_harnesses to see the exact names.`);
+        if (!name && !id) return fail("Pass the harness name (from list_harnesses), or its id from .claude/hangar.json.");
+        const h =
+          (id && UUID.test(id) ? await getHarness(userOf(ctx), { id }) : null) ?? (name ? await getHarness(userOf(ctx), { name }) : null);
+        if (!h) {
+          return fail(
+            name
+              ? `No harness named "${name}". Call list_harnesses to see the exact names.`
+              : "That harness is no longer in the user's Hangar account. Call list_harnesses and ask the user which one to install.",
+          );
+        }
         if (view === "parts") {
           return text(
             [`Parts of "${h.name}" (use these kind:name keys in compose_harness):`, ...h.parts.map((p) => {
@@ -126,20 +152,24 @@ const buildHandler = (userId: string) =>
             })].join("\n"),
           );
         }
-        // Runs after the response is sent; after() keeps the function alive until the write finishes.
+        // Runs after the response is sent; after() keeps the function alive until the writes finish.
+        // The install row records the version sent, for "Updated since you installed it" on the website.
         const userId = userOf(ctx);
-        after(() => markHarnessInstalled(userId, h.id));
-        const tree = buildInstallTree(h);
+        after(() => Promise.all([markHarnessInstalled(userId, h.id), recordInstall(userId, h.id, h.updated_at)]));
+        const tree = buildInstallTree(h, { installedAt: new Date().toISOString() });
+        const update = installed === undefined ? undefined : diffInstalled(installed, { id: h.id, parts: h.parts, files: tree.files });
         return text(
           JSON.stringify(
             {
               harness: h.name,
+              harness_id: h.id,
+              version: h.updated_at,
               description: h.description,
               contains: tree.summary,
               envVars: tree.envVars,
-              instructions:
-                "Write each file at its path relative to the new project folder. Ask before overwriting existing files. Then tell the user which envVars to set and to restart Claude Code.",
-              files: tree.files,
+              ...(update ? { update } : {}),
+              instructions: installInstructions({ update: Boolean(update?.readable) }),
+              files: tree.files.map(({ path, size, content }) => ({ path, size, content })),
             },
             null,
             2,
