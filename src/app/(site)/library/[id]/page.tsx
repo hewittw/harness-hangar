@@ -53,8 +53,7 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <span
-              className={`grid h-10 w-10 shrink-0 place-items-center rounded-ds-md ${isComposed ? "text-[var(--on-brand)]" : "border border-hairline bg-sunken text-ink-2"}`}
-              style={isComposed ? { background: "var(--brand-strong)" } : undefined}
+              className={`grid h-10 w-10 shrink-0 place-items-center rounded-ds-md ${isComposed ? "ds-mark" : "border border-hairline bg-sunken text-ink-2"}`}
             >
               <RocketIcon />
             </span>

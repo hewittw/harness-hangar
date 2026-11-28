@@ -59,7 +59,7 @@ function ConfirmButton({ enabled }: { enabled: boolean }) {
       type="submit"
       disabled={!enabled || pending}
       className="ds-btn border-transparent text-white"
-      style={{ background: "var(--danger)", boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.25), 0 10px 30px -12px var(--danger)" }}
+      style={{ background: "var(--danger-strong)", boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.25), 0 10px 30px -12px var(--danger)" }}
     >
       <TrashIcon /> {pending ? "Deleting…" : "Delete forever"}
     </button>

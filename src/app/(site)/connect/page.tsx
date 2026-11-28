@@ -102,8 +102,7 @@ export default async function ConnectPage() {
               {nextSteps(tryName).map((s, i) => (
                 <li key={s.cmd} className="flex gap-3.5">
                   <span
-                    className="grid h-7 w-7 shrink-0 place-items-center rounded-full font-[family-name:var(--font-code)] text-[11.5px] text-[var(--on-brand)]"
-                    style={{ background: "var(--brand-strong)" }}
+                    className="grid h-7 w-7 shrink-0 place-items-center rounded-full font-[family-name:var(--font-code)] text-[11.5px] ds-mark"
                     aria-hidden
                   >
                     {i + 1}

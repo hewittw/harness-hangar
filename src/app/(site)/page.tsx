@@ -101,8 +101,8 @@ export default function Home() {
               {STAGES.map(([t, d], i) => (
                 <li key={t}>
                   <span
-                    className="grid h-14 w-14 place-items-center rounded-full font-[family-name:var(--font-code)] text-[13px] text-[var(--on-brand)]"
-                    style={{ background: "var(--brand-strong)", boxShadow: i === 3 ? "0 0 0 6px var(--accent-soft), 0 0 30px var(--g3)" : undefined }}
+                    className="grid h-14 w-14 place-items-center rounded-full font-[family-name:var(--font-code)] text-[13px] ds-mark"
+                    style={{ boxShadow: i === 3 ? "0 0 0 6px var(--accent-soft), 0 0 30px var(--g3)" : undefined }}
                   >
                     0{i + 1}
                   </span>

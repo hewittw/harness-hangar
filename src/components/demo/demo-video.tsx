@@ -42,8 +42,7 @@ export function DemoVideo() {
           <li key={c.title} className="flex gap-3 sm:flex-col sm:gap-1.5">
             <span className="flex shrink-0 items-center gap-2">
               <span
-                className="grid h-6 w-6 place-items-center rounded-full font-[family-name:var(--font-code)] text-[11px] text-[var(--on-brand)]"
-                style={{ background: "var(--brand-strong)" }}
+                className="grid h-6 w-6 place-items-center rounded-full font-[family-name:var(--font-code)] text-[11px] ds-mark"
                 aria-hidden
               >
                 {i + 1}

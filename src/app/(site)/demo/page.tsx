@@ -264,8 +264,7 @@ function Step({ n, icon, title, where, code, text, last }: { n: number; icon: Re
       </div>
       {!last && (
         <span
-          className="absolute -right-[13px] top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-[var(--on-brand)] lg:grid"
-          style={{ background: "var(--brand-strong)" }}
+          className="absolute -right-[13px] top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 place-items-center rounded-full ds-mark lg:grid"
           aria-hidden
         >
           <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
@@ -281,8 +280,8 @@ function TryStep({ n, title, children }: { n: number; title: string; children: R
   return (
     <li className="flex gap-4 md:flex-col md:gap-0">
       <span
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-full font-[family-name:var(--font-code)] text-[13px] text-[var(--on-brand)]"
-        style={{ background: "var(--brand-strong)", boxShadow: "0 0 24px color-mix(in oklab, var(--g3) 45%, transparent)" }}
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full font-[family-name:var(--font-code)] text-[13px] ds-mark"
+        style={{ boxShadow: "0 0 24px color-mix(in oklab, var(--g3) 45%, transparent)" }}
         aria-hidden
       >
         0{n}

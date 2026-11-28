@@ -46,7 +46,7 @@ export function StarterPicker({
             <div className={`ds-glow ds-lift relative flex w-full flex-col overflow-hidden p-6 ${done ? "!border-transparent" : ""}`}>
               {done && <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-30 blur-[60px]" style={{ background: "var(--brand)" }} aria-hidden />}
               <div className="relative flex items-start justify-between gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-ds-md text-[var(--on-brand)]" style={{ background: "var(--brand-strong)" }}>
+                <span className="grid h-11 w-11 place-items-center rounded-ds-md ds-mark">
                   <PackIcon icon={p.icon} />
                 </span>
                 {allThere ? (

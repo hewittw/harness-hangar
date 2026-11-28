@@ -198,8 +198,7 @@ function HarnessCard({ h, notice }: { h: HarnessSummary; notice?: HarnessNotice 
       </Link>
       <div className="relative flex items-start justify-between gap-3">
         <span
-          className={`grid h-10 w-10 shrink-0 place-items-center rounded-ds-md ${isComposed ? "text-[var(--on-brand)]" : "border border-hairline bg-sunken text-ink-2"}`}
-          style={isComposed ? { background: "var(--brand-strong)" } : undefined}
+          className={`grid h-10 w-10 shrink-0 place-items-center rounded-ds-md ${isComposed ? "ds-mark" : "border border-hairline bg-sunken text-ink-2"}`}
           aria-hidden
         >
           <RocketIcon />
@@ -268,7 +267,7 @@ function EmptyState() {
       <div className="pointer-events-none absolute -right-32 -top-40 h-96 w-96 rounded-full opacity-35 blur-[90px]" style={{ background: "var(--brand)" }} aria-hidden />
       <div className="relative grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-center">
         <div>
-          <span className="grid h-12 w-12 place-items-center rounded-ds-md text-[var(--on-brand)]" style={{ background: "var(--brand-strong)" }} aria-hidden>
+          <span className="grid h-12 w-12 place-items-center rounded-ds-md ds-mark" aria-hidden>
             <RocketIcon />
           </span>
           <h2 id="empty-title" className="ds-h2 mt-6">
@@ -285,8 +284,7 @@ function EmptyState() {
           {steps.map((s, i) => (
             <li key={s.t} className="flex gap-4 rounded-ds-lg border border-hairline bg-canvas/60 p-5">
               <span
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full font-[family-name:var(--font-code)] text-[12px] text-[var(--on-brand)]"
-                style={{ background: "var(--brand-strong)" }}
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full font-[family-name:var(--font-code)] text-[12px] ds-mark"
                 aria-hidden
               >
                 {i + 1}
