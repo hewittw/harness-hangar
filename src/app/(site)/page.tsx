@@ -1,6 +1,9 @@
 import { Suspense, type ReactNode } from "react";
+import Link from "next/link";
 import { Show, SignUpButton } from "@clerk/nextjs";
 import { Wordmark } from "@/components/wordmark";
+import { PlainWords } from "@/components/home/plain-words";
+import { WhyHarness } from "@/components/home/why-harness";
 import { SignedInCtas } from "./signed-in-ctas";
 
 const STAGES = [
@@ -52,6 +55,11 @@ export default function Home() {
                 <a href="#how" className="ds-btn ds-btn-glass ds-btn-lg">
                   How it works
                 </a>
+                <p className="mt-1 basis-full">
+                  <Link href="/demo" className="inline-flex items-center gap-1.5 text-[15px] font-medium text-ink-2 underline-offset-4 hover:text-ink hover:underline">
+                    Watch the demo <span aria-hidden>→</span>
+                  </Link>
+                </p>
               </Show>
               <Show when="signed-in">
                 <SignedInCtas variant="hero" />
@@ -80,8 +88,13 @@ export default function Home() {
       </section>
 
       <main className="mx-auto max-w-[1240px] px-5 sm:px-8">
+        {/* ================= in plain words ================= */}
+        <Section id="plain-words" n="01" kicker="In plain words" title="What Hangar does">
+          <PlainWords />
+        </Section>
+
         {/* ================= launch sequence ================= */}
-        <Section id="how" n="01" kicker="How it works" title="Launch sequence" lede="Four stages from the setup you have to a new Claude that works the same way.">
+        <Section id="how" n="02" kicker="How it works" title="Launch sequence" lede="Four stages from the setup you have to a new Claude that works the same way.">
           <div className="relative">
             <div className="absolute left-0 top-[27px] hidden h-px w-full lg:block" style={{ background: "var(--brand)", boxShadow: "0 0 18px var(--g3)", opacity: 0.85 }} aria-hidden />
             <ol className="relative grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
@@ -102,7 +115,7 @@ export default function Home() {
         </Section>
 
         {/* ================= terminals ================= */}
-        <Section n="02" kicker="Your terminal" title="Everything is one command away" lede="The website and Claude Code are two views of the same library. Save from one project, install into another.">
+        <Section n="03" kicker="Your terminal" title="Everything is one command away" lede="The website and Claude Code are two views of the same library. Save from one project, install into another.">
           <div className="relative grid items-center gap-6 lg:grid-cols-2 lg:gap-8">
             <div className="pointer-events-none absolute -left-24 top-1/2 h-[380px] w-[560px] -translate-y-1/2 rounded-full opacity-35 blur-[90px]" style={{ background: "var(--brand)" }} aria-hidden />
             <Terminal title="~/web-class — claude">
@@ -136,8 +149,13 @@ export default function Home() {
           </div>
         </Section>
 
+        {/* ================= why a harness ================= */}
+        <Section id="why" n="04" kicker="Why a harness" title="Same model. Your harness." lede="The model is the same for everyone. The harness is what makes it yours.">
+          <WhyHarness />
+        </Section>
+
         {/* ================= bento ================= */}
-        <Section n="03" kicker="What a harness is" title="Everything around the model" lede="Plugins share single pieces. Hangar keeps the whole harness, including the parts that enforce rules.">
+        <Section n="05" kicker="What a harness is" title="Everything around the model" lede="Plugins share single pieces. Hangar keeps the whole harness, including the parts that enforce rules.">
           <div className="grid gap-4 sm:grid-cols-2 lg:auto-rows-[220px] lg:grid-cols-6">
             <Bento className="lg:col-span-3 lg:row-span-2" icon={<RulesIcon />} title="Instructions & memory" sub="Distilled into portable rules. Project details stay behind." featured>
               <div className="mt-6 space-y-2.5">
