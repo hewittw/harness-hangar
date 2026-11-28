@@ -32,6 +32,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           signInUrl="/sign-in"
           signUpUrl="/sign-up"
           signUpFallbackRedirectUrl="/welcome"
+          // Returning users go straight to their harnesses; brand-new sign-ups still land on the setup guide above.
+          signInFallbackRedirectUrl="/library"
           appearance={{
             // Clerk follows the site's design tokens, so sign-in matches light and dark mode.
             variables: {

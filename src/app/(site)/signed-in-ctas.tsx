@@ -1,21 +1,18 @@
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
-import { admin } from "@/lib/server/admin";
+import { getSetupState } from "@/lib/server/setup";
+import { setupCta, type SetupStep } from "@/lib/setup";
 
-/** True once the signed-in user has at least one active (unrevoked) Hangar token. */
-async function hasActiveToken(): Promise<boolean> {
+/** Where the signed-in user is in setup. Falls back to step 1 (the guide) if it can't be read. */
+async function currentStep(): Promise<SetupStep> {
   const { userId } = await auth();
-  if (!userId) return false;
-  const { count, error } = await admin()
-    .from("api_tokens")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .is("revoked_at", null);
-  if (error) {
-    console.error("hasActiveToken", error);
-    return false;
+  if (!userId) return 1;
+  try {
+    return (await getSetupState(userId)).step;
+  } catch (e) {
+    console.error("signed-in ctas: setup state", e);
+    return 1;
   }
-  return (count ?? 0) > 0;
 }
 
 const Arrow = () => (
@@ -25,21 +22,15 @@ const Arrow = () => (
 );
 
 /**
- * The landing page's signed-in buttons. Before Claude Code is connected, "Connect" glows;
- * once there's an active token, "Open your library" glows and Connect steps back.
+ * The landing page's signed-in button: one primary action. Until setup is done it continues the
+ * "Get set up" guide at the right step; after that it opens My harnesses.
+ * The landing page shows it in two spots (hero and final call to action); both get the same button.
  */
 export async function SignedInCtas({ variant }: { variant: "hero" | "final" }) {
-  const connected = await hasActiveToken();
-  const library = (
-    <Link key="library" href="/library" className={`ds-btn ds-btn-lg ${connected ? "ds-btn-brand" : "ds-btn-glass"}`}>
-      Open your library {connected && <Arrow />}
+  const { href, label } = setupCta(await currentStep());
+  return (
+    <Link href={href} className="ds-btn ds-btn-lg ds-btn-brand" data-cta={variant}>
+      {label} <Arrow />
     </Link>
   );
-  const connect = (
-    <Link key="connect" href="/connect" className={`ds-btn ds-btn-lg ${connected ? "ds-btn-glass" : "ds-btn-brand"}`}>
-      Connect Claude Code {!connected && <Arrow />}
-    </Link>
-  );
-  if (variant === "final") return connected ? library : connect;
-  return <>{connected ? [library, connect] : [connect, library]}</>;
 }

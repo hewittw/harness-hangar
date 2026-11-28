@@ -59,6 +59,18 @@ test.describe.serial("signed in as test user A", () => {
     expect(token, "command should include the new hk_ token").toBeTruthy();
   });
 
+  test("/welcome shows the setup guide and the landing page shows one setup-aware button", async () => {
+    // User A has a token by now (the test above), so the guide is past step 1.
+    await page.goto("/welcome");
+    await expect(page.getByRole("heading", { level: 1, name: /Get set up in three steps|You're set up/ })).toBeVisible();
+    await expect(page.getByText(/Step [23] of 3|All 3 steps done/)).toBeVisible();
+
+    await page.goto("/");
+    const cta = page.getByRole("link", { name: /Continue setup \(step [1-3] of 3\)|Open My harnesses/ });
+    await expect(cta.first()).toBeVisible();
+    expect(["/welcome", "/library"]).toContain(await cta.first().getAttribute("href"));
+  });
+
   test("RLS: user B's harnesses are invisible to A and A cannot write as B", async () => {
     test.skip(!!skipNoRls, skipNoRls);
 
@@ -99,6 +111,9 @@ test.describe.serial("signed in as test user A", () => {
       expect(ownInsert.error?.code).toBe("42501");
       const ownUpdate = await asA.from("harnesses").update({ description: "direct edit" }).eq("id", ownId);
       expect(ownUpdate.error?.code).toBe("42501");
+      // The setup guide's install marker is server-written too.
+      const ownInstalled = await asA.from("harnesses").update({ last_installed_at: new Date().toISOString() }).eq("id", ownId);
+      expect(ownInstalled.error?.code).toBe("42501");
 
       // Reads: B's rows are invisible.
       const byId = await asA.from("harnesses").select("id").eq("id", bId);

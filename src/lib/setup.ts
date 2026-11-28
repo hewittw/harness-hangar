@@ -1,0 +1,54 @@
+/**
+ * The "Get set up" guide on /welcome, as pure logic (no database), so it can be unit-tested.
+ * The server half that reads the facts lives in src/lib/server/setup.ts.
+ *
+ * Steps run in order; the current step is the first one that isn't done yet:
+ *   1. Connect Claude Code: the user has an active (not revoked) token.
+ *   2. Run the command: one of those active tokens has been used for an MCP call.
+ *   3. Install your first harness: one of the user's harnesses has been fetched for install.
+ */
+
+export type SetupStep = 1 | 2 | 3 | "done";
+
+export type SetupFacts = { hasToken: boolean; tokenUsed: boolean; installed: boolean };
+
+export type SetupState = SetupFacts & { step: SetupStep };
+
+export const SETUP_STEP_COUNT = 3;
+
+export function setupStep({ hasToken, tokenUsed, installed }: SetupFacts): SetupStep {
+  if (!hasToken) return 1;
+  if (!tokenUsed) return 2;
+  if (!installed) return 3;
+  return "done";
+}
+
+/** Facts from the raw rows: active tokens (with last_used_at) and whether any harness has last_installed_at. */
+export function setupState(
+  activeTokens: { last_used_at: string | null }[],
+  installedCount: number,
+): SetupState {
+  const facts: SetupFacts = {
+    hasToken: activeTokens.length > 0,
+    tokenUsed: activeTokens.some((t) => t.last_used_at !== null),
+    installed: installedCount > 0,
+  };
+  return { ...facts, step: setupStep(facts) };
+}
+
+/** The status of one step, given the current step: done steps get a check, only the current one is open. */
+export function stepStatus(n: 1 | 2 | 3, current: SetupStep): "done" | "current" | "upcoming" {
+  if (current === "done" || n < current) return "done";
+  return n === current ? "current" : "upcoming";
+}
+
+/** Label for the one primary button on the landing page. */
+export function setupCta(step: SetupStep): { href: string; label: string } {
+  return step === "done"
+    ? { href: "/library", label: "Open My harnesses" }
+    : { href: "/welcome", label: `Continue setup (step ${step} of ${SETUP_STEP_COUNT})` };
+}
+
+/** How long /welcome keeps checking for Claude Code on its own before it shows "Check again". */
+export const POLL_EVERY_MS = 4_000;
+export const POLL_FOR_MS = 3 * 60_000;
