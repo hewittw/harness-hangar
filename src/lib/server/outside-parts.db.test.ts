@@ -168,4 +168,35 @@ describe.skipIf(!RUN)("has_outside_parts and auto-unpublish (real database)", ()
       expect(await updatedAt(), visibility).toBeGreaterThan(before);
     }
   });
+
+  it("stays fast for a user at the caps: 25 harnesses x 300 parts, 5 of them flagged (re-save under 1 s)", { timeout: 120_000 }, async () => {
+    const { admin } = await import("./admin");
+    const big = `${USER}_caps`;
+    const parts = Array.from({ length: 300 }, (_, i) => rule(`p${i}`, `Rule ${i}: ${"x".repeat(2000)}`));
+    try {
+      // The user's own harnesses first, then 5 Marketplace copies that happen to share those parts.
+      for (const h of [...Array.from({ length: 20 }, (_, i) => i + 6), 1, 2, 3, 4, 5]) {
+        const { data: id, error } = await admin().rpc("save_harness", {
+          p_user_id: big, p_name: `H${h}`, p_description: null, p_source: h <= 5 ? "marketplace" : "upload",
+          p_composed_from: [], p_parts: parts, p_replace: false,
+        });
+        if (error) throw error;
+        expect(id).toBeTruthy();
+      }
+      const time = async (name: string, ps: typeof parts, replace: boolean) => {
+        const t0 = performance.now();
+        const { error } = await admin().rpc("save_harness", { p_user_id: big, p_name: name, p_description: null, p_source: "upload", p_composed_from: [], p_parts: ps, p_replace: replace });
+        if (error) throw error;
+        return performance.now() - t0;
+      };
+      // Includes the network round trip from this machine; the function itself takes well under 100 ms.
+      expect(await time("H10", parts, true)).toBeLessThan(1000);
+      expect(await time("H11", parts.slice(0, 30).map((p) => ({ ...p, content: { text: `${p.content.text} changed` } })), true)).toBeLessThan(1000);
+      expect(await time("Own copy", parts, false)).toBeLessThan(1000);
+      const { data } = await admin().from("harnesses").select("name, has_outside_parts").eq("user_id", big).in("name", ["H10", "Own copy", "H1"]);
+      expect(Object.fromEntries((data ?? []).map((r) => [r.name, r.has_outside_parts]))).toEqual({ H1: true, H10: false, "Own copy": false });
+    } finally {
+      await admin().from("harnesses").delete().eq("user_id", big);
+    }
+  });
 });
