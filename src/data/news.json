@@ -1,5 +1,5 @@
 {
-  "verified_at": "2026-11-27",
+  "verified_at": "2026-11-28",
   "items": [
     {
       "title": "Context7 can now hand Claude your team's skills",
@@ -26,10 +26,10 @@
       "marketplace_slug": null
     },
     {
-      "title": "Chrome DevTools MCP can fake network requests",
-      "date": "2026-11-24",
-      "summary": "While testing a site in Chrome, Claude can now block or fake network requests, read a page's final styles and see errors as they happen.",
-      "source_url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/releases/tag/chrome-devtools-mcp-v1.14.0",
+      "title": "Chrome DevTools MCP can fake network responses",
+      "date": "2026-11-11",
+      "summary": "While testing a site in Chrome, Claude can swap a page's network responses for test files. It's off until you turn it on with a setting.",
+      "source_url": "https://github.com/ChromeDevTools/chrome-devtools-mcp/releases/tag/chrome-devtools-mcp-v1.13.0",
       "kind": "mcp_server",
       "marketplace_slug": "chrome-devtools-mcp"
     },
@@ -100,7 +100,7 @@
     {
       "title": "Check whether a plugin helps with claude plugin eval",
       "date": "2026-09-11",
-      "summary": "A new command scores a plugin on test tasks, with and without it, so you can see whether it actually makes Claude better.",
+      "summary": "A new command scores a plugin on test tasks, so you can see whether it actually makes Claude better.",
       "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.269",
       "kind": "feature",
       "marketplace_slug": null
@@ -108,7 +108,7 @@
     {
       "title": "Claude Code sessions can message each other",
       "date": "2026-08-07",
-      "summary": "Two Claude Code windows on the same computer can now pass notes to each other, so you don't have to repeat yourself in each one.",
+      "summary": "Your Claude Code sessions, even on different computers, can now send each other messages (on macOS and Linux).",
       "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.224",
       "kind": "feature",
       "marketplace_slug": null
@@ -124,7 +124,7 @@
     {
       "title": "Receipts plugin shows what you shipped",
       "date": "2026-07-17",
-      "summary": "Run /receipts to get a report of the files, commits and pull requests you made with Claude Code. It all stays on your computer.",
+      "summary": "Run /receipts for a report of what you made with Claude Code. Only counts and project names go to Claude; the report stays on your computer.",
       "source_url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/receipts",
       "kind": "plugin",
       "marketplace_slug": "receipts"

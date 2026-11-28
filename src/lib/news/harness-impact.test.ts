@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseChangelog } from "./changelog";
-import { areasIn, harnessImpact, listWords } from "./harness-impact";
+import { areasIn, harnessImpact, listWords, mentionsArea } from "./harness-impact";
 
 const release = (md: string) => parseChangelog(`## 1.0.0\n\n${md}`)[0];
 
@@ -14,10 +14,20 @@ describe("areasIn", () => {
     expect(areasIn("Sub-agents now inherit permission rules")).toEqual(["permissions", "subagents"]);
     expect(areasIn("Fixed the plugin cache")).toEqual(["plugins"]);
     expect(areasIn("Fixed a typo in the footer")).toEqual([]);
+    expect(areasIn("Fixed runaway memory use")).toEqual([]);
+    expect(areasIn("Added auto-memory for projects")).toEqual(["rules"]);
   });
 
   it("doesn't match inside other words", () => {
     expect(areasIn("Fixed hookah and skillet and remcp")).toEqual([]);
+  });
+});
+
+describe("mentionsArea", () => {
+  it("checks a bullet and its children", () => {
+    const [b] = release("- Added a panel\n  - with hook settings").bullets;
+    expect(mentionsArea(b, ["hooks"])).toBe(true);
+    expect(mentionsArea(b, ["mcp"])).toBe(false);
   });
 });
 

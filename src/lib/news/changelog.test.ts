@@ -197,6 +197,13 @@ describe("helpers", () => {
     expect(rest.map((b) => b.plain)).toEqual(["Fixed a", "Fixed d", "Removed f"]);
   });
 
+  it("splitHighlights puts preferred bullets first within each kind", () => {
+    const [r] = parseChangelog("## 1.0.0\n- Added a\n- Added b\n- Added hook c\n- Fixed hook d");
+    const { highlights } = splitHighlights(r, 2, (b) => b.plain.includes("hook"));
+    // Order on the page stays the file order; the picks change.
+    expect(highlights.map((b) => b.plain)).toEqual(["Added a", "Added hook c"]);
+  });
+
   it("versionAnchor matches GitHub's heading ids", () => {
     expect(versionAnchor("2.1.332")).toBe("21332");
     expect(versionAnchor("1.0.0-beta.2")).toBe("100-beta2");

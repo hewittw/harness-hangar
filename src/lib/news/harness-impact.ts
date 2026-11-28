@@ -1,4 +1,4 @@
-import { changeKind, type Release } from "./changelog";
+import { changeKind, type Bullet, type Release } from "./changelog";
 
 /**
  * "What this means for your harness": a plain-words line for a changelog release, made by
@@ -24,12 +24,19 @@ const AREA_PATTERNS: [HarnessArea, RegExp][] = [
   ["mcp", /\bMCP\b|\bmodel context protocol\b/i],
   ["permissions", /\bpermissions?\b|\ballow ?list\b|\bdeny\b|\bsandbox(ed|ing)?\b|\bauto mode\b|\bapproval\b/i],
   ["subagents", /\bsub-?agents?\b|\bagent teams?\b|\bbackground agents?\b|\bcustom agents?\b/i],
-  ["rules", /\bCLAUDE\.md\b|\bmemory\b|\brules? files?\b|\boutput styles?\b/i],
+  // Not plain "memory": that also matches "runaway memory use".
+  ["rules", /\bCLAUDE\.md\b|\bmemory files?\b|\bauto[- ]memory\b|\brules? files?\b|\boutput styles?\b/i],
   ["plugins", /\bplugins?\b|\bmarketplaces?\b/i],
 ];
 
 /** How much a bullet counts toward an area, by what kind of change it is. */
 const WEIGHT = { new: 3, improved: 2, other: 1, fixed: 1 } as const;
+
+/** True if a bullet (or its sub-bullets) mentions one of the given areas. */
+export function mentionsArea(b: Bullet, areas: HarnessArea[]): boolean {
+  const found = areasIn([b.plain, ...b.children.map((c) => c.plain)].join(" "));
+  return found.some((a) => areas.includes(a));
+}
 
 export function areasIn(text: string): HarnessArea[] {
   return AREA_PATTERNS.filter(([, re]) => re.test(text)).map(([a]) => a);

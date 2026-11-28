@@ -414,10 +414,15 @@ export function countChanges(release: Release): ReleaseCounts {
 
 /**
  * The few bullets worth showing first: new things, then improvements, then whatever comes first.
- * Returns the highlights and the rest, both in their original order within each group.
+ * Within each kind, bullets that `prefer` picks (for example, ones about a harness) come first.
+ * Returns the highlights and the rest, both in their original order.
  */
-export function splitHighlights(release: Release, max = 5): { highlights: Bullet[]; rest: Bullet[] } {
-  const rank = (b: Bullet) => ({ new: 0, improved: 1, other: 2, fixed: 3 })[changeKind(b.plain)];
+export function splitHighlights(
+  release: Release,
+  max = 5,
+  prefer: (b: Bullet) => boolean = () => false,
+): { highlights: Bullet[]; rest: Bullet[] } {
+  const rank = (b: Bullet) => ({ new: 0, improved: 1, other: 2, fixed: 3 })[changeKind(b.plain)] * 2 + (prefer(b) ? 0 : 1);
   const order = release.bullets.map((b, i) => ({ b, i })).sort((x, y) => rank(x.b) - rank(y.b) || x.i - y.i);
   const picked = new Set(order.slice(0, max).map((x) => x.i));
   return {

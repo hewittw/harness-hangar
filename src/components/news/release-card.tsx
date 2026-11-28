@@ -6,12 +6,12 @@ import {
   type Bullet,
   type Release,
 } from "@/lib/news/changelog";
-import { harnessImpact } from "@/lib/news/harness-impact";
+import { harnessImpact, mentionsArea } from "@/lib/news/harness-impact";
 import { ChevronIcon, ExternalIcon, SparkIcon } from "./icons";
 import { RichText } from "./rich-text";
 
 /** How many of the remaining changes to list when a card is opened; the rest are a link away. */
-const MORE_LIMIT = 25;
+const MORE_LIMIT = 10;
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -33,7 +33,8 @@ function BulletList({ bullets, className = "" }: { bullets: Bullet[]; className?
 export function ReleaseCard({ release, latest }: { release: Release; latest?: boolean }) {
   const counts = countChanges(release);
   const impact = harnessImpact(release);
-  const { highlights, rest } = splitHighlights(release, 5);
+  // Show the bullets the impact line talks about first, so "the new items below" are in view.
+  const { highlights, rest } = splitHighlights(release, 5, (b) => !!impact && mentionsArea(b, impact.areas));
   const shown = rest.slice(0, MORE_LIMIT);
   const hidden = rest.length - shown.length;
   const href = `${CHANGELOG_PAGE_URL}#${versionAnchor(release.version)}`;

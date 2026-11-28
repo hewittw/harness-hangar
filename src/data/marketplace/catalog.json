@@ -4302,7 +4302,6 @@
     "description": "Agents map your code, look for flaws an attacker could exploit and challenge each finding so you spend time on real bugs. It can also propose patches, triage other scanners' results, build a threat model and review pull requests.",
     "author": "Anthropic",
     "source_url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-security",
-    "license": "Apache-2.0",
     "tags": [
       "security",
       "dev"
