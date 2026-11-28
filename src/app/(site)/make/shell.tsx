@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 /** Page header for /make, shared with the loading skeleton so the layout doesn't jump. */
@@ -19,6 +20,12 @@ export function MakeShell({ children }: { children: ReactNode }) {
         <p className="ds-lead mt-5 max-w-[60ch] !text-[clamp(17px,1.8vw,21px)]">
           Pick the parts you want from your harnesses and save them together as one new harness. Their safety rules always
           come along, so the new one is never less safe.
+        </p>
+        <p className="ds-small mt-3">
+          Want something new instead?{" "}
+          <Link href="/skills/new" className="font-semibold text-accent underline-offset-4 hover:underline">
+            Write a skill
+          </Link>
         </p>
       </div>
       <div className="relative mt-10 sm:mt-14">{children}</div>

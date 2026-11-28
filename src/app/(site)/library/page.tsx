@@ -6,7 +6,7 @@ import { getSetupState } from "@/lib/server/setup";
 import { partsSummary } from "@/lib/labels";
 import { INSTALL_PROMPT, SAVE_PROMPT, installCommand } from "@/lib/install-command";
 import { CopyButton } from "@/components/copy-button";
-import { ArrowIcon, DownloadIcon, Kicker, LayersIcon, RocketIcon, UploadIcon, formatDate } from "./ui";
+import { ArrowIcon, DownloadIcon, KindIcon, Kicker, LayersIcon, RocketIcon, UploadIcon, formatDate } from "./ui";
 
 import { starterCards } from "@/lib/starters/cards";
 import { ensureSeeded } from "@/lib/server/seed";
@@ -56,6 +56,12 @@ const actions = (setUp: boolean): Action[] => [
     icon: <UploadIcon />,
     text: "Run this in a project you like. Claude collects its setup and saves it here.",
     cmd: SAVE_PROMPT,
+  },
+  {
+    title: "Write a skill",
+    icon: <KindIcon kind="skill" />,
+    text: "Teach Claude one task your way, like your commit message style. Three fields, about a minute.",
+    link: { href: "/skills/new", label: "Write a skill" },
   },
 ];
 

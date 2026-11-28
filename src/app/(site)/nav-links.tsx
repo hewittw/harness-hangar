@@ -10,6 +10,7 @@ import { usePathname } from "next/navigation";
  */
 const NAV: { href: string; label: string; signedIn?: true }[] = [
   { href: "/library", label: "My harnesses", signedIn: true },
+  { href: "/skills/new", label: "Write a skill", signedIn: true },
   { href: "/make", label: "Combine", signedIn: true },
   { href: "/demo", label: "Demo" },
 ];
