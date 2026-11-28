@@ -83,18 +83,18 @@ function Player() {
   return (
     <div className={paused ? "demo-anim-paused" : undefined}>
       <div
-        className="relative aspect-[5/6] w-full overflow-hidden rounded-ds-lg bg-[var(--code-bg)] min-[480px]:aspect-[4/3] md:aspect-[16/8.2]"
+        className="relative w-full overflow-hidden rounded-ds-lg bg-[var(--code-bg)] sm:aspect-[4/3] md:aspect-auto md:h-[clamp(440px,54vh,560px)]"
         aria-hidden
       >
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[80%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-[80px]" style={{ background: "var(--brand)" }} />
         <div className="ds-stars !opacity-30" />
-        <div className="absolute inset-0 grid place-items-center px-4 pb-24 pt-4 sm:px-8 sm:pb-32 sm:pt-8 md:px-10">
-          <div key={`${loop}-${step === 0 ? "site" : "term"}`} className="demo-anim-scene w-full max-w-[760px]">
+        <div className="relative grid min-h-[330px] grid-cols-1 place-items-center px-3 py-4 sm:absolute sm:inset-0 sm:min-h-0 sm:px-8 sm:pb-28 sm:pt-6 md:px-10">
+          <div key={`${loop}-${step === 0 ? "site" : "term"}`} className="demo-anim-scene w-full min-w-0 max-w-[760px]">
             {step === 0 ? <SiteScene /> : <TerminalScene stage={step} />}
           </div>
         </div>
         {/* Big caption over the bottom of the stage. */}
-        <div key={`cap-${loop}`} className="demo-anim-in absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/45 to-transparent px-4 pb-4 pt-12 text-center text-white sm:px-8 sm:pb-6">
+        <div key={`cap-${loop}`} className="demo-anim-in relative border-t border-white/10 px-4 pb-4 pt-3 text-center text-white sm:absolute sm:inset-x-0 sm:bottom-0 sm:border-0 sm:bg-gradient-to-t sm:from-black/75 sm:via-black/45 sm:to-transparent sm:px-8 sm:pb-6 sm:pt-12">
           <p className="ds-caps text-[15px] sm:text-[22px]">
             <span className="text-white/60">{step + 1}/3 · </span>
             {current.title}
@@ -129,7 +129,7 @@ function Player() {
         </div>
         <button type="button" className="ds-btn ds-btn-ghost ds-btn-sm shrink-0" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
           {paused ? <PlayIcon /> : <PauseIcon />}
-          {paused ? "Play" : "Pause"}
+          <span className="max-sm:sr-only">{paused ? "Play" : "Pause"}</span>
         </button>
       </div>
     </div>
@@ -142,8 +142,8 @@ function StillFrames() {
     <ol className="hidden gap-3 p-1 motion-reduce:grid md:grid-cols-3" aria-hidden>
       {STEPS.map((s, i) => (
         <li key={s.short} className="flex flex-col overflow-hidden rounded-ds-lg bg-[var(--code-bg)]">
-          <div className="relative grid flex-1 place-items-center p-3 sm:p-4">
-            <div className="w-full">{i === 0 ? <SiteScene still /> : <TerminalScene stage={i} still compact />}</div>
+          <div className="relative grid flex-1 grid-cols-1 place-items-center p-3 sm:p-4">
+            <div className="w-full min-w-0">{i === 0 ? <SiteScene still /> : <TerminalScene stage={i} still compact />}</div>
           </div>
           <div className="border-t border-white/10 px-4 py-3 text-white">
             <p className="ds-caps text-[14px]">
@@ -199,15 +199,15 @@ function SiteScene({ still }: { still?: boolean }) {
                 <span className="block truncate text-[12px] text-ink-3 sm:text-[13px]">{c.what}</span>
               </span>
               {c.pick && (
-                <span className="relative shrink-0">
+                <span className="relative inline-grid shrink-0 [&>*]:[grid-area:1/1]">
                   {still ? (
                     <span className="ds-btn ds-btn-brand ds-btn-sm pointer-events-none">Copied ✓</span>
                   ) : (
                     <>
-                      <span className="ds-btn ds-btn-glass ds-btn-sm demo-anim-swap-out pointer-events-none" style={at(1600)}>
-                        Copy install line
+                      <span className="ds-btn ds-btn-glass ds-btn-sm demo-anim-swap-out pointer-events-none justify-center" style={at(1600)}>
+                        Copy<span className="max-sm:hidden"> install line</span>
                       </span>
-                      <span className="ds-btn ds-btn-brand ds-btn-sm demo-anim-swap-in pointer-events-none absolute inset-0 justify-center" style={at(1600)}>
+                      <span className="ds-btn ds-btn-brand ds-btn-sm demo-anim-swap-in pointer-events-none justify-center" style={at(1600)}>
                         Copied ✓
                       </span>
                     </>
@@ -239,7 +239,7 @@ function TerminalScene({ stage, still, compact }: { stage: number; still?: boole
         <i style={{ background: "#28c840" }} />
         <span className="ml-3 min-w-0 flex-1 truncate font-[family-name:var(--font-code)] text-[12px] text-white/55">~/new-project — claude</span>
       </div>
-      <pre className={`!whitespace-pre-wrap [overflow-wrap:anywhere] ${compact ? "!px-3.5 !py-3 !text-[11.5px]" : "max-sm:!px-3.5 max-sm:!py-3 max-sm:!text-[11.5px] md:!text-[14.5px]"}`}>
+      <pre className={`!whitespace-pre-wrap [overflow-wrap:anywhere] ${compact ? "!px-3.5 !py-3 !text-[11.5px]" : "max-sm:!px-3.5 max-sm:!py-3 max-sm:!text-[11.5px]"}`}>
         <span className="text-white/55">{"> "}</span>
         {stage === 1 && !still ? (
           <span className="demo-anim-paste rounded-sm text-white" style={at(pasteAt)}>
