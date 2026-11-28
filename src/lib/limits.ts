@@ -5,13 +5,17 @@
  * messages and the Retry-After header.
  */
 
-export type RateKind = "mcp_request" | "save" | "guide";
+export type RateKind = "mcp_request" | "save" | "guide" | "guide_all";
 
 export const RATE_LIMITS: Record<RateKind, { limit: number; windowSeconds: number }> = {
   mcp_request: { limit: 120, windowSeconds: 60 }, // per token
   save: { limit: 60, windowSeconds: 3600 }, // per user, saves and composes together
   guide: { limit: 30, windowSeconds: 86_400 }, // per user, AI guide requests (each one calls the Claude API)
+  guide_all: { limit: 300, windowSeconds: 86_400 }, // all users together (subject GUIDE_ALL_SUBJECT): caps the daily API spend
 };
+
+/** The one subject for the global guide cap ('guide_all'). */
+export const GUIDE_ALL_SUBJECT = "all";
 
 /** Total stored size of one user's harness parts. */
 export const MAX_STORAGE_BYTES_PER_USER = 20_000_000;
@@ -80,6 +84,11 @@ export function saveLimitMessage(retryAfterSeconds: number): string {
 export function guideLimitMessage(retryAfterSeconds: number): string {
   const { limit } = RATE_LIMITS.guide;
   return `You've used all ${limit} AI guide requests for today. They reset in ${waitPhrase(retryAfterSeconds)}. Everything else on Hangar keeps working.`;
+}
+
+/** Message when the guide's global daily cap is used up (all users together). Plain words, for a person. */
+export function guideRestingMessage(retryAfterSeconds: number): string {
+  return `The AI guide is resting: it has helped a lot of people today and reached its daily limit. Try again tomorrow (it's back in ${waitPhrase(retryAfterSeconds)}). Everything else on Hangar keeps working, including Combine and Write a skill.`;
 }
 
 export function formatMB(bytes: number): string {

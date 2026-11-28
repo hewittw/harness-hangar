@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   checkStorageBudget,
   formatMB,
+  GUIDE_ALL_SUBJECT,
+  guideRestingMessage,
   harnessesFullMessage,
   isHarnessesFull,
   MAX_STORAGE_BYTES_PER_USER,
@@ -17,11 +19,23 @@ describe("rate limit constants", () => {
     expect(RATE_LIMITS.mcp_request).toEqual({ limit: 120, windowSeconds: 60 });
     expect(RATE_LIMITS.save).toEqual({ limit: 60, windowSeconds: 3600 });
     expect(RATE_LIMITS.guide).toEqual({ limit: 30, windowSeconds: 86_400 });
+    expect(RATE_LIMITS.guide_all).toEqual({ limit: 300, windowSeconds: 86_400 });
+    expect(GUIDE_ALL_SUBJECT).toBe("all");
     expect(MAX_STORAGE_BYTES_PER_USER).toBe(20_000_000);
   });
   it("uses an implementation-defined JSON-RPC server error code", () => {
     expect(RATE_LIMITED_CODE).toBeLessThanOrEqual(-32000);
     expect(RATE_LIMITED_CODE).toBeGreaterThanOrEqual(-32099);
+  });
+});
+
+describe("guideRestingMessage", () => {
+  it("says in plain words that the guide is resting and to try again tomorrow", () => {
+    const m = guideRestingMessage(5 * 3600);
+    expect(m).toMatch(/resting/);
+    expect(m).toMatch(/try again tomorrow/i);
+    expect(m).toContain("5 hours");
+    expect(m).toMatch(/Everything else on Hangar keeps working/);
   });
 });
 
