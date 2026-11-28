@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { setupClerkTestingToken } from "@clerk/testing/playwright";
-import { AUTH_FILE_A, AUTH_FILE_B, baseURL, env, skipNoRls } from "./env";
+import { AUTH_FILE_A, AUTH_FILE_B, USER_B_EMAIL, baseURL, env, skipNoRls } from "./env";
 import { mcpSession, serviceClient } from "./helpers";
 
 // #36: flows that need a second signed-in user. User B is used only here, so B's setup state
@@ -15,6 +15,10 @@ async function signedInPage(browser: Browser, file: string): Promise<Page> {
 
 /** Puts user B back at step 1 of Get set up: no tokens, no OAuth sign-ins, nothing installed. Test user rows only. */
 async function resetSetup(userB: string) {
+  // Destructive (deletes every token and OAuth sign-in of the user): refuse unless user B is a Clerk test user.
+  if (!USER_B_EMAIL.toLowerCase().includes("+clerk_test")) {
+    throw new Error("Refusing to reset Get set up: E2E_CLERK_USER_B_EMAIL must be a Clerk test address (containing +clerk_test).");
+  }
   const svc = serviceClient();
   const results = await Promise.all([
     svc.from("api_tokens").delete().eq("user_id", userB),
