@@ -1,20 +1,111 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ProsePage, ProseSection } from "@/components/prose/prose";
+import { CHANGE_GROUPS, IN_REVIEW_PRS, NOT_DONE, changeStatus, type Change } from "./changes";
 
 // One report for everyone curious how Hangar was made (it replaces the old About and Process pages, which redirect
-// here). Linked from the footer, not the top nav. Later issues append to the "What changed" section.
+// here). Linked from the footer, not the top nav. The "What changed" list lives in ./changes.ts.
 export const metadata: Metadata = { title: "Project report · Hangar" };
 
 const REPO = "https://github.com/hewittw/harness-hangar";
+const MILESTONE = `${REPO}/milestone/1?closed=1`;
+
+// Counted with gh on 2026-11-28 (see the PR for #39). These counts include this PR (#70) and its own CHANGES round,
+// because it will be merged. PR_COUNT also includes any PRs still in review (see IN_REVIEW_PRS in ./changes.ts).
+const ISSUE_COUNT = 28;
+const PR_COUNT = 22;
+const CHANGES_ROUNDS = 15;
+const PRS_WITH_CHANGES = 12;
 
 const linkClass = "font-semibold text-accent underline-offset-4 hover:underline";
 
-function Status({ done, children }: { done?: boolean; children: ReactNode }) {
+function Ext({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <li className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-3">
-      <span className={`ds-label mt-1 w-28 shrink-0 whitespace-nowrap ${done ? "!text-ok" : ""}`}>{done ? "Done" : "In progress"}</span>
-      <span>{children}</span>
+    <a href={href} className={linkClass} target="_blank" rel="noreferrer">
+      {children}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
+function Shipped({ issues }: { issues: number[] }) {
+  return (
+    <span className="ml-2 inline-flex flex-wrap items-center gap-1.5 align-middle">
+      <span className="ds-chip ds-chip-ok !h-6">Shipped</span>
+      {issues.map((n) => (
+        <Ext key={n} href={`${REPO}/issues/${n}`}>
+          #{n}
+        </Ext>
+      ))}
+    </span>
+  );
+}
+
+function StatusChip({ c, later }: { c: Change; later?: boolean }) {
+  if (later) return <span className="ds-chip">Not done yet</span>;
+  return changeStatus(c) === "review" ? (
+    <span className="ds-chip ds-chip-accent">In review</span>
+  ) : (
+    <span className="ds-chip ds-chip-ok">Done</span>
+  );
+}
+
+function ChangeLinks({ c }: { c: Change }) {
+  const links: ReactNode[] = [];
+  for (const n of c.issues)
+    links.push(
+      <Ext key={`i${n}`} href={`${REPO}/issues/${n}`}>
+        Issue #{n}
+      </Ext>,
+    );
+  for (const n of c.prs)
+    links.push(
+      <Ext key={`p${n}`} href={`${REPO}/pull/${n}`}>
+        PR #{n}
+        {IN_REVIEW_PRS.has(n) ? " (open)" : ""}
+      </Ext>,
+    );
+  for (const n of c.fixesIn ?? [])
+    links.push(
+      <Ext key={`f${n}`} href={`${REPO}/pull/${n}`}>
+        Fixes in PR #{n}
+        {IN_REVIEW_PRS.has(n) ? " (open)" : ""}
+      </Ext>,
+    );
+  if (c.ledTo?.length)
+    links.push(
+      <span key="led">
+        Led to{" "}
+        {c.ledTo.map((n, i) => (
+          <span key={n}>
+            {i > 0 && ", "}
+            <Ext href={`${REPO}/issues/${n}`}>#{n}</Ext>
+          </span>
+        ))}
+      </span>,
+    );
+  return (
+    <p className="flex flex-wrap gap-x-4 gap-y-1 text-[14.5px]">
+      {links}
+    </p>
+  );
+}
+
+function ChangeItem({ c, later }: { c: Change; later?: boolean }) {
+  return (
+    <li className="flex flex-col gap-2 border-t border-hairline pt-5 first:border-t-0 first:pt-0">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h4 className="text-[17px] font-semibold leading-snug text-ink">{c.title}</h4>
+        <StatusChip c={c} later={later} />
+      </div>
+      <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-[64px_1fr]">
+        <dt className="ds-label mt-[7px]">Before</dt>
+        <dd>{c.before}</dd>
+        <dt className="ds-label mt-[7px]">Now</dt>
+        <dd>{c.now}</dd>
+      </dl>
+      <ChangeLinks c={c} />
     </li>
   );
 }
@@ -79,41 +170,53 @@ export default function ReportPage() {
           show you exactly what will be uploaded. A leak scan on the server rejects anything that looks like a key, token,
           email or home-folder path, and tells Claude how to fix it.
         </p>
+        <p>
+          <b>New in the final.</b> Get set up walks a new user through connecting Claude Code, which now signs in through the
+          browser with nothing secret to copy. The <Link href="/marketplace" className={linkClass}>Marketplace</Link> has 248
+          real skills, tools and setups plus harnesses other people shared. You can{" "}
+          <Link href="/skills/new" className={linkClass}>write a skill</Link> in three fields, review what a save collected,
+          and share a harness with a link. An AI guide can build a harness from a description once the server has an
+          Anthropic key. The full list is in <a href="#what-changed" className={linkClass}>What changed for the final</a>.
+        </p>
       </ProseSection>
 
       <ProseSection n="03" title="How it was built">
         <h3 className="ds-h3 text-ink">Stack</h3>
         <p>
-          Next.js 16 (App Router) with Tailwind 4, Clerk for sign-in, Supabase (Postgres) for data, hosted on Vercel. The MCP
-          server uses <code>mcp-handler</code> and the MCP SDK, input is validated with zod, unit tests run on vitest and
-          browser tests on Playwright. The code is on{" "}
-          <a href={REPO} className={linkClass} target="_blank" rel="noreferrer">
-            GitHub
-          </a>
-          .
+          Next.js 16 (App Router, Cache Components) with Tailwind 4, Clerk for sign-in and OAuth, Supabase (Postgres) for
+          data, hosted on Vercel. The MCP server uses <code>mcp-handler</code> and the MCP SDK, input is validated with zod,
+          the AI guide uses the Anthropic SDK, unit tests run on vitest and browser tests on Playwright. The code is on{" "}
+          <Ext href={REPO}>GitHub</Ext>.
         </p>
 
         <h3 className="ds-h3 !mt-2 text-ink">Architecture</h3>
         <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-accent">
           <li>
-            <b>The MCP server at <code>/api/mcp</code> is the main interface.</b> Claude Code connects to it with a personal
-            token and can list, get, save, combine, rename and delete harnesses. Installing writes nothing on the server: Claude
-            gets a file tree back and writes the files locally.
+            <b>The MCP server at <code>/api/mcp</code> is the main interface.</b> Claude Code connects by signing in through
+            the browser (OAuth, with Clerk as the sign-in server). A personal token still works as a fallback. Claude can list,
+            get, save, combine, rename and delete harnesses, search the Marketplace, add from it, and record an install.
+            Installing writes nothing on the server: Claude gets a file tree back and writes the files locally.
           </li>
           <li>
-            <b>The website is the dashboard</b>: sign in, connect Claude Code, browse your harnesses and combine them into new
-            ones.
+            <b>The website is the dashboard</b>: get set up, browse and review your harnesses, combine them, write skills, shop
+            the Marketplace and share a harness.
           </li>
           <li>
-            <b>Supabase with row-level security</b> on every table, so no account can read another&apos;s harnesses. Tokens are
-            stored only as hashes, and rate limits and a storage cap live in the database.
+            <b>Supabase with row-level security</b> on every table, so no account can read another&apos;s harnesses. Shared
+            harnesses are readable by anyone, but only their public-safe columns. Tokens are stored only as hashes, and rate
+            limits and a storage cap live in the database.
           </li>
           <li>
-            <b>A leak scan</b> (<code>src/lib/scan.ts</code>) checks every upload before it reaches the database.
+            <b>A leak scan</b> (<code>src/lib/scan.ts</code>) checks every upload, every hand-written skill and every harness
+            again right before it is shared.
+          </li>
+          <li>
+            <b>The AI guide</b> (<code>/api/guide</code>) is optional. It can read your harnesses and the Marketplace and
+            propose a harness or a skill, but it has no tools that write. It is off unless the server has an Anthropic key.
           </li>
         </ul>
 
-        <h3 className="ds-h3 !mt-2 text-ink">Process</h3>
+        <h3 className="ds-h3 !mt-2 text-ink">Process for v1</h3>
         <ol className="flex list-decimal flex-col gap-2 pl-5 marker:font-semibold marker:text-accent">
           <li>
             <b>Proposal.</b> v1 would be a personal harness collection with combine and install, MCP first. A public
@@ -149,24 +252,29 @@ export default function ReportPage() {
         <p>
           This comes from watching people actually use v1: where they got stuck, what confused them, and what they asked for.
         </p>
-        <h3 className="ds-h3 !mt-2 text-ink">Still open after v1</h3>
+        <h3 className="ds-h3 !mt-2 text-ink">Left open after v1</h3>
+        <p>All four were fixed for the final.</p>
         <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-accent">
           <li>
-            <b>The first install step still asks too much.</b> Testers didn&apos;t know what to type after{" "}
-            <code>/mcp__hangar__install-harness</code>. Suggestions help, but a new person shouldn&apos;t have to choose
+            <b>The first install step asked too much.</b> Testers didn&apos;t know what to type after{" "}
+            <code>/mcp__hangar__install-harness</code>. Suggestions helped, but a new person shouldn&apos;t have had to choose
             anything to see it work.
+            <Shipped issues={[25]} />
           </li>
           <li>
             <b>People ran commands in the wrong folder</b>: inside an existing project, or in a folder synced to iCloud.
             Nothing told them they were in the wrong place.
+            <Shipped issues={[32]} />
           </li>
           <li>
-            <b>Saving can&apos;t be reviewed on the website.</b> Claude now finds more skills and asks about missing ones, but
-            the user can&apos;t see or edit the list of parts before it uploads.
+            <b>Saving couldn&apos;t be reviewed on the website.</b> Claude found more skills and asked about missing ones, but
+            the user couldn&apos;t see or edit the list of parts before it uploads.
+            <Shipped issues={[32]} />
           </li>
           <li>
-            <b>The setup command shows the full secret token on screen</b>, so testers shared it by accident in screenshots.
-            Copying a secret into a terminal is also the most confusing step of setup.
+            <b>The setup command showed the full secret token on screen</b>, so testers shared it by accident in screenshots.
+            Copying a secret into a terminal was also the most confusing step of setup.
+            <Shipped issues={[35]} />
           </li>
         </ul>
 
@@ -186,28 +294,36 @@ export default function ReportPage() {
       </ProseSection>
 
       <ProseSection n="05" id="v2-plan" title="Plan for v2">
-        <p>Each item answers something we saw in testing or heard in grading.</p>
+        <p>
+          Each item answers something we saw in testing or heard in grading. Everything under Fix first and Add next shipped
+          in the final; the links go to the issue for each.
+        </p>
 
         <h3 className="ds-h3 !mt-2 text-ink">Fix first</h3>
         <ol className="flex list-decimal flex-col gap-2 pl-5 marker:font-semibold marker:text-accent">
           <li>
             <b>Sign in to Claude Code with OAuth instead of tokens.</b> One click in the browser, nothing to copy, nothing to
             leak in a screenshot.
+            <Shipped issues={[35]} />
           </li>
           <li>
             <b>Safer installs.</b> Check that the folder is empty (and not in iCloud) before writing, show a preview of every
             file, and offer undo.
+            <Shipped issues={[32]} />
           </li>
           <li>
             <b>Review saves on the website.</b> After Claude collects a setup, show the found skills, MCP servers and rules as a
             checklist where the user can add or remove items before it is stored.
+            <Shipped issues={[32]} />
           </li>
           <li>
             <b>Clearer first run.</b> Starter-pack cards show which packs are already loaded, and the install step names a
             harness by default instead of asking.
+            <Shipped issues={[25]} />
           </li>
           <li>
             <b>Full contrast on the gradient buttons</b> so every control meets accessibility guidelines.
+            <Shipped issues={[28]} />
           </li>
         </ol>
 
@@ -216,17 +332,21 @@ export default function ReportPage() {
           <li>
             <b>Write your own skills.</b> Describe what a skill should do, write or generate its <code>SKILL.md</code> and
             helper files, and add it to the harness you&apos;re building. New skills go through the same leak scan.
+            <Shipped issues={[30]} />
           </li>
           <li>
             <b>A public marketplace.</b> Publish harnesses, browse and install other people&apos;s, and share one with a link.
             Installs from strangers get a stronger review step before any hook or allow rule is written.
+            <Shipped issues={[29, 33]} />
           </li>
           <li>
             <b>An AI guide on the website</b> that builds a harness from a description (&ldquo;a setup for my lab&apos;s Python
             projects&rdquo;) and surfaces new skills and MCP servers worth adding.
+            <Shipped issues={[34]} />
           </li>
           <li>
             <b>Updates for installed harnesses.</b> See what changed since you installed one and pull the new version.
+            <Shipped issues={[32]} />
           </li>
         </ul>
 
@@ -269,29 +389,91 @@ export default function ReportPage() {
             do.
           </li>
         </ul>
+        <p>
+          Each point has an answer under <a href="#ta-fixes" className={linkClass}>TA feedback fixes</a> in the next section.
+        </p>
       </ProseSection>
 
       <ProseSection n="07" id="what-changed" title="What changed for the final">
-        <ul className="flex flex-col gap-3">
-          <Status done>
-            The header now has a single <b>Sign in</b> button. Once you&apos;re signed in, it turns into your account icon in
-            the same spot (Sign out is in its menu). New users reach sign-up from the link inside the sign-in window.
-          </Status>
-          <Status done>
-            The landing page headline now says what Hangar does in plain words: &ldquo;Your Claude setup, in every
-            project.&rdquo; (it used to read &ldquo;Launch your whole Claude.&rdquo;). The line under it lists what a setup
-            includes.
-          </Status>
-          <Status done>
-            The top bar has the same shape signed in and signed out; signing in only adds items. &ldquo;Library&rdquo; is now{" "}
-            <b>My harnesses</b>, &ldquo;Make&rdquo; is now <b>Combine</b>, and &ldquo;Demo guide&rdquo; is now <b>Demo</b>.
-          </Status>
-          <Status done>
-            About and the process notes became this one <b>Project report</b>, linked from the footer instead of the top bar.
-            The top bar is for using Hangar.
-          </Status>
-          <Status>The rest of the feedback above.</Status>
-        </ul>
+        <p>
+          One item per issue in the{" "}
+          <Ext href={MILESTONE}>Final (Dec 1) milestone</Ext>. Each says what you saw before and what is different now, and
+          links to its GitHub issue and pull request. &ldquo;In review&rdquo; means the change is built; it is being
+          reviewed and is not merged yet.
+        </p>
+        {CHANGE_GROUPS.map((g) => (
+          <div key={g.id} id={g.id} className="flex scroll-mt-32 flex-col gap-4">
+            <h3 className="ds-h3 !mt-4 text-ink">{g.title}</h3>
+            <p>{g.lede}</p>
+            <ul className="flex flex-col gap-5">
+              {g.items.map((c) => (
+                <ChangeItem key={c.title} c={c} />
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div id="not-done" className="flex scroll-mt-32 flex-col gap-4">
+          <h3 className="ds-h3 !mt-4 text-ink">Not done yet</h3>
+          <ul className="flex flex-col gap-5">
+            {NOT_DONE.map((c) => (
+              <ChangeItem key={c.title} c={c} later />
+            ))}
+          </ul>
+        </div>
+      </ProseSection>
+
+      <ProseSection n="08" id="how-final-was-built" title="How the final was built">
+        <p>
+          The final was built from GitHub issues by a team of Claude Code agents, each with one job. All the work is in
+          the <Ext href={MILESTONE}>Final (Dec 1) milestone</Ext>.
+        </p>
+        <ol className="flex list-decimal flex-col gap-2 pl-5 marker:font-semibold marker:text-accent">
+          <li>
+            <b>A dev lead wrote the issues.</b> It turned the TA&apos;s feedback and the v2 plan into one GitHub issue per
+            change, each with clear steps and checks.
+          </li>
+          <li>
+            <b>Dev workers built them in parallel.</b> Each worker agent took one issue in its own git worktree and its own
+            dev server port, so workers could build at the same time without getting in each other&apos;s way. Each opened a pull request into a long-lived{" "}
+            <code>prod</code> branch.
+          </li>
+          <li>
+            <b>Separate verifiers reviewed every pull request.</b> A read-only verifier agent that never saw the
+            worker&apos;s notes checked each one in a real browser on phone and desktop. It posted APPROVE or CHANGES with a
+            numbered list of problems, and swapped the label. The worker fixed the list, and the fix was checked again before merging.
+          </li>
+          <li>
+            <b>Merged only when green.</b> Pull requests were squash-merged into <code>prod</code> after CI passed (lint,
+            types, unit tests, build). <code>main</code> stayed the live v1 the whole time, until <code>prod</code> is
+            promoted. The tag <Ext href={`${REPO}/tree/pre-final`}><code className="!text-accent">pre-final</code></Ext> marks the live
+            v1 on <code>main</code>, so we can roll back in one step.
+          </li>
+          <li>
+            <b>Wave 4 checked the whole thing.</b> A security review of everything new, a fresh-eyes test where an agent
+            played a first-time visitor, and end-to-end tests for the new flows. Each problem they found became a new issue
+            and went through the same loop.
+          </li>
+        </ol>
+        <p>
+          <b>In numbers</b> (as of Nov 28): {ISSUE_COUNT} issues and {PR_COUNT} pull requests into <code>prod</code>
+          {IN_REVIEW_PRS.size === 0
+            ? " (this report's own pull request is the last of them)"
+            : `, of which ${PR_COUNT - IN_REVIEW_PRS.size} are merged and ${IN_REVIEW_PRS.size} ${IN_REVIEW_PRS.size === 1 ? "is" : "are"} in review`}
+          . Verifiers asked for
+          changes {CHANGES_ROUNDS} times, on {PRS_WITH_CHANGES} of the pull requests. Every pull request was marked verified
+          before it merged, except <Ext href={`${REPO}/pull/21`}>#21</Ext>, the first header fix, which came before this process started.
+          Most fixes were re-checked by an independent verifier, with two exceptions. On{" "}
+          <Ext href={`${REPO}/pull/45`}>#45</Ext>, the fix was merged without a posted re-check after its CHANGES round. On{" "}
+          <Ext href={`${REPO}/pull/59`}>#59</Ext>, the dev lead re-checked the small fix instead of a fresh verifier.
+        </p>
+      </ProseSection>
+
+      <ProseSection n="09" id="demo-video" title="Demo video">
+        <p>
+          The demo is embedded at the top of the <Link href="/demo" className={linkClass}>Demo page</Link>. The real video is
+          on its way. Until then, the same spot plays a short animated walkthrough: pick a harness, paste one line into
+          Claude Code, and the new folder gets your whole setup.
+        </p>
       </ProseSection>
     </ProsePage>
   );
