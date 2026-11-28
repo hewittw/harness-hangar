@@ -72,8 +72,9 @@ export async function touchToken(tokenId: string): Promise<void> {
 }
 
 /**
- * Records that a harness was fetched for install (drives step 3 of the setup guide on /welcome).
- * Best effort, like touchToken: it never throws, and the MCP route runs it in after().
+ * Stamps harnesses.last_installed_at when record_install (or the missed-install backstop) records an install.
+ * Get set up step 3 does not read this column: it counts harness_installs rows (src/lib/server/setup.ts), because
+ * older code stamped it on every get_harness fetch. Best effort, like touchToken: it never throws.
  * Changing only this column leaves updated_at alone (see the harness_last_installed_at migration).
  */
 export async function markHarnessInstalled(userId: string, harnessId: string): Promise<void> {
