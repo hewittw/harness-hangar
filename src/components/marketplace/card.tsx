@@ -133,7 +133,7 @@ export const MarketCard = memo(function MarketCard({ item, index = 0, onOpen, gr
     <article
       ref={cardRef}
       aria-labelledby={titleId}
-      className="mk-card mk-rise ds-glow ds-lift group relative flex w-full flex-col overflow-hidden !rounded-ds-lg has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-accent"
+      className="mk-card mk-rise ds-glow ds-lift group relative flex w-full flex-col overflow-hidden !rounded-ds-lg has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-(--ds-focus)"
       style={{ ["--i" as string]: Math.min(index, 14) }}
     >
       <Cover slug={item.slug} name={item.name} kind={item.kind} className="aspect-square sm:aspect-[5/4]" />
