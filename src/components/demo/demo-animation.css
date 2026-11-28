@@ -1,0 +1,92 @@
+/*
+ * The animated walkthrough on /demo (demo-animation.tsx). Each scene is remounted when it starts,
+ * so these one-shot animations replay on every loop. Under prefers-reduced-motion the design system
+ * turns animations off and the component shows static frames instead.
+ */
+
+.demo-anim-in {
+  opacity: 0;
+  animation: demo-anim-in 380ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes demo-anim-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The scene itself fades in when it mounts. */
+.demo-anim-scene { animation: demo-anim-scene 420ms ease-out both; }
+@keyframes demo-anim-scene {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The picked harness card lights up. */
+.demo-anim-pick {
+  animation: demo-anim-pick 500ms ease-out forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes demo-anim-pick {
+  to {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft), 0 10px 30px -12px var(--accent);
+  }
+}
+
+/* "Copy install line" swaps to "Copied" at --d. */
+.demo-anim-swap-out { animation: demo-anim-hide 1ms linear forwards; animation-delay: var(--d, 0ms); }
+.demo-anim-swap-in { opacity: 0; animation: demo-anim-show 200ms ease-out forwards; animation-delay: var(--d, 0ms); }
+@keyframes demo-anim-hide { to { opacity: 0; visibility: hidden; } }
+@keyframes demo-anim-show { to { opacity: 1; } }
+
+/* The mouse pointer glides from the corner to the Copy button, then clicks. */
+.demo-anim-cursor {
+  position: absolute;
+  left: 92%;
+  top: 104%;
+  animation:
+    demo-anim-cursor-move 1100ms cubic-bezier(0.3, 0.7, 0.3, 1) 250ms forwards,
+    demo-anim-cursor-click 220ms ease-in-out 1500ms 1;
+}
+@keyframes demo-anim-cursor-move {
+  to { left: var(--x, 80%); top: var(--y, 50%); }
+}
+@keyframes demo-anim-cursor-click {
+  50% { transform: scale(0.82); }
+}
+
+/* The pasted command flashes like a fresh selection, then settles. */
+.demo-anim-paste {
+  opacity: 0;
+  animation: demo-anim-paste 900ms ease-out forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes demo-anim-paste {
+  0% { opacity: 0; background: transparent; }
+  10% { opacity: 1; background: rgb(255 255 255 / 0.18); }
+  100% { opacity: 1; background: transparent; }
+}
+
+.demo-anim-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.2em;
+  background: rgb(255 255 255 / 0.75);
+  animation: demo-anim-blink 1s steps(1) infinite;
+}
+@keyframes demo-anim-blink {
+  50% { opacity: 0; }
+}
+
+/* Progress bar under the active step button. */
+.demo-anim-progress {
+  transform-origin: left;
+  animation: demo-anim-progress var(--dur, 3600ms) linear forwards;
+}
+.demo-anim-paused, .demo-anim-paused * { animation-play-state: paused !important; }
+@keyframes demo-anim-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

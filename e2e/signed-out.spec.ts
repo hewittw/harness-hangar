@@ -34,6 +34,30 @@ test.describe("signed out", () => {
     await expect(page.locator("header").getByRole("link", { name: /sign up|get started/i })).toHaveCount(0);
   });
 
+  test("home page: the stats strip and launch sequence use plain words", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("Safety rules lost")).toBeVisible();
+    await expect(page.getByText(/deny rules lost/i)).toHaveCount(0);
+    // Slash commands stay in the terminal mockups, not the first sections.
+    await expect(page.locator("section#how").getByText(/mcp__hangar/)).toHaveCount(0);
+  });
+
+  test("/demo walkthrough: step buttons jump, Pause stops it, and reduced motion shows still frames", async ({ page }) => {
+    await page.goto("/demo");
+    const step3 = page.getByRole("button", { name: /^Step 3:/ });
+    test.skip((await step3.count()) === 0, "A real demo video is set, so the walkthrough isn't shown");
+    await page.getByRole("button", { name: "Pause" }).click();
+    await expect(page.getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "true");
+    await step3.click();
+    await expect(step3).toHaveAttribute("aria-current", "step");
+    // Screen readers get all three steps as text.
+    await expect(page.locator("ol.sr-only li")).toHaveCount(3);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(step3).toBeHidden();
+    await expect(page.getByText("The project gets your rules, skills and tools").last()).toBeVisible();
+  });
+
   test("/about and /process redirect to /report", async ({ page }) => {
     for (const old of ["/about", "/process"]) {
       await page.goto(old);
@@ -48,9 +72,10 @@ test.describe("signed out", () => {
     await page.goto("/demo");
     await expect(page).toHaveTitle("Demo · Hangar");
     await expect(page.getByRole("heading", { level: 1, name: "Demo" })).toBeVisible();
-    // With no video configured in src/lib/demo-video.ts the slot shows a placeholder; with one, an embed.
-    const slot = page.getByText("Demo video coming soon").or(page.locator('iframe[src*="youtube-nocookie.com"], video'));
+    // With no video configured in src/lib/demo-video.ts the slot plays the animated walkthrough; with one, an embed.
+    const slot = page.getByRole("button", { name: /^Step 1:/ }).or(page.locator('iframe[src*="youtube-nocookie.com"], video'));
     await expect(slot.first()).toBeVisible();
+    await expect(page.getByText(/coming soon/i)).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "The point, in 30 seconds" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Sign in to try it/ })).toBeVisible();
     // The long walkthrough starts collapsed.
