@@ -68,8 +68,7 @@ export default function MarketplacePage({ searchParams }: PageProps<"/marketplac
   return (
     <main className="relative mx-auto max-w-[1240px] px-5 pb-24 pt-32 sm:px-8 sm:pb-28 sm:pt-32">
       <div
-        className="pointer-events-none absolute -top-10 left-1/2 -z-0 h-72 w-[min(900px,100%)] -translate-x-1/2 rounded-full opacity-[0.18] blur-[90px]"
-        style={{ background: "var(--brand)" }}
+        className="mk-glow pointer-events-none absolute -top-16 left-1/2 h-96 w-[min(1000px,100%)] -translate-x-1/2 opacity-[0.22]"
         aria-hidden
       />
       <header className="relative">
@@ -79,7 +78,7 @@ export default function MarketplacePage({ searchParams }: PageProps<"/marketplac
             <span className="h-px w-8 bg-hairline-2" aria-hidden />
             <span className="ds-label">Add-ons for Claude Code</span>
           </div>
-          <Link href="/news" className="ds-btn ds-btn-glass ds-btn-sm !h-8 !gap-1.5 !px-3 !text-[12.5px]">
+          <Link href="/news" prefetch={false} className="ds-btn ds-btn-glass ds-btn-sm !h-8 !gap-1.5 !px-3 !text-[12.5px]">
             <SparkIcon size={14} /> What&apos;s new
           </Link>
         </div>

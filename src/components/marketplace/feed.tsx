@@ -384,7 +384,7 @@ export function MarketplaceFeed({
         <ul
           ref={gridRef}
           onKeyDown={onGridKey}
-          className={`mt-5 grid grid-cols-2 gap-3 transition-opacity duration-200 sm:gap-5 lg:grid-cols-3 ${replacing ? "opacity-50" : ""}`}
+          className={`mk-feed mt-5 grid grid-cols-2 gap-3 transition-opacity duration-200 sm:gap-5 lg:grid-cols-3 ${replacing ? "opacity-50" : ""}`}
           aria-busy={replacing || status === "more"}
           aria-label="Add-ons"
         >

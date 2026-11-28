@@ -13,15 +13,17 @@
   to { opacity: 1; transform: none; }
 }
 
+/* The glow behind the header: a plain radial gradient (a blur filter this big is slow on phones). */
+.mk-glow { background: radial-gradient(closest-side, color-mix(in oklab, var(--g3) 55%, transparent), color-mix(in oklab, var(--g1) 25%, transparent) 55%, transparent); }
+
 .mk-card { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .mk-card .mk-cover-art { transition: transform 600ms var(--ease); }
 .mk-card:hover .mk-cover-art { transform: scale(1.045); }
 
 /* Dark translucent pill for white text and icons on the covers (readable on every palette). */
+/* No backdrop blur: dozens of blurred chips over gradients are slow to paint on phones. */
 .mk-glass {
-  background: rgb(10 18 38 / 0.34);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
-  backdrop-filter: blur(10px) saturate(140%);
+  background: rgb(10 18 38 / 0.42);
   border: 1px solid rgb(255 255 255 / 0.22);
 }
 .mk-monogram {
