@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyReview } from "./review";
+import { applyReview, findingKey } from "./review";
+import { scanParts } from "./scan";
 import type { PartInput } from "./harness";
 
 const parts: PartInput[] = [
@@ -33,5 +34,13 @@ describe("applyReview", () => {
       ok: false,
       message: expect.stringContaining("Keep at least one part"),
     });
+  });
+});
+
+describe("findingKey", () => {
+  it("maps a scan finding back to its part", () => {
+    const [f] = scanParts([{ kind: "rule", name: "contact", content: { text: "Email me at jane.doe@acme-labs.io." } }]);
+    expect(findingKey(f)).toBe("rule:contact");
+    expect(findingKey({ part: "the harness" })).toBeNull();
   });
 });

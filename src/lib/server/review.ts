@@ -4,7 +4,7 @@ import { loadParts, saveHarness } from "./store";
 import type { PartInput } from "../harness";
 import { scanHarnessMeta, scanParts } from "../scan";
 import { plainFindings, plainSaveMessage, SCAN_FAILED_MESSAGE } from "../parts";
-import { applyReview, type ReviewEdits } from "../review";
+import { applyReview, findingKey, type ReviewEdits } from "../review";
 
 /**
  * Reviewing what Claude saved (/library/<id>/review). harnesses.reviewed_at is null while a harness
@@ -38,6 +38,8 @@ async function markReviewed(userId: string, harnessId: string): Promise<boolean>
   return !error;
 }
 
+type SaveOpts = NonNullable<Parameters<typeof saveHarness>[2]>;
+
 export type SaveReviewInput = ReviewEdits & {
   harnessId: string;
   /** The harness's updated_at when the page was opened, so a newer save is never overwritten. */
@@ -46,8 +48,14 @@ export type SaveReviewInput = ReviewEdits & {
 
 export type SaveReviewResult =
   | { ok: true; changed: boolean; removed: number; edited: number }
-  /** `findings` are plain-words leak-scan lines that never repeat the flagged value. */
-  | { ok: false; message: string; findings?: string[] };
+  /**
+   * `findings` are plain-words leak-scan lines that never repeat the flagged value, each with the
+   * kind:name key of its part (null for the harness's name or description), so the page shows it inline.
+   */
+  | { ok: false; message: string; findings?: ReviewFinding[] };
+
+export type ReviewFinding = { key: string | null; text: string };
+
 
 export async function saveReview(userId: string, input: SaveReviewInput): Promise<SaveReviewResult> {
   if (!UUID.test(input.harnessId)) return { ok: false, message: "That harness isn't valid. Reload the page and try again." };
@@ -75,11 +83,13 @@ export async function saveReview(userId: string, input: SaveReviewInput): Promis
       const harness = { name: row.name as string, description: (row.description as string | null) ?? undefined, parts: plan.parts };
       // saveHarness scans too; scanning here first gives findings to show in plain words.
       const findings = [...scanHarnessMeta(harness), ...scanParts(harness.parts)];
-      if (findings.length) return { ok: false, message: SCAN_FAILED_MESSAGE, findings: plainFindings(findings) };
+      if (findings.length) {
+        return { ok: false, message: SCAN_FAILED_MESSAGE, findings: findings.map((f) => ({ key: findingKey(f), text: plainFindings([f])[0] })) };
+      }
       // replace:true keeps the id but re-inserts every part and overwrites these columns: pass the current values back.
       const saved = await saveHarness(userId, harness, {
         replace: true,
-        source: row.source as "upload" | "compose",
+        source: row.source as SaveOpts["source"],
         composedFrom: (row.composed_from as string[] | null) ?? [],
       });
       if (!saved.ok) return { ok: false, message: plainSaveMessage(saved.message) };

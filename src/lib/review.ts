@@ -1,4 +1,5 @@
 import { ruleContent, type PartInput } from "./harness";
+import type { Finding } from "./scan";
 
 /**
  * The review page's edits (/library/<id>/review), applied to a harness's parts. Pure, so the
@@ -45,4 +46,10 @@ export function applyReview(parts: PartInput[], edits: ReviewEdits): ReviewPlan 
   }
   const removed = parts.length - kept.length;
   return { ok: true, parts: kept, changed: removed > 0 || edited > 0, removed, edited };
+}
+
+/** The kind:name key of the part a scan finding is about (the scan labels parts `kind "name"`), or null for the harness itself. */
+export function findingKey(f: Pick<Finding, "part">): string | null {
+  const m = /^([a-z_]+) "([\s\S]*)"$/.exec(f.part);
+  return m ? `${m[1]}:${m[2]}` : null;
 }
