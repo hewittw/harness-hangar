@@ -38,9 +38,9 @@ test.describe("signed out", () => {
     await expect(page.getByRole("heading", { name: "The point, in 30 seconds" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Sign in to try it/ })).toBeVisible();
     // The long walkthrough starts collapsed.
-    await expect(page.getByText("Make token and show command")).toBeHidden();
+    await expect(page.getByText("Advanced: use a token instead")).toBeHidden();
     await page.getByText("Full walkthrough for testers").click();
-    await expect(page.getByText("Make token and show command")).toBeVisible();
+    await expect(page.getByText("Advanced: use a token instead")).toBeVisible();
   });
 
   test("MCP rejects a missing or unknown token with 401", async ({ request }) => {
