@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { createToken } from "@/app/actions";
 import { CopyButton } from "@/components/copy-button";
@@ -40,7 +41,18 @@ export function TokenMaker({ mcpUrl, connected, tryCmd, embedded }: { mcpUrl: st
             </svg>
             <p className="ds-small">
               <span className="font-semibold text-ink">Shown once.</span> Copy it now: Hangar stores only a hash of the token, so it can&apos;t show it
-              again. Lost it? {embedded ? "Revoke it on the Connect page" : "Revoke it below"} and make a new one.
+              again. Lost it?{" "}
+              {embedded ? (
+                <>
+                  Revoke it on the{" "}
+                  <Link href="/connect" className="font-semibold text-accent underline underline-offset-4 hover:no-underline">
+                    Connect page
+                  </Link>
+                </>
+              ) : (
+                "Revoke it below"
+              )}{" "}
+              and make a new one.
             </p>
           </div>
           <button
