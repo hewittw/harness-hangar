@@ -47,11 +47,28 @@ export function rateLimitedBody(id: string | number | null, retryAfterSeconds: n
   };
 }
 
+/**
+ * Start of the refusal when a user already has the most harnesses allowed. The website's
+ * starter-pack action looks for it (see isHarnessesFull), so change both through this constant.
+ */
+export const HARNESSES_FULL = "My harnesses is full";
+
+/** Model-readable refusal when the user already has `max` harnesses. */
+export function harnessesFullMessage(max: number): string {
+  return (
+    `${HARNESSES_FULL}: the user already has the most harnesses allowed (${max}). ` +
+    `Ask the user which one to delete (delete_harness, only after they say yes) or replace an existing harness. Nothing was saved.`
+  );
+}
+
+/** Whether a save refusal is the "too many harnesses" one. */
+export const isHarnessesFull = (message: string) => message.includes(HARNESSES_FULL);
+
 /** Message when a user has hit the hourly save/compose limit. */
 export function saveLimitMessage(retryAfterSeconds: number): string {
   const { limit } = RATE_LIMITS.save;
   return (
-    `Hangar limit: ${limit} saves or composes per hour, and this account has reached it. Nothing was saved. ` +
+    `Hangar limit: ${limit} saves per hour (combining harnesses counts as a save), and this account has reached it. Nothing was saved. ` +
     `Wait ${waitPhrase(retryAfterSeconds)}, then try again.`
   );
 }
@@ -77,7 +94,7 @@ export function checkStorageBudget(input: {
     message:
       `Not saved: this account's Hangar storage would go over its ${formatMB(max)} limit. ` +
       `Other harnesses use ${formatMB(input.usedBytes)} and this one needs about ${formatMB(input.incomingBytes)}. ` +
-      `To free space, ask the user to delete harnesses they no longer need at ${input.libraryUrl}, ` +
+      `To free space, ask the user to delete harnesses they no longer need in My harnesses (${input.libraryUrl}), ` +
       `or save it with replace: true over an existing harness that is larger, or leave out large files and call again.`,
   };
 }

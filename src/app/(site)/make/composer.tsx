@@ -252,12 +252,12 @@ export function Composer({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex min-h-10 items-center justify-between gap-3">
-                      <span className="ds-h3 min-w-0 truncate">{h.name}</span>
+                      <span className="ds-h3 min-w-0 [overflow-wrap:anywhere]">{h.name}</span>
                       <span className="flex shrink-0 items-center gap-2.5">
                         <span
                           className={`ds-chip font-[family-name:var(--font-code)] !font-medium ${picked ? "ds-chip-accent" : ""}`}
                         >
-                          {picked}/{hp.length} picked
+                          {picked}/{hp.length}<span className="max-sm:sr-only"> picked</span>
                         </span>
                         <span
                           className={`text-ink-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
@@ -267,7 +267,7 @@ export function Composer({
                       </span>
                     </span>
                     {h.description && (
-                      <span className="ds-small line-clamp-2 !text-[14px] sm:pr-24">
+                      <span className="ds-small line-clamp-2 !text-[14px] [overflow-wrap:anywhere] sm:pr-24">
                         {h.description}
                       </span>
                     )}
@@ -623,10 +623,10 @@ function GroupedSection({ ctx, kind, note }: { ctx: TypeCtx; kind: PartKind; not
                 aria-expanded={isOpen}
                 className="flex w-full items-center justify-between gap-3 rounded-ds-md px-4 py-3 text-left"
               >
-                <span className="min-w-0 truncate font-semibold">{h.name}</span>
+                <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{h.name}</span>
                 <span className="flex shrink-0 items-center gap-2.5">
                   <span className={`ds-chip font-[family-name:var(--font-code)] !font-medium ${picked ? "ds-chip-accent" : ""}`}>
-                    {picked}/{items.length} picked
+                    {picked}/{items.length}<span className="max-sm:sr-only"> picked</span>
                   </span>
                   <span className={`text-ink-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}>
                     <ChevronIcon />

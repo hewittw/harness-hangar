@@ -9,7 +9,7 @@ export const DEMO_VIDEO: { youtubeId?: string; mp4?: string; poster?: string } =
 /** Chapters of the planned ~75-second video, shown under the frame. Update the times once it's recorded. */
 export const DEMO_CHAPTERS: readonly { time: string; title: string; text: string }[] = [
   { time: "0:00", title: "The problem", text: "A new folder means plain Claude: no rules, no tools, no safety settings." },
-  { time: "0:15", title: "Sign in", text: "Four starter harnesses are already waiting under My harnesses." },
+  { time: "0:15", title: "Sign in", text: "Four basic harnesses are already waiting under My harnesses." },
   { time: "0:25", title: "Connect", text: "One command adds Hangar to Claude Code on your computer." },
   { time: "0:40", title: "Install", text: "In an empty folder, one command writes your whole setup." },
   { time: "1:00", title: "It works", text: "Claude follows your rules and blocks your .env file." },

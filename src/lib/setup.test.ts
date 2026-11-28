@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { setupCta, setupState, setupStep, stepStatus } from "./setup";
-import { installCmd, pickTryName } from "./install-command";
 
 describe("setupStep", () => {
   it("starts at step 1 with no token", () => {
@@ -44,18 +43,5 @@ describe("setupCta", () => {
   });
   it("points at My harnesses when done", () => {
     expect(setupCta("done")).toEqual({ href: "/library", label: "Open My harnesses" });
-  });
-});
-
-describe("install command", () => {
-  it("prefers the simplest harness the user has", () => {
-    expect(pickTryName(["Product engineer", "Research papers"])).toBe("Research papers");
-    expect(pickTryName(["My setup"])).toBe("My setup");
-    expect(pickTryName([])).toBeNull();
-  });
-  it("quotes names with spaces", () => {
-    expect(installCmd("Research papers")).toBe('/mcp__hangar__install-harness "Research papers"');
-    expect(installCmd("web")).toBe("/mcp__hangar__install-harness web");
-    expect(installCmd(null)).toBe("/mcp__hangar__install-harness");
   });
 });

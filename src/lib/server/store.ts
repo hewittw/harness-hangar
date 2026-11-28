@@ -5,7 +5,7 @@ import { hashToken, looksLikeToken } from "../tokens";
 import { LIMITS, partInput, type HarnessInput, type PartInput, type PartKind, type StoredPart } from "../harness";
 import { formatFindings, scanHarnessMeta, scanParts } from "../scan";
 import { compose, keyOf } from "../compose";
-import { checkStorageBudget, saveLimitMessage, secondsUntilReset } from "../limits";
+import { checkStorageBudget, harnessesFullMessage, saveLimitMessage, secondsUntilReset } from "../limits";
 import { siteUrl } from "../site";
 import { underRateLimit, userStorageBytes } from "./usage";
 import { harnessNameTaken, harnessNotFound, planUpdate, type UpdateHarnessInput } from "../manage";
@@ -51,25 +51,39 @@ export async function authenticateToken(token: string): Promise<{ userId: string
     .maybeSingle();
   if (error) throw error; // an outage is not an invalid token; the route turns this into a 503
   if (!data) return null;
-  // Best effort; never block a request on this.
-  void admin().from("api_tokens").update({ last_used_at: new Date().toISOString() }).eq("id", data.id).then(() => {});
   return { userId: data.user_id, tokenId: data.id };
 }
 
 /**
+ * Records when a token was last used (drives step 2 of the setup guide and the /connect list).
+ * Best effort: it never throws. The MCP route runs it in after(), so it finishes after the
+ * response is sent instead of being cut off when the function freezes.
+ */
+export async function touchToken(tokenId: string): Promise<void> {
+  try {
+    const { error } = await admin().from("api_tokens").update({ last_used_at: new Date().toISOString() }).eq("id", tokenId);
+    if (error) console.error("touch token", error);
+  } catch (e) {
+    console.error("touch token", e);
+  }
+}
+
+/**
  * Records that a harness was fetched for install (drives step 3 of the setup guide on /welcome).
- * Best effort, like the token's last_used_at above: never blocks or fails the tool call.
+ * Best effort, like touchToken: it never throws, and the MCP route runs it in after().
  * Changing only this column leaves updated_at alone (see the harness_last_installed_at migration).
  */
-export function markHarnessInstalled(userId: string, harnessId: string): void {
-  void admin()
-    .from("harnesses")
-    .update({ last_installed_at: new Date().toISOString() })
-    .eq("user_id", userId)
-    .eq("id", harnessId)
-    .then(({ error }) => {
-      if (error) console.error("mark harness installed", error);
-    });
+export async function markHarnessInstalled(userId: string, harnessId: string): Promise<void> {
+  try {
+    const { error } = await admin()
+      .from("harnesses")
+      .update({ last_installed_at: new Date().toISOString() })
+      .eq("user_id", userId)
+      .eq("id", harnessId);
+    if (error) console.error("mark harness installed", error);
+  } catch (e) {
+    console.error("mark harness installed", e);
+  }
 }
 
 export async function saveHarness(
@@ -115,7 +129,7 @@ export async function saveHarness(
     if ((count ?? 0) >= MAX_HARNESSES_PER_USER) {
       return {
         ok: false,
-        message: `The library is full (${MAX_HARNESSES_PER_USER} harnesses). Ask the user which one to delete (delete_harness, only after they say yes) or replace an existing harness. Nothing was saved.`,
+        message: harnessesFullMessage(MAX_HARNESSES_PER_USER),
       };
     }
   }

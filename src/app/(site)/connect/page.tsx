@@ -5,7 +5,7 @@ import { revokeToken } from "@/app/actions";
 import { TokenMaker } from "./token-maker";
 import { ensureSeeded } from "@/lib/server/seed";
 import { listHarnesses } from "@/lib/server/store";
-import { SIMPLEST_FIRST, installCmd } from "@/lib/install-command";
+import { SAVE_PROMPT, installCommand, pickTryName } from "@/lib/install-command";
 
 export const metadata = { title: "Connect · Hangar" };
 
@@ -21,13 +21,13 @@ const when = (iso: string) => {
 const nextSteps = (tryName: string | null): { cmd: string; text: ReactNode }[] => [
   { cmd: "/mcp", text: <>Check that <span className="font-semibold text-ink">hangar</span> says connected.</> },
   {
-    cmd: installCmd(tryName),
+    cmd: installCommand(tryName),
     text: tryName
       ? `Try it now: in a new, empty folder, install "${tryName}", the simplest of your harnesses. Put the name in double quotes, exactly as it appears in My harnesses. Or leave the name off and Claude lists your harnesses.`
       : "Try it now: in a new, empty folder, run this and pick one of your harnesses. To choose one directly, add its name in double quotes, exactly as it appears in My harnesses.",
   },
   {
-    cmd: "/mcp__hangar__save-harness",
+    cmd: SAVE_PROMPT,
     text: (
       <>
         Save your own: open a terminal in the <span className="font-semibold text-ink">root folder</span> of a project whose
@@ -56,7 +56,7 @@ export default async function ConnectPage() {
   const { db, userId } = await userDb();
   await ensureSeeded(userId);
   const names = (await listHarnesses(userId, db).catch(() => [])).map((h) => h.name);
-  const tryName = SIMPLEST_FIRST.find((n) => names.includes(n)) ?? names[0] ?? null;
+  const tryName = pickTryName(names);
   const { data, error } = await db
     .from("api_tokens")
     .select("id, label, token_prefix, created_at, last_used_at, revoked_at")
@@ -83,7 +83,7 @@ export default async function ConnectPage() {
         <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_1fr] lg:gap-6">
           <TokenMaker
             mcpUrl={`${siteUrl()}/api/mcp`}
-            tryCmd={installCmd(tryName)}
+            tryCmd={installCommand(tryName)}
             connected={
               active.length
                 ? {

@@ -8,6 +8,7 @@ import { userDb } from "@/lib/server/user-db";
 import { composeAndSave, saveHarness, updateHarness } from "@/lib/server/store";
 import { getStarterPack } from "@/lib/starters";
 import { updateHarnessInput } from "@/lib/manage";
+import { isHarnessesFull } from "@/lib/limits";
 
 const MAX_ACTIVE_TOKENS = 10;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -176,7 +177,7 @@ export async function loadStarterPack(packId: string): Promise<StarterResult> {
       continue;
     }
     const m = r.message.toLowerCase();
-    const error = m.includes("library is full")
+    const error = isHarnessesFull(r.message)
       ? "You have the most harnesses allowed. Delete one, then load the pack again."
       : m.includes("per hour") || m.includes("rate") || m.includes("try again")
         ? "You've hit the hourly save limit. Try again later."

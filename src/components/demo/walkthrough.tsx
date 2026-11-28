@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Stage } from "@/components/prose/prose";
 import { CopyButton } from "@/components/copy-button";
+import { installCommand } from "@/lib/install-command";
 
 /**
  * The detailed step-by-step run for testers (the old Demo guide), kept accurate to the app.
@@ -19,20 +20,22 @@ export function Walkthrough() {
 
       <Stage n={1} title="Sign in" time="1 min">
         <p>
-          Click <b>Sign in</b> in the top bar. New here? Choose <b>Sign up</b> in the same window and use email or Google. You
-          land on the setup page, and <b>My harnesses</b> already has four basic harnesses.
+          Click <b>Sign in</b> in the top bar. New here? Choose <b>Sign up</b> in the same window and use email or Google. New
+          accounts land on the setup page. If you already have an account, you land on <b>My harnesses</b> instead; the setup
+          page is always at <code>/welcome</code>, and the home page button takes you there until setup is done. Either way, <b>My harnesses</b> already has
+          four basic harnesses.
         </p>
         <p>
           Optional: load a <b>starter pack</b> (for example Parent &amp; home) to add more. The card confirms how many harnesses
           were added.
         </p>
-        <Expect>The setup page, then four harnesses under My harnesses.</Expect>
+        <Expect>The setup page (or My harnesses, for an existing account), and four harnesses under My harnesses.</Expect>
       </Stage>
 
       <Stage n={2} title="Look inside a harness" time="1 min">
         <p>
-          Open <b>My harnesses</b> and click <b>Product engineer</b>. You see its rules grouped by section, its permissions (deny
-          rules in red), its skills, MCP servers and hook. Expand a skill to read its files. The card at the top shows the exact
+          Open <b>My harnesses</b> and click <b>Product engineer</b>. You see its rules grouped by section, its safety rules (deny
+          rules in red), its skills, MCP tools and hook. Expand a skill to read its files. The card at the top shows the exact
           command to install it.
         </p>
         <p>
@@ -45,13 +48,13 @@ export function Walkthrough() {
       <Stage n={3} title="Combine a new harness" time="2 min">
         <p>
           Open <b>Combine</b>. Pick a few rules from <b>Product engineer</b> and a skill from <b>Landing page studio</b>. Switch
-          the toggle to <b>By part type</b> to see the same choices grouped as Rules, Permissions, Skills and MCP servers.
+          the toggle to <b>By part type</b> to see the same choices grouped as Rules, Safety rules, Skills and MCP tools.
         </p>
         <p>
           Watch the panel on the right: it counts the parts and notes the <b>deny rules added automatically</b> from every source
           you used. Give the harness a name and click <b>Save harness</b>.
         </p>
-        <Expect>The new harness opens, marked Composed, with every deny rule from its sources.</Expect>
+        <Expect>The new harness opens, marked Combined, with every deny rule from its sources.</Expect>
       </Stage>
 
       <Stage n={4} title="Connect Claude Code" time="1 min">
@@ -73,7 +76,7 @@ export function Walkthrough() {
           <b>Research papers</b>, one of the four basics every account starts with, and the simplest: no MCP servers, hooks or
           keys to set up.
         </p>
-        <Cmd text={'/mcp__hangar__install-harness "Research papers"'} />
+        <Cmd text={installCommand("Research papers")} />
         <p>
           Claude asks what the folder is for, shows the permission rules it is about to write, and waits for your OK. To pick a
           different harness, leave the name off and Claude lists yours. Names with spaces go in double quotes.
@@ -126,7 +129,7 @@ export function Cmd({ text }: { text: string }) {
         </span>
       </div>
       <pre className="!break-normal !whitespace-pre-wrap !py-3.5 [overflow-wrap:anywhere]">
-        <span className="text-white/40">$ </span>
+        <span className="text-white/55">$ </span>
         {text}
       </pre>
     </div>

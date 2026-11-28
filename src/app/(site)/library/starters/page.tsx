@@ -16,8 +16,8 @@ export default function StartersPage() {
       </Link>
       <h1 className="ds-h1 mt-5">Starter packs</h1>
       <p className="ds-lead mt-4 max-w-[60ch] !text-[clamp(17px,1.8vw,21px)]">
-        Ready-made libraries for different kinds of work. Each pack adds three harnesses you can open, rename, compose and
-        install like your own. A check marks the harnesses you already have; loading a pack skips them.
+        Ready-made sets of harnesses for different kinds of work. Each pack adds three harnesses you can open, rename,
+        combine and install like your own. A check marks the harnesses you already have; loading a pack skips them.
       </p>
       <Suspense fallback={<div className="mt-12 h-96 animate-pulse rounded-ds-lg bg-sunken" />}>
         <Picker />

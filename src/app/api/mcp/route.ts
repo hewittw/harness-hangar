@@ -1,7 +1,10 @@
+import { after } from "next/server";
 import { createMcpHandler } from "mcp-handler";
 import { completable } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { harnessInput, PART_KINDS, type PartKind } from "@/lib/harness";
+import { harnessInput } from "@/lib/harness";
+// Same plain words as the website ("12 rules · 1 MCP tool · 4 safety rules"), so Claude's replies match it.
+import { partsSummary } from "@/lib/labels";
 import { buildInstallTree } from "@/lib/install";
 import { installHarnessPrompt, saveHarnessPrompt } from "@/lib/prompts";
 import { siteUrl } from "@/lib/site";
@@ -14,6 +17,7 @@ import {
   listHarnesses,
   markHarnessInstalled,
   saveHarness,
+  touchToken,
   updateHarness,
 } from "@/lib/server/store";
 import { underRateLimit } from "@/lib/server/usage";
@@ -33,21 +37,6 @@ function userOf(ctx: unknown): string {
   if (!id) throw new Error("unauthenticated"); // unreachable: the route rejects requests without a valid token
   return id;
 }
-
-const KIND_LABEL: Record<PartKind, string> = {
-  rule: "rules",
-  skill: "skills",
-  agent: "subagents",
-  mcp_server: "MCP servers",
-  permission: "permissions",
-  hook: "hooks",
-};
-
-const singular = (label: string) => label.replace(/s$/, "");
-const countsLine = (counts: Record<PartKind, number>) =>
-  PART_KINDS.filter((k) => counts[k])
-    .map((k) => `${counts[k]} ${counts[k] === 1 ? singular(KIND_LABEL[k]) : KIND_LABEL[k]}`)
-    .join(", ") || "empty";
 
 const harnessUrl = (id: string) => `${siteUrl()}/library/${id}`;
 
@@ -106,7 +95,7 @@ const buildHandler = (userId: string) =>
         if (!list.length) return text("No harnesses saved yet. Use the save-harness prompt in a project folder to save the first harness.");
         return text(
           list
-            .map((h) => `- ${h.name}${h.source === "compose" ? " (combined)" : ""}: ${h.description ?? "no description"} [${countsLine(h.counts)}]`)
+            .map((h) => `- ${h.name}${h.source === "compose" ? " (combined)" : ""}: ${h.description ?? "no description"} [${partsSummary(h.counts)}]`)
             .join("\n"),
         );
       }),
@@ -137,7 +126,9 @@ const buildHandler = (userId: string) =>
             })].join("\n"),
           );
         }
-        markHarnessInstalled(userOf(ctx), h.id);
+        // Runs after the response is sent; after() keeps the function alive until the write finishes.
+        const userId = userOf(ctx);
+        after(() => markHarnessInstalled(userId, h.id));
         const tree = buildInstallTree(h);
         return text(
           JSON.stringify(
@@ -327,6 +318,8 @@ async function authed(req: Request): Promise<Response> {
       { status: 401, headers: { "WWW-Authenticate": 'Bearer error="invalid_token", error_description="Get a token at /connect"' } },
     );
   }
+  const { tokenId } = who;
+  after(() => touchToken(tokenId)); // last_used_at, written after the response is sent
   if (!(await underRateLimit(who.tokenId, "mcp_request"))) {
     const retryAfter = secondsUntilReset("mcp_request");
     return Response.json(rateLimitedBody(await jsonRpcId(req), retryAfter), {

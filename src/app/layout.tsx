@@ -13,7 +13,7 @@ const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"
 export const metadata: Metadata = {
   title: "Hangar: your Claude harnesses, ready to launch",
   description:
-    "Save the Claude Code harness you already have, compose new ones from its parts, and install it into any new folder.",
+    "Save the Claude Code harness you already have, combine its parts into new ones, and install it into any new folder.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

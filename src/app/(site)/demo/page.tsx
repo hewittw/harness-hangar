@@ -4,13 +4,14 @@ import { DemoSection, Disclosure } from "@/components/demo/section";
 import { BAD, GOOD, Prompt, Reply, Terminal } from "@/components/demo/terminal";
 import { TryItButton } from "@/components/demo/try-it-button";
 import { Walkthrough } from "@/components/demo/walkthrough";
+import { INSTALL_PROMPT, SAVE_PROMPT, installCommand } from "@/lib/install-command";
 
 export const metadata = {
   title: "Demo · Hangar",
   description: "See what Hangar does in 75 seconds: your whole Claude Code setup, installed into any new folder with one command.",
 };
 
-const INSTALL = '/mcp__hangar__install-harness "Research papers"';
+const INSTALL = installCommand("Research papers");
 
 export default function DemoPage() {
   return (
@@ -73,7 +74,7 @@ export default function DemoPage() {
                 <Reply>Sure. A few questions first:</Reply>
                 {"  "}Which framework? Tests? What style?{"\n"}
                 {"  "}
-                <span className="text-white/40">(same questions as your last project)</span>
+                <span className="text-white/55">(same questions as your last project)</span>
                 {"\n"}
                 <Reply>No skills or MCP tools in this folder.</Reply>
                 {"\n"}
@@ -99,7 +100,7 @@ export default function DemoPage() {
                 </Reply>
                 <Reply>
                   MCP{"    "}
-                  <span style={{ color: "var(--g1)" }}>supabase</span> <span className="text-white/40">· list_tables</span>
+                  <span style={{ color: "var(--g1)" }}>supabase</span> <span className="text-white/55">· list_tables</span>
                 </Reply>
                 {"\n"}
                 <Prompt>check the database settings</Prompt>
@@ -139,7 +140,7 @@ export default function DemoPage() {
               icon={<SaveIcon />}
               title="Save"
               where="In Claude Code"
-              code="/mcp__hangar__save-harness"
+              code={SAVE_PROMPT}
               text="In a project you like, one command saves its whole setup to Hangar, after a leak scan for keys and personal details."
             />
             <Step
@@ -154,7 +155,7 @@ export default function DemoPage() {
               icon={<InstallIcon />}
               title="Install"
               where="In Claude Code"
-              code="/mcp__hangar__install-harness"
+              code={INSTALL_PROMPT}
               text="In a new, empty folder, one command writes the whole setup. Copy it for any harness from My harnesses on the website."
               last
             />
@@ -171,7 +172,7 @@ export default function DemoPage() {
             />
             <ol className="relative grid gap-7 md:grid-cols-3 md:gap-8">
               <TryStep n={1} title="Sign in">
-                It&apos;s free. Four starter harnesses are already waiting under My harnesses.
+                It&apos;s free. Four basic harnesses are already waiting under My harnesses.
               </TryStep>
               <TryStep n={2} title="Connect Claude Code">
                 The setup page gives you one command. Paste it into your terminal.

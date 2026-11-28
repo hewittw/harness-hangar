@@ -3,7 +3,7 @@ import { userDb } from "@/lib/server/user-db";
 import { ensureSeeded } from "@/lib/server/seed";
 import { listHarnesses } from "@/lib/server/store";
 import { getSetupState } from "@/lib/server/setup";
-import { installCmd, pickTryName } from "@/lib/install-command";
+import { installCommand, pickTryName } from "@/lib/install-command";
 import { siteUrl } from "@/lib/site";
 import { SetupGuide } from "./setup-guide";
 
@@ -35,7 +35,7 @@ async function Guide() {
     listHarnesses(userId, db).catch(() => []),
   ]);
   const tryName = pickTryName(harnesses.map((h) => h.name));
-  return <SetupGuide state={state} mcpUrl={`${siteUrl()}/api/mcp`} tryName={tryName} tryCmd={installCmd(tryName)} />;
+  return <SetupGuide state={state} mcpUrl={`${siteUrl()}/api/mcp`} tryName={tryName} tryCmd={installCommand(tryName)} />;
 }
 
 function GuideSkeleton() {

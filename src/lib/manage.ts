@@ -24,7 +24,7 @@ export type UpdateHarnessInput = z.infer<typeof updateHarnessInput>;
 export type MetaChanges = { name?: string; description?: string | null };
 
 export const harnessNotFound = (name: string) =>
-  `No harness named "${name}" in the user's library. Call list_harnesses to see the exact names. Nothing was changed.`;
+  `No harness named "${name}" in My harnesses. Call list_harnesses to see the exact names. Nothing was changed.`;
 
 export const harnessNameTaken = (name: string) =>
   `The user already has a harness named "${name}". Ask the user for a different name, then call update_harness again. Nothing was changed.`;

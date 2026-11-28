@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   checkStorageBudget,
   formatMB,
+  harnessesFullMessage,
+  isHarnessesFull,
   MAX_STORAGE_BYTES_PER_USER,
   RATE_LIMITED_CODE,
   RATE_LIMITS,
@@ -57,9 +59,23 @@ describe("rateLimitedBody", () => {
 describe("saveLimitMessage", () => {
   it("states the limit, that nothing was saved, and how long to wait", () => {
     const m = saveLimitMessage(1500);
-    expect(m).toContain("60 saves or composes per hour");
+    expect(m).toContain("60 saves per hour (combining harnesses counts as a save)");
     expect(m).toContain("Nothing was saved");
     expect(m).toContain("25 minutes");
+  });
+});
+
+describe("harnessesFullMessage", () => {
+  it("says My harnesses is full, the maximum, and that nothing was saved", () => {
+    const m = harnessesFullMessage(25);
+    expect(m).toContain("My harnesses is full");
+    expect(m).toContain("(25)");
+    expect(m).toContain("Nothing was saved");
+    expect(m).not.toMatch(/library/i);
+  });
+  it("is recognised by isHarnessesFull, and other refusals are not", () => {
+    expect(isHarnessesFull(harnessesFullMessage(25))).toBe(true);
+    expect(isHarnessesFull(saveLimitMessage(60))).toBe(false);
   });
 });
 

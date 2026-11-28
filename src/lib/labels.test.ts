@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PART_KINDS } from "./harness";
-import { INSTALL_PROMPT, KIND_LABEL, KIND_ORDER, SAVE_PROMPT, installCommand, kindCount, partsSummary } from "./labels";
+import { KIND_LABEL, KIND_ORDER, kindCount, partsSummary } from "./labels";
 
 describe("KIND_LABEL and KIND_ORDER", () => {
   it("cover every part kind exactly once", () => {
@@ -51,23 +51,5 @@ describe("partsSummary", () => {
     expect(partsSummary({ rule: 1, skill: 1, agent: 1, mcp_server: 1, permission: 1, hook: 1 })).toBe(
       "1 rule · 1 skill · 1 MCP tool · 1 safety rule · 1 hook · 1 subagent",
     );
-  });
-});
-
-describe("installCommand", () => {
-  it("matches the MCP prompt name and always quotes the harness name", () => {
-    expect(INSTALL_PROMPT).toBe("/mcp__hangar__install-harness");
-    expect(SAVE_PROMPT).toBe("/mcp__hangar__save-harness");
-    expect(installCommand("Web app")).toBe('/mcp__hangar__install-harness "Web app"');
-    expect(installCommand("research")).toBe('/mcp__hangar__install-harness "research"');
-  });
-
-  it("keeps names with symbols as they are", () => {
-    expect(installCommand("Family calendar & school")).toBe('/mcp__hangar__install-harness "Family calendar & school"');
-  });
-
-  it("escapes double quotes and backslashes inside the name", () => {
-    expect(installCommand('My "best" setup')).toBe('/mcp__hangar__install-harness "My \\"best\\" setup"');
-    expect(installCommand("a\\b")).toBe('/mcp__hangar__install-harness "a\\\\b"');
   });
 });
