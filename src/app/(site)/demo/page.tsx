@@ -1,172 +1,323 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { ProsePage, Stage } from "@/components/prose/prose";
-import { CopyButton } from "@/components/copy-button";
+import { DemoVideo } from "@/components/demo/demo-video";
+import { DemoSection, Disclosure } from "@/components/demo/section";
+import { BAD, GOOD, Prompt, Reply, Terminal } from "@/components/demo/terminal";
+import { TryItButton } from "@/components/demo/try-it-button";
+import { Walkthrough } from "@/components/demo/walkthrough";
 
-export const metadata = { title: "Demo guide · Hangar" };
+export const metadata = {
+  title: "Demo · Hangar",
+  description: "See what Hangar does in 75 seconds: your whole Claude Code setup, installed into any new folder with one command.",
+};
+
+const INSTALL = '/mcp__hangar__install-harness "Research papers"';
 
 export default function DemoPage() {
   return (
-    <ProsePage
-      kicker="For graders and testers"
-      title={
-        <>
-          Demo it in <span className="ds-brand-text">ten minutes.</span>
-        </>
-      }
-      lede="A step-by-step walkthrough of the core task: take a ready-made harness and launch it in a brand-new folder, then build a new harness from parts of others. Each step says what you should see."
-    >
-      <ol className="flex flex-col gap-6">
-      <Stage n={0} title="Before you start" time="1 min">
-        <p>
-          You need <b>Claude Code</b> installed and a terminal. Everything else happens on this site. The whole run takes about
-          ten minutes. Nothing you do here touches your existing projects as long as you install into a new, empty folder.
-        </p>
-        <Links />
-      </Stage>
+    <>
+      {/* ================= hero + video ================= */}
+      <section className="ds-noise relative overflow-hidden pt-16">
+        <div className="ds-mesh !opacity-50" aria-hidden>
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
+        <div className="ds-mesh-fade" aria-hidden />
+        <div className="ds-stars" aria-hidden />
+        <div className="relative z-10 mx-auto max-w-[1240px] px-5 pb-6 pt-20 sm:px-8 sm:pt-20">
+          <div className="flex items-center gap-3">
+            <span className="ds-pulse" aria-hidden />
+            <span className="ds-label !text-ink-2">See Hangar in 75 seconds</span>
+          </div>
+          <div className="mt-6 grid gap-5 lg:grid-cols-[auto_1fr] lg:items-end lg:gap-14">
+            <h1 className="ds-display !text-[clamp(52px,8vw,112px)]">
+              <span className="ds-brand-text">Demo</span>
+            </h1>
+            <p className="ds-lead max-w-[58ch] !text-[clamp(17px,1.7vw,20px)] !text-ink-2 lg:pb-3">
+              A <b className="font-semibold text-ink">harness</b> is your whole Claude Code setup: the rules, skills, tools and safety
+              settings that make Claude work your way. Hangar saves yours once and installs it into any new folder with{" "}
+              <b className="font-semibold text-ink">one command</b>.
+            </p>
+          </div>
+          <div className="mt-10 sm:mt-12">
+            <DemoVideo />
+          </div>
+        </div>
+      </section>
 
-      <Stage n={1} title="Sign up" time="1 min">
-        <p>
-          Click <b>Sign in</b> in the top bar, choose <b>Sign up</b>, and use email or Google. You land on the <b>Welcome</b> page, which
-          says your library already has four basic harnesses.
-        </p>
-        <p>
-          Optional: load a <b>starter pack</b> (for example Parent &amp; home) to add more. The card confirms how many harnesses
-          were added.
-        </p>
-        <Expect>Welcome page, then four harnesses in your Library.</Expect>
-      </Stage>
+      <main className="mx-auto max-w-[1240px] px-5 sm:px-8">
+        {/* ================= the point ================= */}
+        <DemoSection
+          id="point"
+          n="01"
+          kicker="Why it exists"
+          title="The point, in 30 seconds"
+          lede="Every new folder starts Claude Code from zero. Here is the same request in two brand-new folders."
+        >
+          <div className="relative grid gap-10 lg:grid-cols-2 lg:gap-8">
+            <div
+              className="pointer-events-none absolute -right-24 top-1/2 hidden h-[380px] w-[560px] -translate-y-1/2 rounded-full opacity-30 blur-[90px] lg:block"
+              style={{ background: "var(--brand)" }}
+              aria-hidden
+            />
+            <Side
+              title="New folder, plain Claude"
+              tone="bad"
+              points={["No rules", "Asks the same questions again", "No skills or MCP tools", "Can read your .env file"]}
+            >
+              <Terminal title="~/new-folder" label="plain" tone="bad">
+                <Prompt>add a sign-up form to the home page</Prompt>
+                {"\n"}
+                <Reply>Sure. A few questions first:</Reply>
+                {"  "}Which framework? Tests? What style?{"\n"}
+                {"  "}
+                <span className="text-white/40">(same questions as your last project)</span>
+                {"\n"}
+                <Reply>No skills or MCP tools in this folder.</Reply>
+                {"\n"}
+                <Prompt>check the database settings</Prompt>
+                <Reply>
+                  Read(.env) <span style={{ color: BAD }}>allowed</span>
+                </Reply>
+                {"  "}SUPABASE_SECRET_KEY=<span style={{ color: BAD }}>sb_secret_••••</span>
+              </Terminal>
+            </Side>
+            <Side
+              title="New folder + your harness"
+              tone="good"
+              points={["Follows your rules", "Has your skills", "Has your MCP tools", "Deny rules block .env"]}
+            >
+              <Terminal title="~/new-folder" label="your harness" tone="good">
+                <Prompt>add a sign-up form to the home page</Prompt>
+                {"\n"}
+                <Reply>Following your rules: tests first,</Reply>
+                {"  "}then check it in a real browser.{"\n"}
+                <Reply>
+                  Skill{"  "}<span style={{ color: "var(--g1)" }}>form-builder</span>
+                </Reply>
+                <Reply>
+                  MCP{"    "}
+                  <span style={{ color: "var(--g1)" }}>supabase</span> <span className="text-white/40">· list_tables</span>
+                </Reply>
+                {"\n"}
+                <Prompt>check the database settings</Prompt>
+                <Reply>
+                  Read(.env) <span style={{ color: GOOD }}>blocked by your deny rule</span>
+                </Reply>
+                {"  "}Keys stay in env vars, never printed.
+              </Terminal>
+            </Side>
+          </div>
+          <p className="ds-h3 mt-12 text-center !text-[clamp(19px,2.2vw,26px)]">
+            Hangar is how you get from the <span className="hidden lg:inline">left to the right</span>
+            <span className="lg:hidden">first terminal to the second</span> in <span className="ds-brand-text">one command.</span>
+          </p>
+          <div className="mt-4 flex justify-center">
+            <code className="ds-chip ds-mono max-w-full !whitespace-normal [overflow-wrap:anywhere]">{INSTALL}</code>
+          </div>
+        </DemoSection>
 
-      <Stage n={2} title="Look inside a harness" time="1 min">
-        <p>
-          Open <b>Library</b> and click <b>Product engineer</b>. You see its rules grouped by section, its permissions (deny rules
-          in red), its skills, MCP servers and hook. Expand a skill to read its files. The card at the top shows the exact command
-          to install it.
-        </p>
-        <p>
-          Optional: rename it or edit its description at the bottom. Try putting an email address in the description: the leak
-          scan rejects it without repeating it back.
-        </p>
-        <Expect>Parts grouped by kind; the install command with a Copy button.</Expect>
-      </Stage>
+        {/* ================= what Hangar does ================= */}
+        <DemoSection
+          id="what"
+          n="02"
+          kicker="What Hangar does"
+          title="Save, combine, install"
+          lede={
+            <>
+              A <b className="font-semibold text-ink">harness</b> is everything that shapes how Claude works in a folder: your
+              instructions, skills, MCP tools (connections to apps like Notion or a database), and permissions such as &quot;never
+              read .env&quot;. Hangar does three things with it.
+            </>
+          }
+        >
+          <ol className="grid gap-4 lg:grid-cols-3">
+            <Step
+              n={1}
+              icon={<SaveIcon />}
+              title="Save"
+              where="In Claude Code"
+              code="/mcp__hangar__save-harness"
+              text="In a project you like, one command saves its whole setup to Hangar, after a leak scan for keys and personal details."
+            />
+            <Step
+              n={2}
+              icon={<CombineIcon />}
+              title="Combine"
+              where="On the website, under Combine"
+              text="Pick rules, skills and tools from different harnesses to make a new one. Every safety rule from each source comes along."
+            />
+            <Step
+              n={3}
+              icon={<InstallIcon />}
+              title="Install"
+              where="In Claude Code"
+              code="/mcp__hangar__install-harness"
+              text="In a new, empty folder, one command writes the whole setup. Copy it for any harness from My harnesses on the website."
+              last
+            />
+          </ol>
+        </DemoSection>
 
-      <Stage n={3} title="Compose a new harness" time="2 min">
-        <p>
-          Open <b>Make</b>. Pick a few rules from <b>Product engineer</b> and a skill from <b>Landing page studio</b>. Switch the
-          toggle to <b>By part type</b> to see the same choices grouped as Rules, Permissions, Skills and MCP servers.
-        </p>
-        <p>
-          Watch the panel on the right: it counts the parts and notes the <b>deny rules added automatically</b> from every source
-          you used. Give the harness a name and click <b>Save harness</b>.
-        </p>
-        <Expect>The new harness opens, marked Composed, with every deny rule from its sources.</Expect>
-      </Stage>
+        {/* ================= try it ================= */}
+        <DemoSection id="try" n="03" kicker="Try it" title="Try it in 2 minutes" lede="Three steps. You need Claude Code installed and a terminal.">
+          <div className="ds-glow ds-noise relative overflow-hidden !rounded-ds-xl p-6 sm:p-10">
+            <div
+              className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-[720px] -translate-x-1/2 rounded-full opacity-35 blur-[90px]"
+              style={{ background: "var(--brand)" }}
+              aria-hidden
+            />
+            <ol className="relative grid gap-7 md:grid-cols-3 md:gap-8">
+              <TryStep n={1} title="Sign in">
+                It&apos;s free. Four starter harnesses are already waiting under My harnesses.
+              </TryStep>
+              <TryStep n={2} title="Connect Claude Code">
+                The setup page gives you one command. Paste it into your terminal.
+              </TryStep>
+              <TryStep n={3} title="Install one">
+                In an empty folder, start <code className="ds-mono text-ink">claude</code> and run:
+                <span className="mt-2 block">
+                  <code className="ds-chip ds-mono max-w-full !whitespace-normal !text-[12.5px] [overflow-wrap:anywhere]">{INSTALL}</code>
+                </span>
+              </TryStep>
+            </ol>
+            <div className="relative mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
+              <TryItButton />
+              <span className="ds-small">Nothing in your existing projects changes.</span>
+            </div>
+          </div>
+        </DemoSection>
 
-      <Stage n={4} title="Connect Claude Code" time="1 min">
-        <p>
-          Open <b>Connect</b> and click <b>Make token and show command</b>. Copy the command and run it in your terminal. It
-          adds Hangar to Claude Code for every folder on your computer.
-        </p>
-        <Cmd text={'claude mcp add --transport http --scope user hangar https://harness-hangar.vercel.app/api/mcp --header "Authorization: Bearer hk_…"'} />
-        <Expect>
-          <code>✔ Added HTTP MCP server hangar</code>. The token is shown only once; Hangar stores just a hash of it.
-        </Expect>
-      </Stage>
+        {/* ================= FAQ ================= */}
+        <DemoSection id="faq" n="04" kicker="Questions" title="Good to know">
+          <div className="flex max-w-[860px] flex-col gap-3">
+            <Faq q="Do I need Claude Code?">
+              Yes. Hangar sets up Claude Code, Anthropic&apos;s assistant that works in your terminal. You can look through and
+              combine harnesses on this site without it, but saving and installing happen inside Claude Code.
+            </Faq>
+            <Faq q="Will it change my existing projects?">
+              No. Connecting only adds Hangar to Claude Code&apos;s list of tools. Files are written only when you run the install
+              command, only in the folder you run it in, and Claude shows what it will write and waits for your OK first.
+            </Faq>
+            <Faq q="What gets uploaded, and is it safe?">
+              Only what you choose to save: your rules, skills, tool settings and permissions. Claude shows you exactly what will be
+              uploaded first. Every upload then goes through a <b className="font-semibold text-ink">leak scan</b> that rejects keys,
+              tokens, email addresses and home-folder paths before anything is stored, and keys in MCP settings are replaced with
+              placeholders. Your harnesses are private to your account.
+            </Faq>
+            <Faq q="Does it cost anything?">No, Hangar is free. Claude Code itself needs a Claude plan or an Anthropic API account.</Faq>
+          </div>
+        </DemoSection>
 
-      <Stage n={5} title="Launch a harness in an empty folder" time="3 min">
-        <p>Make a new folder and start Claude Code in it:</p>
-        <Cmd text="mkdir -p ~/hangar-demo && cd ~/hangar-demo && claude" />
-        <p>
-          Type <code>/mcp</code> and check that <b>hangar</b> is connected. Then paste this command. It installs{" "}
-          <b>Research papers</b>, one of the four basics every account starts with, and the simplest: no MCP servers, hooks or
-          keys to set up.
-        </p>
-        <Cmd text={'/mcp__hangar__install-harness "Research papers"'} />
-        <p>
-          Claude asks what the folder is for, shows the permission rules it is about to write, and waits for your OK. To pick a
-          different harness, leave the name off and Claude lists your library.
-        </p>
-        <Expect>Claude writes the files, says Research papers is installed, and tells you to restart Claude Code.</Expect>
-      </Stage>
-
-      <Stage n={6} title="Check that it worked" time="1 min">
-        <p>Leave Claude Code and look at what was written:</p>
-        <Cmd text="ls -a && cat AGENTS.md" />
-        <p>
-          You should see <code>AGENTS.md</code> with the harness&apos;s 9 rules, <code>CLAUDE.md</code>, three skills in{" "}
-          <code>.claude/skills/</code> (<code>literature-matrix</code>, <code>cite-check</code> and{" "}
-          <code>reverse-outline</code>) and <code>.claude/settings.json</code> with its permissions. Start <code>claude</code>{" "}
-          again and ask it how it should help with a research paper: it answers from those rules and skills.
-        </p>
-      </Stage>
-
-      <Stage n={7} title="Optional: save your own" time="3 min">
-        <p>
-          In a project whose Claude setup you like, run <code>/mcp__hangar__save-harness</code>. Claude collects the setup,
-          distills it into portable rules, and shows exactly what will be uploaded before saving. To choose the name yourself, add
-          it in double quotes: <code>/mcp__hangar__save-harness &quot;My web setup&quot;</code>. Refresh your Library to see it.
-        </p>
-        <p>
-          To see the leak scan, ask Claude to include a fake key such as <code>sk-ant-test1234567890abcdef</code> in a rule. The
-          upload is rejected and nothing is saved.
-        </p>
-      </Stage>
-
-      <Stage n={8} title="Clean up" time="1 min" last>
-        <p>
-          Revoke your token on <b>Connect</b>, then remove Hangar from Claude Code and delete the demo folder:
-        </p>
-        <Cmd text="claude mcp remove hangar -s user && rm -rf ~/hangar-demo" />
-        <p className="pt-2">
-          Curious how it works or what&apos;s next?{" "}
-          <Link href="/about" className="font-semibold text-accent underline-offset-4 hover:underline">
-            Read About
-          </Link>
-          .
-        </p>
-      </Stage>
-      </ol>
-    </ProsePage>
+        {/* ================= full walkthrough ================= */}
+        <section id="walkthrough" aria-label="Full walkthrough for testers" className="scroll-mt-28 pb-28">
+          <Disclosure big summary="Full walkthrough for testers" sub="Every step of the core task, about ten minutes, with what you should see after each one.">
+            <div className="max-w-[860px]">
+              <Walkthrough />
+            </div>
+          </Disclosure>
+        </section>
+      </main>
+    </>
   );
 }
 
-function Cmd({ text }: { text: string }) {
+function Side({ title, tone, points, children }: { title: string; tone: "bad" | "good"; points: string[]; children: ReactNode }) {
+  const chip = tone === "bad" ? "ds-chip-danger" : "ds-chip-ok";
   return (
-    <div className="ds-terminal !shadow-none">
-      <div className="ds-terminal-bar !h-9">
-        <i style={{ background: "#ff5f57" }} />
-        <i style={{ background: "#febc2e" }} />
-        <i style={{ background: "#28c840" }} />
-        <span className="ml-auto">
-          <CopyButton text={text} />
-        </span>
+    <div className="relative flex min-w-0 flex-col gap-4">
+      <h3 className="ds-h3 flex flex-wrap items-center gap-2.5">
+        <span className={`ds-chip ${chip}`}>{tone === "bad" ? "Before" : "After"}</span>
+        {title}
+      </h3>
+      <div className="flex-1">{children}</div>
+      <ul className="flex flex-wrap gap-2" aria-label={tone === "bad" ? "What's missing" : "What you get"}>
+        {points.map((p) => (
+          <li key={p} className={`ds-chip ${chip}`}>
+            <span aria-hidden>{tone === "bad" ? "✕" : "✓"}</span> {p}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Step({ n, icon, title, where, code, text, last }: { n: number; icon: ReactNode; title: string; where: string; code?: string; text: string; last?: boolean }) {
+  return (
+    <li className="relative">
+      <div className="ds-glow flex h-full flex-col p-6 sm:p-7">
+        <div className="flex items-center justify-between gap-3">
+          <span className="relative grid h-11 w-11 place-items-center rounded-ds-md border border-hairline bg-sunken text-ink">{icon}</span>
+          <span className="ds-label !text-accent">0{n}</span>
+        </div>
+        <h3 className="ds-caps mt-5 text-[22px]">{title}</h3>
+        <p className="mt-2 text-[16px] leading-[1.6] text-ink-2">{text}</p>
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
+          <span className="ds-chip ds-chip-accent">
+            <span className="ds-dot" /> {where}
+          </span>
+          {code && <code className="ds-chip ds-mono !text-[12px] [overflow-wrap:anywhere]">{code}</code>}
+        </div>
       </div>
-      <pre className="!break-normal !whitespace-pre-wrap !py-3.5 [overflow-wrap:anywhere]">
-        <span className="text-white/40">$ </span>
-        {text}
-      </pre>
-    </div>
+      {!last && (
+        <span
+          className="absolute -right-[13px] top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-white lg:grid"
+          style={{ background: "var(--brand)" }}
+          aria-hidden
+        >
+          <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </span>
+      )}
+    </li>
   );
 }
 
-function Expect({ children }: { children: ReactNode }) {
+function TryStep({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <p className="flex flex-col gap-1.5 rounded-ds-md border border-[var(--accent-line)] bg-accent-soft px-4 py-3 text-[15px] leading-snug sm:flex-row sm:items-start sm:gap-3">
-      <span className="ds-label mt-[3px] shrink-0 !text-accent">You should see</span>
-      <span className="text-ink">{children}</span>
-    </p>
+    <li className="flex gap-4 md:flex-col md:gap-0">
+      <span
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full font-[family-name:var(--font-code)] text-[13px] text-white"
+        style={{ background: "var(--brand)", boxShadow: "0 0 24px color-mix(in oklab, var(--g3) 45%, transparent)" }}
+        aria-hidden
+      >
+        0{n}
+      </span>
+      <div className="min-w-0 md:mt-5">
+        <h3 className="ds-h3">{title}</h3>
+        <div className="ds-small mt-1.5 !text-[15px]">{children}</div>
+      </div>
+    </li>
   );
 }
 
-function Links() {
+function Faq({ q, children }: { q: string; children: ReactNode }) {
   return (
-    <div className="flex flex-wrap gap-2 pt-1">
-      <a href="https://harness-hangar.vercel.app" className="ds-chip hover:border-hairline-2">
-        harness-hangar.vercel.app
-      </a>
-      <a href="https://github.com/hewittw/harness-hangar" className="ds-chip hover:border-hairline-2">
-        github.com/hewittw/harness-hangar
-      </a>
-    </div>
+    <Disclosure summary={q}>
+      <p className="max-w-[70ch] text-[16px] leading-[1.65] text-ink-2">{children}</p>
+    </Disclosure>
   );
 }
+
+const ic = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+const SaveIcon = () => (
+  <svg {...ic}>
+    <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+  </svg>
+);
+const CombineIcon = () => (
+  <svg {...ic}>
+    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+    <path d="M6.5 10v3.5a2 2 0 0 0 2 2H12m5.5-5.5v3.5a2 2 0 0 1-2 2H12m0 0V21" />
+  </svg>
+);
+const InstallIcon = () => (
+  <svg {...ic}>
+    <path d="M4 17V7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z" />
+    <path d="m9 13 2 2 4-4" />
+  </svg>
+);
