@@ -55,46 +55,99 @@ export function DemoAnimation() {
 
 function Player() {
   const [step, setStep] = useState(0);
-  const [loop, setLoop] = useState(0); // bumps on every restart so scenes remount and replay
-  const [paused, setPaused] = useState(false);
-  const started = useRef(0);
-  const left = useRef<number>(STEPS[0].ms);
+  const [loop, setLoop] = useState(0); // bumps on every step start so scenes remount and replay
+  const [paused, setPaused] = useState(false); // the person pressed Pause
+  const [inView, setInView] = useState(true); // on screen and the tab is visible
+  const [frozen, setFrozen] = useState(false); // a step was picked while paused: show its end frame
+  const rootRef = useRef<HTMLDivElement>(null);
 
-  const go = useCallback((next: number) => {
-    setStep(next);
-    setLoop((l) => l + 1);
-    left.current = STEPS[next].ms;
+  // Timer model: one timeout per step start. `remaining` is reset to the step's full time whenever a new
+  // step starts, and only shrinks when playback stops partway (pause, scrolled away, tab hidden).
+  const remaining = useRef<number>(STEPS[0].ms);
+  const startedAt = useRef(0);
+  const runKey = useRef("");
+
+  const running = !paused && inView;
+
+  const go = useCallback(
+    (next: number) => {
+      setStep(next);
+      setLoop((l) => l + 1);
+      if (paused) setFrozen(true);
+    },
+    [paused],
+  );
+
+  // Hold still while the player is off screen or the tab is hidden.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    let visible = true;
+    let shown = !document.hidden;
+    const update = () => setInView(visible && shown);
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      update();
+    }, { threshold: 0.2 });
+    io.observe(el);
+    const onVis = () => {
+      shown = !document.hidden;
+      update();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, []);
 
   useEffect(() => {
-    if (paused) return;
+    const key = `${step}-${loop}`;
+    if (runKey.current !== key) {
+      runKey.current = key;
+      remaining.current = STEPS[step].ms; // a new step always gets its full time
+    }
+    if (!running) return;
     // Nothing moves for people who asked for less motion (the player is hidden for them anyway).
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    started.current = performance.now();
-    const t = window.setTimeout(() => go((step + 1) % STEPS.length), left.current);
+    startedAt.current = performance.now();
+    const t = window.setTimeout(() => {
+      setStep((s) => (s + 1) % STEPS.length);
+      setLoop((l) => l + 1);
+    }, remaining.current);
     return () => {
       window.clearTimeout(t);
-      left.current = Math.max(0, left.current - (performance.now() - started.current));
+      // Only matters when playback stopped partway; a new step resets `remaining` above.
+      remaining.current = Math.max(0, remaining.current - (performance.now() - startedAt.current));
     };
-  }, [step, loop, paused, go]);
+  }, [step, loop, running]);
+
+  const togglePause = () => {
+    if (paused && frozen) {
+      // Resuming from a step picked while paused: replay that step from its start.
+      setFrozen(false);
+      setLoop((l) => l + 1);
+    }
+    setPaused((p) => !p);
+  };
 
   const current = STEPS[step];
 
   return (
-    <div className={paused ? "demo-anim-paused" : undefined}>
+    <div ref={rootRef} className={running ? undefined : "demo-anim-paused"}>
       <div
-        className="relative w-full overflow-hidden rounded-ds-lg bg-[var(--code-bg)] sm:aspect-[4/3] md:aspect-auto md:h-[clamp(440px,54vh,560px)]"
+        className="relative flex w-full flex-col overflow-hidden rounded-ds-lg bg-[var(--code-bg)] sm:block sm:aspect-[4/3] md:aspect-auto md:h-[clamp(440px,54vh,560px)]"
         aria-hidden
       >
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[80%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-[80px]" style={{ background: "var(--brand)" }} />
         <div className="ds-stars !opacity-30" />
-        <div className="relative grid min-h-[330px] grid-cols-1 place-items-center px-3 py-4 sm:absolute sm:inset-0 sm:min-h-0 sm:px-8 sm:pb-28 sm:pt-6 md:px-10">
-          <div key={`${loop}-${step === 0 ? "site" : "term"}`} className="demo-anim-scene w-full min-w-0 max-w-[760px]">
-            {step === 0 ? <SiteScene /> : <TerminalScene stage={step} />}
+        <div className="relative grid h-[340px] grid-cols-1 overflow-hidden place-items-center px-3 py-4 sm:absolute sm:inset-0 sm:h-auto sm:px-8 sm:pb-28 sm:pt-6 md:px-10">
+          <div key={`${loop}-${step === 0 ? "site" : "term"}-${frozen}`} className={`${frozen ? "" : "demo-anim-scene "}w-full min-w-0 max-w-[760px]`}>
+            {step === 0 ? <SiteScene still={frozen} /> : <TerminalScene stage={step} still={frozen} />}
           </div>
         </div>
         {/* Big caption over the bottom of the stage. */}
-        <div key={`cap-${loop}`} className="demo-anim-in relative border-t border-white/10 px-4 pb-4 pt-3 text-center text-white sm:absolute sm:inset-x-0 sm:bottom-0 sm:border-0 sm:bg-gradient-to-t sm:from-black/75 sm:via-black/45 sm:to-transparent sm:px-8 sm:pb-6 sm:pt-12">
+        <div key={`cap-${loop}-${frozen}`} className={`${frozen ? "" : "demo-anim-in "}relative h-[138px] border-t border-white/10 px-4 pb-4 pt-3 text-center text-white sm:absolute sm:inset-x-0 sm:bottom-0 sm:border-0 sm:bg-gradient-to-t sm:from-black/75 sm:via-black/45 sm:to-transparent sm:h-auto sm:px-8 sm:pb-6 sm:pt-12`}>
           <p className="ds-caps text-[15px] sm:text-[22px]">
             <span className="text-white/60">{step + 1}/3 · </span>
             {current.title}
@@ -127,7 +180,7 @@ function Player() {
             </button>
           ))}
         </div>
-        <button type="button" className="ds-btn ds-btn-ghost ds-btn-sm shrink-0" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
+        <button type="button" className="ds-btn ds-btn-ghost ds-btn-sm shrink-0" onClick={togglePause}>
           {paused ? <PlayIcon /> : <PauseIcon />}
           <span className="max-sm:sr-only">{paused ? "Play" : "Pause"}</span>
         </button>

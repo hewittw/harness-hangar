@@ -167,7 +167,7 @@ export default function Home() {
                 ))}
               </div>
             </Bento>
-            <Bento className="lg:col-span-3" icon={<ShieldIcon />} title="Safety settings" sub="What Claude may and may not do (permissions), plus checks that run on their own (hooks). Kept exactly; block rules always carry over.">
+            <Bento className="lg:col-span-3" icon={<ShieldIcon />} title="Safety settings" sub="What Claude may and may not do (permissions), plus checks that run on their own (hooks). Kept exactly; safety rules always carry over.">
               <div className="mt-5 flex flex-wrap gap-2">
                 <span className="ds-chip ds-chip-danger">block: read .env</span>
                 <span className="ds-chip ds-chip-danger">block: git push --force</span>

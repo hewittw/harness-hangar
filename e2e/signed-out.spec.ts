@@ -47,9 +47,11 @@ test.describe("signed out", () => {
     const step3 = page.getByRole("button", { name: /^Step 3:/ });
     test.skip((await step3.count()) === 0, "A real demo video is set, so the walkthrough isn't shown");
     await page.getByRole("button", { name: "Pause" }).click();
-    await expect(page.getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+    // Picking a step while paused shows that step's finished frame, not a blank stage.
     await step3.click();
     await expect(step3).toHaveAttribute("aria-current", "step");
+    await expect(page.getByText("Claude now works your way in this folder.").first()).toBeVisible();
     // Screen readers get all three steps as text.
     await expect(page.locator("ol.sr-only li")).toHaveCount(3);
 
