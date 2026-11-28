@@ -15,11 +15,14 @@ import { harnessNameTaken, harnessNotFound, planUpdate, type UpdateHarnessInput 
  * Uses the service-role client, so EVERY query filters by userId.
  */
 
+/** Where a harness came from. "marketplace" = copied from a community harness (#33). */
+export type HarnessSource = "upload" | "compose" | "marketplace";
+
 export type HarnessSummary = {
   id: string;
   name: string;
   description: string | null;
-  source: "upload" | "compose";
+  source: HarnessSource;
   updated_at: string;
   counts: Record<PartKind, number>;
 };
@@ -89,7 +92,7 @@ export async function markHarnessInstalled(userId: string, harnessId: string): P
 export async function saveHarness(
   userId: string,
   input: HarnessInput,
-  opts: { replace?: boolean; source?: "upload" | "compose"; composedFrom?: string[] } = {},
+  opts: { replace?: boolean; source?: HarnessSource; composedFrom?: string[] } = {},
 ): Promise<Result<{ id: string; replaced: boolean }>> {
   const seen = new Set<string>();
   const dupes = new Set<string>();

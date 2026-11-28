@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildInstallTree } from "./install";
-import { describePart, describeUpdate, diffInstalled } from "./install-update";
+import { describePart, describeUpdate, diffInstalled, missedInstallVersion } from "./install-update";
 import type { PartInput } from "./harness";
 
 const id = "11111111-2222-3333-4444-555555555555";
@@ -63,5 +63,28 @@ describe("describePart", () => {
     expect(describePart("permission:deny env")).toBe('safety rule "deny env"');
     expect(describePart("hook:a:b")).toBe('hook "a:b"');
     expect(describeUpdate({ added: [], removed: [], changed: [] })).toHaveLength(1);
+  });
+});
+
+describe("missedInstallVersion (backstop for a missed record_install)", () => {
+  const h = { id: "11111111-1111-1111-1111-111111111111", updated_at: "2026-11-28T10:00:00.000123+00:00" };
+  const file = (o: Record<string, unknown>) => JSON.stringify({ harness_id: h.id, version: "2026-11-28T09:00:00.000Z", ...o });
+  it("returns the folder's version when no install was recorded, or only older ones", () => {
+    expect(missedInstallVersion(file({}), h, null)).toBe("2026-11-28T09:00:00.000Z");
+    expect(missedInstallVersion(file({}), h, "2026-11-27T00:00:00Z")).toBe("2026-11-28T09:00:00.000Z");
+    // The current version keeps the database's exact value (with microseconds).
+    expect(missedInstallVersion(file({ version: h.updated_at }), h, null)).toBe(h.updated_at);
+  });
+  it("returns null when that version (or a newer one) is already recorded", () => {
+    expect(missedInstallVersion(file({}), h, "2026-11-28T09:00:00Z")).toBeNull();
+    expect(missedInstallVersion(file({}), h, "2026-11-28T09:30:00Z")).toBeNull();
+  });
+  it("returns null for another harness, a missing or bad version, a future version, or an unreadable file", () => {
+    expect(missedInstallVersion(file({ harness_id: "other" }), h, null)).toBeNull();
+    expect(missedInstallVersion(JSON.stringify({ version: "2026-11-28T09:00:00Z" }), h, null)).toBeNull();
+    expect(missedInstallVersion(file({ version: undefined }), h, null)).toBeNull();
+    expect(missedInstallVersion(file({ version: "soon" }), h, null)).toBeNull();
+    expect(missedInstallVersion(file({ version: "2026-12-01T00:00:00Z" }), h, null)).toBeNull();
+    expect(missedInstallVersion("{not json", h, null)).toBeNull();
   });
 });

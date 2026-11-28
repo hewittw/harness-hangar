@@ -13,6 +13,10 @@ import { BackIcon, ChevronIcon, KindIcon, Kicker, PencilIcon, PlusIcon, RocketIc
 import { EditForm } from "./edit-form";
 import { DeleteZone } from "./delete-zone";
 import { HarnessNotices } from "../notices";
+import { ShareZone } from "./share-zone";
+import { getSharing } from "@/lib/server/community";
+import { newSinceShared } from "@/lib/marketplace/community";
+import { siteUrl } from "@/lib/site";
 
 export const metadata = { title: "Harness · Hangar" };
 
@@ -32,7 +36,11 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { db, userId } = await userDb();
-  const [h, notices] = await Promise.all([getHarness(userId, { id }, db), harnessNotices(userId, db, [id])]);
+  const [h, notices, sharing] = await Promise.all([
+    getHarness(userId, { id }, db),
+    harnessNotices(userId, db, [id]),
+    getSharing(userId, id, db).catch(() => null),
+  ]);
   if (!h) notFound();
 
   const tree = buildInstallTree(h);
@@ -58,7 +66,10 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
             >
               <RocketIcon />
             </span>
-            <span className={`ds-chip ${isComposed ? "ds-chip-brand" : ""}`}>{isComposed ? "Combined" : "Saved"}</span>
+            <span className={`ds-chip ${isComposed ? "ds-chip-brand" : ""}`}>
+              {isComposed ? "Combined" : h.source === "marketplace" ? "Copied from the Marketplace" : "Saved"}
+            </span>
+            {sharing?.public && <span className="ds-chip ds-chip-accent">Shared in the Marketplace</span>}
             <span className="ds-label">Updated {formatDate(h.updated_at)}</span>
           </div>
           <h1 className="ds-h1 mt-6 [overflow-wrap:anywhere]">{h.name}</h1>
@@ -82,9 +93,15 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
               </a>
             )}
           </nav>
-          <Link href={`/skills/new?to=${h.id}`} className="ds-btn ds-btn-glass ds-btn-sm mt-4">
-            <PlusIcon /> Add a skill
-          </Link>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href={`/skills/new?to=${h.id}`} className="ds-btn ds-btn-glass ds-btn-sm">
+              <PlusIcon /> Add a skill
+            </Link>
+            {/* Always here, not only when there's something new: remove parts or reword rules at any time. */}
+            <Link href={`/library/${h.id}/review`} className="ds-btn ds-btn-glass ds-btn-sm" title="Remove parts or reword rules">
+              <PencilIcon /> Review parts
+            </Link>
+          </div>
           <HarnessNotices id={h.id} name={h.name} notice={notices.get(h.id)} />
         </div>
 
@@ -194,9 +211,27 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
         </PartSection>
       ))}
 
+      {/* ================= share (#33) ================= */}
+      <section id="share" className="scroll-mt-24 pt-16 sm:pt-24" aria-labelledby="share-title">
+        <Kicker n={pad2(kinds.length + 1)}>Marketplace</Kicker>
+        <h2 id="share-title" className="ds-h2 mt-4">
+          Share it
+        </h2>
+        <div className="ds-glow mt-8 p-6 sm:p-7">
+          <div className="relative">
+            <ShareZone
+              harnessId={h.id}
+              origin={siteUrl()}
+              shared={sharing?.public && sharing.slug ? { slug: sharing.slug, publisherName: sharing.publisherName ?? "Anonymous" } : null}
+              changed={sharing?.public ? newSinceShared(h.parts, sharing.sharedRisky) : null}
+            />
+          </div>
+        </div>
+      </section>
+
       {/* ================= manage ================= */}
       <section id="manage" className="scroll-mt-24 pt-16 sm:pt-24">
-        <Kicker n={pad2(kinds.length + 1)}>Manage</Kicker>
+        <Kicker n={pad2(kinds.length + 2)}>Manage</Kicker>
         <h2 className="ds-h2 mt-4">Edit or delete</h2>
         <div className="mt-8 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <div className="ds-glow p-6 sm:p-7">

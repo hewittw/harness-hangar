@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MarketplaceItem } from "./item";
 import { MAX_LIMIT, PAGE_SIZE, parseCursor, scoreItem, searchMarketplace, terms, type ItemProvider } from "./search";
-import { catalogProvider, marketplaceSearch } from "./providers";
+import { catalogProvider, catalogSearch } from "./providers";
 import { getCollections } from "./catalog";
 
 function item(slug: string, over: Partial<MarketplaceItem> = {}): MarketplaceItem {
@@ -190,7 +190,7 @@ describe("the real catalog", () => {
     const slugs: string[] = [];
     let cursor: string | null = null;
     do {
-      const r = marketplaceSearch({ cursor });
+      const r = catalogSearch({ cursor });
       slugs.push(...r.items.map((i) => i.slug));
       cursor = r.nextCursor;
     } while (cursor);
@@ -198,13 +198,13 @@ describe("the real catalog", () => {
   });
 
   it("finds GitHub's MCP server first for \"github\" with the MCP filter", () => {
-    const r = marketplaceSearch({ q: "github", kind: "mcp_server" });
+    const r = catalogSearch({ q: "github", kind: "mcp_server" });
     expect(r.items[0].name.toLowerCase()).toContain("github");
   });
 
   it("every collection filters to its entries", () => {
     for (const c of getCollections()) {
-      const r = marketplaceSearch({ collection: c.id, limit: 48 });
+      const r = catalogSearch({ collection: c.id, limit: 48 });
       expect(r.total, c.id).toBeGreaterThan(0);
       expect(r.items.every((i) => c.slugs.includes(i.slug)), c.id).toBe(true);
     }

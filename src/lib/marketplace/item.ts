@@ -1,8 +1,9 @@
 import type { CatalogEntry, CatalogInstall, CatalogKind } from "./catalog";
+import type { PartKind } from "../harness";
 
 /**
- * One thing you can find in the Marketplace. Today every item comes from the researched catalog;
- * a later issue adds community harnesses (`source: "community"`) through another item provider.
+ * One thing you can find in the Marketplace: an entry from the researched catalog (`source: "catalog"`),
+ * or a harness a Hangar user shared (`source: "community"`, see ./community.ts).
  *
  * This file only has types and pure helpers (no catalog import), so client components can use it.
  */
@@ -24,7 +25,14 @@ export type MarketplaceItem = {
   official: boolean;
   install: CatalogInstall;
   verifiedAt: string | null;
+  /** Only on community harnesses: who shared it (their chosen display name), when, and what's inside. */
+  community?: { publisher: string; publishedAt: string; counts: Record<PartKind, number> };
 };
+
+/** Where an item's own page is: catalog entries at /marketplace/<slug>, community harnesses at /marketplace/h/<slug>. */
+export function itemHref(item: Pick<MarketplaceItem, "slug" | "source">): string {
+  return item.source === "community" ? `/marketplace/h/${item.slug}` : `/marketplace/${item.slug}`;
+}
 
 const GITHUB_OWNER = /^https:\/\/github\.com\/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))(?:\/|$)/;
 

@@ -1,7 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { listHarnesses, loadParts } from "./store";
-import { getMarketplaceItem, marketplaceSearch } from "../marketplace/providers";
+import { catalogSearch, getMarketplaceItem } from "../marketplace/providers";
 import type { GuideDeps } from "../guide/tools";
 import type { GuideClient } from "../guide/run";
 
@@ -27,7 +27,8 @@ export function guideDeps(userId: string): GuideDeps {
   return {
     listHarnesses: async () => (await listHarnesses(userId)).map((h) => ({ id: h.id, name: h.name, description: h.description, counts: h.counts })),
     loadParts: (ids) => loadParts(userId, ids),
-    searchMarketplace: (q, kind) => marketplaceSearch({ q, kind, limit: 8 }).items,
+    // Catalog only, synchronously: the guide suggests checked add-ons, not community harnesses (#33).
+    searchMarketplace: (q, kind) => catalogSearch({ q, kind, limit: 8 }).items,
     getItem: (slug) => getMarketplaceItem(slug),
   };
 }

@@ -95,3 +95,14 @@ export const SparkIcon = ({ size = 16 }: { size?: number }) => (
     <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5" />
   </svg>
 );
+
+/** Two people: the Community badge (harnesses Hangar users shared). */
+export function CommunityIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} {...base} strokeWidth={2}>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 19c.8-3.2 3.2-5 6-5s5.2 1.8 6 5" />
+      <path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.3c1.5.7 2.6 2.4 3 4.7" />
+    </svg>
+  );
+}
