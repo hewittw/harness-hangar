@@ -43,11 +43,17 @@ test.describe("marketplace (signed out)", () => {
     await expect(box).toHaveValue("playwright");
     await expect(page.getByRole("button", { name: /^MCP tools/ })).toHaveAttribute("aria-pressed", "true");
 
-    await box.fill("zzqxj nothing");
+    // Pure nonsense: a real word next to it would now get close matches (see search.ts).
+    await box.fill("zzqxj qqzzv");
     await expect(page.getByRole("heading", { name: /Nothing matches/ })).toBeVisible();
     await page.getByRole("button", { name: "github", exact: true }).click();
     await expect(box).toHaveValue("github");
     await expect(cards(page).first()).toContainText(/github/i);
+
+    // A plain-English query that matches no item word for word gets close matches instead of nothing.
+    await box.fill("make my react app faster");
+    await expect(page.getByText(/No exact match\. \d+ close match/)).toBeVisible();
+    await expect(cards(page).first()).toBeVisible();
   });
 
   test("a collection story filters the feed", async ({ page }) => {
