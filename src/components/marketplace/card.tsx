@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { itemHref, type MarketplaceItem } from "@/lib/marketplace/item";
 import { kindLabel } from "@/lib/marketplace/kinds";
-import { partsSummary } from "@/lib/labels";
+import { KIND_ORDER, partsSummary } from "@/lib/labels";
+import { KindIcon } from "@/app/(site)/library/ui";
 import { Avatar } from "./avatar";
 import { Cover } from "./cover";
 import { CheckBadgeIcon, CommunityIcon, HeartIcon } from "./glyphs";
@@ -173,8 +174,20 @@ export const MarketCard = memo(function MarketCard({ item, index = 0, onOpen, gr
         <p className="ds-small line-clamp-2 min-h-[3em] !text-[13px] sm:!text-[14px]">{item.tagline}</p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-1">
           {item.community ? (
-            <span className="min-w-0 truncate text-[12px] font-medium text-ink-2" title={partsSummary(item.community.counts)}>
-              {partsSummary(item.community.counts)}
+            // Words on wider cards; on a phone-width card, an icon and a number per kind so every count fits.
+            <span className="min-w-0 text-[12px] font-semibold tabular-nums text-ink-2" title={partsSummary(item.community.counts)}>
+              <span className="sr-only">{partsSummary(item.community.counts)}</span>
+              <span className="hidden truncate lg:block" aria-hidden>
+                {partsSummary(item.community.counts)}
+              </span>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 lg:hidden" aria-hidden>
+              {KIND_ORDER.filter((k) => item.community!.counts[k] > 0).map((k) => (
+                <span key={k} className="inline-flex items-center gap-0.5">
+                  <KindIcon kind={k} className="h-3.5 w-3.5 shrink-0" />
+                  {item.community!.counts[k]}
+                </span>
+              ))}
+              </span>
             </span>
           ) : (
             <span className="ds-chip !h-6 !px-2 !text-[11.5px]">{kindLabel(item.kind)}</span>

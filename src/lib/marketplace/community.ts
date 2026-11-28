@@ -170,6 +170,37 @@ export function reviewForShare(h: { name: string; description?: string | null; p
   };
 }
 
+// ---------- changes after sharing ----------
+
+/**
+ * The hooks and allow rules a shared harness had when it was shared (or last re-checked), as stable keys.
+ * A hook's key includes its event, matcher and commands, so changing what an existing hook runs counts as new.
+ */
+export function riskyKeys(parts: PartInput[]): string[] {
+  return parts.flatMap((p) => {
+    if (p.kind === "hook") return [`hook\u001f${p.name}\u001f${p.content.event}\u001f${p.content.matcher ?? ""}\u001f${p.content.hooks.map((h) => h.command).join("\n")}`];
+    if (p.kind === "permission" && p.content.effect === "allow") return [`allow\u001f${p.content.rule}`];
+    return [];
+  });
+}
+
+export type NewRisky = { hooks: HookWarning[]; allows: string[] };
+
+/**
+ * Hooks and allow rules in a public harness that weren't there (or ran something else) when it was shared:
+ * saves keep a shared harness public, so the owner needs to know these are now visible to everyone.
+ * A null snapshot (shared before Hangar kept one) counts every hook and allow rule as new.
+ */
+export function newSinceShared(parts: PartInput[], snapshot: readonly string[] | null): NewRisky {
+  const seen = new Set(snapshot ?? []);
+  const fresh = parts.filter((p) => {
+    const [key] = riskyKeys([p]);
+    return key !== undefined && !seen.has(key);
+  });
+  const r = reviewForShare({ name: "-", parts: fresh });
+  return { hooks: r.hooks, allows: r.allows };
+}
+
 // ---------- copying into your own harnesses ----------
 
 const NAME_MAX = 80;

@@ -76,7 +76,8 @@ export default function MarketplacePage({ searchParams }: PageProps<"/marketplac
           <div className="flex items-center gap-3">
             <span className="ds-label !text-accent">{total}</span>
             <span className="h-px w-8 bg-hairline-2" aria-hidden />
-            <span className="ds-label">Add-ons for Claude Code</span>
+            {/* The catalog's count (static); the All chip below also counts community harnesses. */}
+            <span className="ds-label">Checked add-ons + community</span>
           </div>
           <Link href="/news" prefetch={false} className="ds-btn ds-btn-glass ds-btn-sm !h-8 !gap-1.5 !px-3 !text-[12.5px]">
             <SparkIcon size={14} /> What&apos;s new

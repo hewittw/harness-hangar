@@ -15,6 +15,7 @@ import { DeleteZone } from "./delete-zone";
 import { HarnessNotices } from "../notices";
 import { ShareZone } from "./share-zone";
 import { getSharing } from "@/lib/server/community";
+import { newSinceShared } from "@/lib/marketplace/community";
 import { siteUrl } from "@/lib/site";
 
 export const metadata = { title: "Harness · Hangar" };
@@ -216,6 +217,7 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
               harnessId={h.id}
               origin={siteUrl()}
               shared={sharing?.public && sharing.slug ? { slug: sharing.slug, publisherName: sharing.publisherName ?? "Anonymous" } : null}
+              changed={sharing?.public ? newSinceShared(h.parts, sharing.sharedRisky) : null}
             />
           </div>
         </div>

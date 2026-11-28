@@ -14,6 +14,7 @@ import {
   isSlug,
   makeSlug,
   reviewForShare,
+  riskyKeys,
   type CommunityRow,
   type ShareReview,
 } from "../marketplace/community";
@@ -120,26 +121,44 @@ export async function getCommunityHarness(slug: string): Promise<CommunityHarnes
 
 // ---------- the owner's side ----------
 
-export type Sharing = { public: boolean; slug: string | null; publisherName: string | null; publishedAt: string | null };
+export type Sharing = {
+  public: boolean;
+  slug: string | null;
+  publisherName: string | null;
+  publishedAt: string | null;
+  /** The hooks and allow rules it had when shared or last re-checked (riskyKeys), or null if unknown. */
+  sharedRisky: string[] | null;
+};
 
 /** Whether one of the user's harnesses is shared, and its link. `db` may be the user's own RLS client. */
 export async function getSharing(userId: string, harnessId: string, db: SupabaseClient = admin()): Promise<Sharing | null> {
   if (!UUID.test(harnessId)) return null;
   const { data, error } = await db
     .from("harnesses")
-    .select("visibility, slug, publisher_name, published_at")
+    .select("visibility, slug, publisher_name, published_at, shared_risky")
     .eq("user_id", userId)
     .eq("id", harnessId)
     .maybeSingle();
   if (error) throw new Error(`sharing: ${error.message}`);
   if (!data) return null;
-  return { public: data.visibility === "public", slug: data.slug, publisherName: data.publisher_name, publishedAt: data.published_at };
+  return {
+    public: data.visibility === "public",
+    slug: data.slug,
+    publisherName: data.publisher_name,
+    publishedAt: data.published_at,
+    sharedRisky: data.shared_risky ?? null,
+  };
 }
 
 export type ShareReviewResult = Result<ShareReview & { name: string; description: string | null }>;
 
 /** The review step: re-runs the leak scan on every part and lists what would become public. */
 export async function reviewShare(userId: string, harnessId: string): Promise<ShareReviewResult> {
+  const r = await loadForShare(userId, harnessId);
+  return r.ok ? { ok: true, value: r.value.review } : r;
+}
+
+async function loadForShare(userId: string, harnessId: string): Promise<Result<{ review: ShareReview & { name: string; description: string | null }; risky: string[] }>> {
   if (!UUID.test(harnessId)) return { ok: false, message: "That harness isn't valid. Reload the page and try again." };
   const h = await getHarness(userId, { id: harnessId });
   if (!h) return { ok: false, message: "That harness no longer exists." };
@@ -148,7 +167,7 @@ export async function reviewShare(userId: string, harnessId: string): Promise<Sh
   if (unreadable) {
     review.findings.unshift(`${unreadable} ${unreadable === 1 ? "part" : "parts"} of this harness can't be read, so Hangar can't check ${unreadable === 1 ? "it" : "them"}. Save the harness again from Claude Code, then share it.`);
   }
-  return { ok: true, value: { ...review, name: h.name, description: h.description } };
+  return { ok: true, value: { review: { ...review, name: h.name, description: h.description }, risky: riskyKeys(h.parts) } };
 }
 
 /** Parts stored for the harness that loadParts dropped as invalid: they'd be public without being shown or scanned. */
@@ -171,8 +190,9 @@ export type ShareResult = { ok: true; slug: string; publisherName: string } | { 
 export async function shareHarness(userId: string, harnessId: string, displayName: unknown): Promise<ShareResult> {
   const name = cleanPublisherName(displayName);
   if (!name.ok) return name;
-  const review = await reviewShare(userId, harnessId);
-  if (!review.ok) return review;
+  const loaded = await loadForShare(userId, harnessId);
+  if (!loaded.ok) return loaded;
+  const review = { ok: true as const, value: loaded.value.review };
   if (review.value.findings.length) {
     return { ok: false, message: "The leak scan found something that looks private, so nothing was shared. Fix each item below, then try again.", findings: review.value.findings };
   }
@@ -187,7 +207,7 @@ export async function shareHarness(userId: string, harnessId: string, displayNam
     if (catalogSlugs.has(slug)) continue;
     const { data, error } = await admin()
       .from("harnesses")
-      .update({ visibility: "public", slug, publisher_name: name.value, published_at: new Date().toISOString() })
+      .update({ visibility: "public", slug, publisher_name: name.value, published_at: new Date().toISOString(), shared_risky: loaded.value.risky })
       .eq("user_id", userId)
       .eq("id", harnessId)
       .select("slug")
@@ -219,6 +239,32 @@ export async function unshareHarness(userId: string, harnessId: string): Promise
   }
   if (!data) return { ok: false, message: "That harness no longer exists." };
   return { ok: true, value: null };
+}
+
+/**
+ * "I've checked them": after a save added hooks or allow rules to a shared harness, the owner confirms they're fine
+ * to stay public. Runs the leak scan again, then records the current hooks and allow rules as reviewed.
+ */
+export async function confirmSharedChanges(userId: string, harnessId: string): Promise<ShareResult> {
+  const loaded = await loadForShare(userId, harnessId);
+  if (!loaded.ok) return loaded;
+  if (loaded.value.review.findings.length) {
+    return { ok: false, message: "The leak scan found something that looks private. Unpublish it, or fix each item below and save again.", findings: loaded.value.review.findings };
+  }
+  const { data, error } = await admin()
+    .from("harnesses")
+    .update({ shared_risky: loaded.value.risky })
+    .eq("user_id", userId)
+    .eq("id", harnessId)
+    .eq("visibility", "public")
+    .select("slug, publisher_name")
+    .maybeSingle();
+  if (error) {
+    console.error("confirmSharedChanges", error);
+    return { ok: false, message: DB_ERROR };
+  }
+  if (!data) return { ok: false, message: "That harness isn't shared any more." };
+  return { ok: true, slug: data.slug, publisherName: data.publisher_name };
 }
 
 // ---------- copying ----------

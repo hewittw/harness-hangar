@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { KIND_LABEL } from "@/lib/labels";
-import { PUBLISHER_MAX } from "@/lib/marketplace/community";
+import { PUBLISHER_MAX, type NewRisky } from "@/lib/marketplace/community";
 import { CautionList } from "@/components/marketplace/shared-parts";
 import { CopyButton } from "@/components/copy-button";
-import { getShareReview, shareToMarketplace, stopSharing, type ReviewState, type ShareState } from "./share-actions";
+import { getShareReview, keepSharedChanges, shareToMarketplace, stopSharing, type ReviewState, type ShareState } from "./share-actions";
 
 type Shared = { slug: string; publisherName: string } | null;
 
@@ -18,8 +18,21 @@ const errorStyle = { borderColor: "color-mix(in oklab, var(--danger) 35%, transp
  * Sharing has a review step first: Hangar runs the leak scan on every part again, lists exactly what becomes
  * public, calls out hooks and allow rules, and asks for the name to show (never the email).
  */
-export function ShareZone({ harnessId, origin, shared: initial }: { harnessId: string; origin: string; shared: Shared }) {
+export function ShareZone({
+  harnessId,
+  origin,
+  shared: initial,
+  changed: initialChanged,
+}: {
+  harnessId: string;
+  origin: string;
+  shared: Shared;
+  /** Hooks and allow rules a save added since it was shared (or last checked). */
+  changed: NewRisky | null;
+}) {
   const [shared, setShared] = useState<Shared>(initial);
+  const [changed, setChanged] = useState<NewRisky | null>(initialChanged);
+  const [keepResult, setKeepResult] = useState<ShareState | null>(null);
   const [review, setReview] = useState<ReviewState | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [agreed, setAgreed] = useState(false);
@@ -32,8 +45,49 @@ export function ShareZone({ harnessId, origin, shared: initial }: { harnessId: s
 
   if (shared) {
     const link = `${origin}/marketplace/h/${shared.slug}`;
+    const fresh = changed && (changed.hooks.length > 0 || changed.allows.length > 0) ? changed : null;
     return (
       <div className="flex flex-col gap-4">
+        {fresh && (
+          <div role="status" className="flex flex-col gap-3">
+            <p className="text-[15.5px] font-semibold text-ink">
+              This harness is public: new hooks and allow rules are now visible to everyone.
+            </p>
+            <p className="ds-small">
+              A save since you shared it added the {fresh.hooks.length && fresh.allows.length ? "hooks and allow rules" : fresh.hooks.length ? (fresh.hooks.length === 1 ? "hook" : "hooks") : fresh.allows.length === 1 ? "allow rule" : "allow rules"} below. Anyone who copies or installs it gets them. Check them, then keep them shared or unpublish.
+            </p>
+            <CautionList hooks={fresh.hooks} allows={fresh.allows} who="you" />
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className="ds-btn ds-btn-glass ds-btn-sm"
+                disabled={pending}
+                onClick={() =>
+                  start(async () => {
+                    setKeepResult(null);
+                    const r = await keepSharedChanges(harnessId).catch((): ShareState => ({ ok: false, message: "Couldn't reach Hangar. Try again." }));
+                    setKeepResult(r);
+                    if (r.ok) setChanged(null);
+                  })
+                }
+              >
+                {pending ? "Checking…" : "I checked them, keep sharing"}
+              </button>
+            </div>
+            {keepResult && !keepResult.ok && (
+              <div role="alert" className={errorBox} style={errorStyle}>
+                <p className="font-semibold">{keepResult.message}</p>
+                {keepResult.findings && keepResult.findings.length > 0 && (
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-2">
+                    {keepResult.findings.map((f) => (
+                      <li key={f}>{f}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+        )}
         <p className="ds-small">
           Anyone with the link can see it and copy it, and it shows up under Community in the Marketplace, shared by{" "}
           <span className="font-semibold text-ink">{shared.publisherName}</span>. Changes you save to this harness show up there too.
@@ -157,7 +211,10 @@ export function ShareZone({ harnessId, origin, shared: initial }: { harnessId: s
         (): ShareState => ({ ok: false, message: "Couldn't reach Hangar. Check your connection and try again." }),
       );
       setResult(s);
-      if (s.ok) setShared({ slug: s.slug, publisherName: s.publisherName });
+      if (s.ok) {
+        setShared({ slug: s.slug, publisherName: s.publisherName });
+        setChanged(null);
+      }
     });
 
   return (
