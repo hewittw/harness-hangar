@@ -179,7 +179,7 @@ test.describe.serial("publish, then a second user finds and copies it (users A a
 
     await pageB.getByRole("button", { name: "Copy to my harnesses" }).click();
     // B has no harness with that name, so the copy keeps it.
-    await expect(pageB.getByText(`“${name}”`)).toBeVisible();
+    await expect(pageB.getByText(`“${name}”`, { exact: true })).toBeVisible();
     const { data } = await serviceClient().from("harnesses").select("id, source, visibility, harness_parts(content)").eq("user_id", userB).eq("name", name).single();
     expect(data).toMatchObject({ source: "marketplace", visibility: "private" });
     expect(data?.harness_parts).toEqual([{ content: { text: rule, section: "Style" } }]);
