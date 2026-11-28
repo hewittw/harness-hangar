@@ -141,7 +141,7 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
                       className="ds-btn ds-btn-ghost ds-btn-sm"
                       aria-label={`Edit ${p.name}`}
                     >
-                      <PencilIcon /> Edit
+                      <PencilIcon /> <span className="max-sm:sr-only">Edit</span>
                     </Link>
                   }
                 >
@@ -307,7 +307,7 @@ function Expandable({ kind, name, meta, action, children }: { kind: PartKind; na
             <span className="block truncate font-semibold">{name}</span>
             <span className="ds-mono block truncate !text-[12px] text-ink-3">{meta}</span>
           </span>
-          {action && <span className="w-20 shrink-0" aria-hidden />}
+          {action && <span className="w-11 shrink-0 sm:w-20" aria-hidden />}
           <ChevronIcon className="shrink-0 text-ink-3 transition-transform duration-200 group-open:rotate-90" />
         </summary>
         <div className="flex flex-col gap-4 px-5 pb-5 sm:px-6">{children}</div>

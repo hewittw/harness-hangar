@@ -56,6 +56,7 @@ export function SkillEditor({ harnesses, initial = BLANK_SKILL, defaultSaveTo = 
   const ids = useId();
   const errorRef = useRef<HTMLDivElement>(null);
   const savedRef = useRef<HTMLHeadingElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   const deferred = useDeferredValue(fields);
   const preview = useMemo(() => skillMarkdown(deferred, edit?.extraFrontmatter), [deferred, edit?.extraFrontmatter]);
@@ -63,7 +64,12 @@ export function SkillEditor({ harnesses, initial = BLANK_SKILL, defaultSaveTo = 
   const findingsFor = (f: SkillField) => liveFindings.filter((x) => x.field === f).map((x) => x.message);
 
   useEffect(() => {
-    if (state.saved) savedRef.current?.focus();
+    if (state.saved) {
+      // The Save button was at the bottom of a long form: bring the confirmation into view, then focus it.
+      savedRef.current?.focus({ preventScroll: true });
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      panelRef.current?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+    }
     else if (state.error) errorRef.current?.focus();
   }, [state]);
 
@@ -101,7 +107,7 @@ export function SkillEditor({ harnesses, initial = BLANK_SKILL, defaultSaveTo = 
   if (state.saved) {
     const s = state.saved;
     return (
-      <section className="ds-glow relative overflow-hidden p-6 sm:p-9" aria-labelledby={`${ids}-saved`}>
+      <section ref={panelRef} className="ds-glow relative scroll-mt-28 overflow-hidden p-6 sm:p-9" aria-labelledby={`${ids}-saved`}>
         <div className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full opacity-25 blur-[70px]" style={{ background: "var(--brand)" }} aria-hidden />
         <span className="ds-chip ds-chip-ok relative">
           <span className="ds-dot" /> Saved and leak-scanned
