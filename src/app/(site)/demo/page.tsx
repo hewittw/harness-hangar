@@ -70,7 +70,7 @@ export default function DemoPage() {
             <Side
               title="New folder, plain Claude"
               tone="bad"
-              points={["No rules", "Asks the same questions again", "No skills or MCP tools", "Can read your .env file"]}
+              points={["No rules", "Asks the same questions again", "No skills or tools", "Can read your .env file"]}
             >
               <Terminal title="~/new-folder" label="plain" tone="bad">
                 <Prompt>add a sign-up form to the home page</Prompt>
@@ -80,7 +80,7 @@ export default function DemoPage() {
                 {"  "}
                 <span className="text-white/55">(same questions as your last project)</span>
                 {"\n"}
-                <Reply>No skills or MCP tools in this folder.</Reply>
+                <Reply>No skills or tools in this folder.</Reply>
                 {"\n"}
                 <Prompt>check the database settings</Prompt>
                 <Reply>
@@ -92,7 +92,7 @@ export default function DemoPage() {
             <Side
               title="New folder + your harness"
               tone="good"
-              points={["Follows your rules", "Has your skills", "Has your MCP tools", "Deny rules block .env"]}
+              points={["Follows your rules", "Has your skills", "Has your tools", "Safety rules block .env"]}
             >
               <Terminal title="~/new-folder" label="your harness" tone="good">
                 <Prompt>add a sign-up form to the home page</Prompt>
@@ -103,13 +103,13 @@ export default function DemoPage() {
                   Skill{"  "}<span style={{ color: "var(--g1)" }}>form-builder</span>
                 </Reply>
                 <Reply>
-                  MCP{"    "}
+                  Tool{"   "}
                   <span style={{ color: "var(--g1)" }}>supabase</span> <span className="text-white/55">· list_tables</span>
                 </Reply>
                 {"\n"}
                 <Prompt>check the database settings</Prompt>
                 <Reply>
-                  Read(.env) <span style={{ color: GOOD }}>blocked by your deny rule</span>
+                  Read(.env) <span style={{ color: GOOD }}>blocked by your safety rule</span>
                 </Reply>
                 {"  "}Keys stay in env vars, never printed.
               </Terminal>
