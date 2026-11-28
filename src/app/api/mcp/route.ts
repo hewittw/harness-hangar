@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { createMcpHandler } from "mcp-handler";
 import { completable } from "@modelcontextprotocol/server";
 import { z } from "zod";
@@ -16,6 +17,7 @@ import {
   listHarnesses,
   markHarnessInstalled,
   saveHarness,
+  touchToken,
   updateHarness,
 } from "@/lib/server/store";
 import { underRateLimit } from "@/lib/server/usage";
@@ -124,7 +126,9 @@ const buildHandler = (userId: string) =>
             })].join("\n"),
           );
         }
-        markHarnessInstalled(userOf(ctx), h.id);
+        // Runs after the response is sent; after() keeps the function alive until the write finishes.
+        const userId = userOf(ctx);
+        after(() => markHarnessInstalled(userId, h.id));
         const tree = buildInstallTree(h);
         return text(
           JSON.stringify(
@@ -314,6 +318,8 @@ async function authed(req: Request): Promise<Response> {
       { status: 401, headers: { "WWW-Authenticate": 'Bearer error="invalid_token", error_description="Get a token at /connect"' } },
     );
   }
+  const { tokenId } = who;
+  after(() => touchToken(tokenId)); // last_used_at, written after the response is sent
   if (!(await underRateLimit(who.tokenId, "mcp_request"))) {
     const retryAfter = secondsUntilReset("mcp_request");
     return Response.json(rateLimitedBody(await jsonRpcId(req), retryAfter), {

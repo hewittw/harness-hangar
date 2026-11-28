@@ -167,5 +167,12 @@ test.describe.serial("signed in as test user A", () => {
     const result = reply.result as { isError?: boolean; content: { type: string; text: string }[] };
     expect(result.isError ?? false).toBe(false);
     expect(result.content[0]?.type).toBe("text");
+
+    // The token's last_used_at is written in after(), once the response is sent: it still lands.
+    if (!skipNoRls) {
+      await expect
+        .poll(async () => (await serviceClient().from("api_tokens").select("last_used_at").eq("user_id", userA).eq("label", tokenLabel).single()).data?.last_used_at ?? null)
+        .not.toBeNull();
+    }
   });
 });
