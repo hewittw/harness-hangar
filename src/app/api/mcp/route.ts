@@ -121,7 +121,8 @@ const buildHandler = (userId: string) =>
       {
         title: "Get harness",
         description:
-          "Get one harness by name (or id). view 'install' (default) returns the exact files to write into a project folder, each with its size, the env vars the user must set, " +
+          "Get one harness by name (or id). A harness can hold rules (CLAUDE.md), memory rules, skills, MCP servers (written to .mcp.json), permissions, hooks and subagents. " +
+          "view 'install' (default) returns the exact files to write into a project folder, each with its size, the env vars the user must set (for example an MCP server's API key), " +
           "and the safety steps to follow: check the folder, preview every file, back up anything it would overwrite, and print an undo command. " +
           "If the folder has .claude/hangar.json, pass its text as installed: the response then lists the parts added, changed and removed since that install. " +
           "A harness copied from another person (Marketplace) also returns stranger_review: ask about each hook and allow rule on its own before writing it. " +
