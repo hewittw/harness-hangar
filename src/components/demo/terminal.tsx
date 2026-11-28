@@ -26,7 +26,7 @@ export function Terminal({ title, label, tone, children }: { title: string; labe
           </span>
         )}
       </div>
-      <pre className="flex-1 overflow-x-auto">{children}</pre>
+      <pre className="flex-1 overflow-x-auto max-sm:!px-4 max-sm:!text-[12px]">{children}</pre>
     </figure>
   );
 }

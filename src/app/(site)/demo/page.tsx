@@ -26,7 +26,7 @@ export default function DemoPage() {
         </div>
         <div className="ds-mesh-fade" aria-hidden />
         <div className="ds-stars" aria-hidden />
-        <div className="relative z-10 mx-auto max-w-[1240px] px-5 pb-6 pt-14 sm:px-8 sm:pt-20">
+        <div className="relative z-10 mx-auto max-w-[1240px] px-5 pb-6 pt-20 sm:px-8 sm:pt-20">
           <div className="flex items-center gap-3">
             <span className="ds-pulse" aria-hidden />
             <span className="ds-label !text-ink-2">See Hangar in 75 seconds</span>
@@ -67,21 +67,21 @@ export default function DemoPage() {
               tone="bad"
               points={["No rules", "Asks the same questions again", "No skills or MCP tools", "Can read your .env file"]}
             >
-              <Terminal title="~/new-folder — claude" label="plain" tone="bad">
+              <Terminal title="~/new-folder" label="plain" tone="bad">
                 <Prompt>add a sign-up form to the home page</Prompt>
                 {"\n"}
                 <Reply>Sure. A few questions first:</Reply>
-                {"  "}Which framework? Tests or no tests? What style?{"\n"}
+                {"  "}Which framework? Tests? What style?{"\n"}
                 {"  "}
-                <span className="text-white/40">(the same questions as in your last project)</span>
+                <span className="text-white/40">(same questions as your last project)</span>
                 {"\n"}
-                <Reply>No skills or MCP tools are set up in this folder.</Reply>
+                <Reply>No skills or MCP tools in this folder.</Reply>
                 {"\n"}
                 <Prompt>check the database settings</Prompt>
                 <Reply>
                   Read(.env) <span style={{ color: BAD }}>allowed</span>
                 </Reply>
-                {"  "}SUPABASE_SECRET_KEY=<span style={{ color: BAD }}>sb_secret_••••••••</span>
+                {"  "}SUPABASE_SECRET_KEY=<span style={{ color: BAD }}>sb_secret_••••</span>
               </Terminal>
             </Side>
             <Side
@@ -89,16 +89,16 @@ export default function DemoPage() {
               tone="good"
               points={["Follows your rules", "Has your skills", "Has your MCP tools", "Deny rules block .env"]}
             >
-              <Terminal title="~/new-folder — claude" label="your harness" tone="good">
+              <Terminal title="~/new-folder" label="your harness" tone="good">
                 <Prompt>add a sign-up form to the home page</Prompt>
                 {"\n"}
-                <Reply>Following your rules: tests first, then check it</Reply>
-                {"  "}in a real browser at phone and desktop sizes.{"\n"}
+                <Reply>Following your rules: tests first,</Reply>
+                {"  "}then check it in a real browser.{"\n"}
                 <Reply>
-                  Skill <span style={{ color: "var(--g1)" }}>form-builder</span>
+                  Skill{"  "}<span style={{ color: "var(--g1)" }}>form-builder</span>
                 </Reply>
                 <Reply>
-                  MCP{"   "}
+                  MCP{"    "}
                   <span style={{ color: "var(--g1)" }}>supabase</span> <span className="text-white/40">· list_tables</span>
                 </Reply>
                 {"\n"}
@@ -106,7 +106,7 @@ export default function DemoPage() {
                 <Reply>
                   Read(.env) <span style={{ color: GOOD }}>blocked by your deny rule</span>
                 </Reply>
-                {"  "}Keys live in env vars. I won&apos;t print them.
+                {"  "}Keys stay in env vars, never printed.
               </Terminal>
             </Side>
           </div>
