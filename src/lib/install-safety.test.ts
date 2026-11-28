@@ -148,12 +148,17 @@ describe("install instructions", () => {
   });
   it("records the install only after writing, never for a preview", () => {
     const t = writeSteps();
+    expect(t).toContain("Once every write has succeeded");
     expect(t).toContain("call record_install with the harness_id and version");
-    expect(t).toContain("not for a preview, and not if the user stopped");
+    expect(t).toContain("its own separate step");
+    expect(t).toContain("never in the same batch of tool calls as a write");
+    expect(t).toContain("if any write failed");
     expect(updateSteps()).toContain("record_install");
     const short = installInstructions({ update: false }).join("\n");
     expect(short).toContain("call record_install");
     expect(short).toContain("Not for a preview");
+    expect(short).toContain("Only after every write has succeeded");
+    expect(short).toContain("never in the same batch of tool calls as the writes");
     expect(short.indexOf("Write each file")).toBeLessThan(short.indexOf("record_install"));
   });
   it("points to the one-at-a-time review when the harness came from another person", () => {

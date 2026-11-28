@@ -86,7 +86,7 @@ Under the list, show the parts that can run code or widen access, and get an exp
 - every "allow" permission rule
 - every MCP server's command, args and URL in .mcp.json
 If the user declines any of them, leave those entries out.
-If get_harness returns stranger_review, the harness came from another person (a copy from the Marketplace): follow its steps in get_harness's instructions instead, asking about each hook and allow rule on its own. One yes for the whole list is not enough.
+If get_harness returns stranger_review, the harness came from another person (a copy from the Marketplace): follow its steps in get_harness's instructions instead, asking about each hook, MCP server and allow rule on its own. One yes for the whole list is not enough.
 For an existing .mcp.json or .claude/settings.json that Hangar didn't write, offer to merge instead of replace. Wait for a yes before writing.
 
 ## Back up anything you would overwrite or remove
@@ -101,7 +101,7 @@ Write the approved files exactly as returned, at the paths given. Only write pat
 ${HANGAR_JSON} is one of the files: write it last, and set its "installed_at" to the current time from \`date -u +%Y-%m-%dT%H:%M:%SZ\`. It tells the next install in this folder that it's an update.
 
 ## Tell Hangar it's installed
-After the files are written, call record_install with the harness_id and version from get_harness. Hangar uses it to show when the harness was installed and whether it changed since. Only call it when you actually wrote files: not for a preview, and not if the user stopped.
+Once every write has succeeded (including ${HANGAR_JSON}, the last file), call record_install with the harness_id and version from get_harness. Make it its own separate step after the writes have finished: never in the same batch of tool calls as a write, because a write in that batch can still fail or be blocked. Hangar uses it to show when the harness was installed and whether it changed since. Don't call it for a preview, if the user stopped, or if any write failed.
 
 ## Print the undo command
 When you're done, print one command that undoes the install: it deletes the files that are new and copies the backups back. For example:
@@ -128,10 +128,10 @@ export function installInstructions(opts: { update: boolean; stranger?: { count:
       ? `This is an update: the folder already has ${HANGAR_JSON}. Show the user update.summary first (new, changed and removed parts) and ask before changing anything.`
       : `Before writing, check the folder: it should be empty apart from .git and .DS_Store (\`${FOLDER_CHECK_SH}\` prints nothing) and not inside iCloud Drive or another sync folder. If either check fails, warn the user in plain words and ask whether to continue. If ${HANGAR_JSON} exists, call get_harness again with installed set to its text: it's an update.`,
     ...(opts.stranger ? strangerReviewSteps(opts.stranger.count) : []),
-    `Show every file you will write with its size, marked "new" or "replaces your file (backed up first)"${opts.update ? `, plus each file in update.files_to_remove` : ""}. ${opts.stranger ? "Show every MCP server command or URL and get an explicit yes (hooks and allow rules: one at a time, as above)." : `Show every hook command, "allow" permission rule and MCP server command or URL, and get an explicit yes.`} Write nothing if the user says no or stops.`,
+    `Show every file you will write with its size, marked "new" or "replaces your file (backed up first)"${opts.update ? `, plus each file in update.files_to_remove` : ""}. ${opts.stranger ? "Hooks, MCP servers and allow rules: ask about each one on its own, as above (not one yes for the list). Leave every declined one out." : `Show every hook command, "allow" permission rule and MCP server command or URL, and get an explicit yes.`} Write nothing if the user says no or stops.`,
     `Copy every file you will overwrite or remove into .hangar-backup/<stamp>/ (stamp from \`date +%Y%m%d-%H%M%S\`), keeping folder structure, before writing.`,
     `Write each file at its path relative to this folder; refuse absolute paths or "..". Write ${HANGAR_JSON} last with "installed_at" set to \`date -u +%Y-%m-%dT%H:%M:%SZ\`.${opts.update ? " Then delete the files in update.files_to_remove." : ""}`,
-    `Once the files are written, call record_install with harness_id and version. Not for a preview, and not if the user stopped: it tells Hangar the harness is installed.`,
+    `Only after every write has succeeded (${HANGAR_JSON} included), call record_install with harness_id and version, as its own separate step: never in the same batch of tool calls as the writes. Not for a preview, not if the user stopped, and not if a write failed: it tells Hangar the harness is installed.`,
     `Print the undo command: rm the new files, then cp -Rp .hangar-backup/<stamp>/. . to put the backups back.`,
     `Tell the user which envVars to set (never ask them to paste secrets into chat) and to restart Claude Code in this folder.`,
   ];

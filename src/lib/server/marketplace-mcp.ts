@@ -9,6 +9,8 @@ import { isSlug } from "../marketplace/community";
 import { partsSummary } from "../labels";
 import { siteUrl } from "../site";
 import { copyCommunityHarness } from "./community";
+import { markUnreviewed } from "./review";
+import { strangerCaution } from "../stranger-review";
 import { addPartToHarness } from "./parts";
 
 /**
@@ -108,12 +110,9 @@ export function registerMarketplaceTools(server: McpServer, userId: string): voi
           if (copy.notFound) return fail(`No Marketplace item with the slug "${slug}". It may have been unshared. Call search_marketplace to find it again.`);
           return fail(copy.message);
         }
-        const hooks = copy.source.counts.hook;
-        const allows = copy.source.parts.filter((p) => p.kind === "permission" && p.content.effect === "allow").length;
-        const caution =
-          hooks || allows
-            ? ` It includes ${[hooks ? `${hooks} hook${hooks === 1 ? "" : "s"} (commands that run on their own)` : "", allows ? `${allows} allow rule${allows === 1 ? "" : "s"} (things Claude may do without asking)` : ""].filter(Boolean).join(" and ")}: before installing it, show the user each one and ask.`
-            : "";
+        // A harness Claude copied from a stranger waits for the owner's review, like one saved with save_harness.
+        await markUnreviewed(userId, copy.id);
+        const caution = strangerCaution(copy.source.parts);
         return text(
           `Copied the community harness "${oneLine(copy.source.name, 80)}" (shared by ${oneLine(copy.publisherName, 40)}) into the user's harnesses as "${copy.name}" ` +
             `[${partsSummary(copy.source.counts)}]. Review it at ${url(copy.id)}.${caution} ${THIRD_PARTY_NOTE}`,
