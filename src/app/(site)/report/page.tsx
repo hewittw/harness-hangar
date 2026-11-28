@@ -416,8 +416,8 @@ export default function ReportPage() {
 
       <ProseSection n="08" id="how-final-was-built" title="How the final was built">
         <p>
-          The final was built from GitHub issues by a team of Claude Code agents, with a person deciding what merged. All
-          the work is in the <Ext href={MILESTONE}>Final (Dec 1) milestone</Ext>.
+          The final was built from GitHub issues by a team of Claude Code agents, each with one job. All the work is in
+          the <Ext href={MILESTONE}>Final (Dec 1) milestone</Ext>.
         </p>
         <ol className="flex list-decimal flex-col gap-2 pl-5 marker:font-semibold marker:text-accent">
           <li>
