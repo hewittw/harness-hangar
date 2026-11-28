@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { PartKind } from "@/lib/harness";
 
-/** Shared pieces for the library pages: section kicker, icons, small formatters. */
+/** Shared pieces for the My harnesses pages: section kicker, icons, small formatters. */
 
 /** "01 —— KICKER": the section header used across the site. */
 export function Kicker({ n, children }: { n?: string; children: ReactNode }) {
@@ -50,6 +50,22 @@ export const RocketIcon = ({ className }: { className?: string }) => (
     <path d="M12 2c3 2.5 4.5 6 4 10l-2 3h-4l-2-3c-.5-4 1-7.5 4-10Z" />
     <path d="M9.5 15 7 19l3-.5M14.5 15l2.5 4-3-.5M12 21v-3" />
     <circle cx="12" cy="9" r="1.5" />
+  </svg>
+);
+export const DownloadIcon = () => (
+  <svg {...ic}>
+    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+  </svg>
+);
+export const UploadIcon = () => (
+  <svg {...ic}>
+    <path d="M12 15V4M7 9l5-5 5 5M5 20h14" />
+  </svg>
+);
+export const LayersIcon = () => (
+  <svg {...ic}>
+    <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+    <path d="m3 13 9 5 9-5" />
   </svg>
 );
 export const PlusIcon = () => (

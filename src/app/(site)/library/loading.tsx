@@ -1,21 +1,25 @@
 import { Kicker } from "./ui";
 
-/** Skeleton of the library: header, telemetry strip, card grid. */
+/** Skeleton of My harnesses: header, action cards, harness cards. */
 export default function Loading() {
   return (
-    <main className="mx-auto max-w-[1240px] px-5 pb-24 pt-32 sm:px-8 sm:pb-28 sm:pt-32" aria-busy="true" aria-label="Loading your library">
+    <main className="mx-auto max-w-[1240px] px-5 pb-24 pt-32 sm:px-8 sm:pb-28 sm:pt-32" aria-busy="true" aria-label="Loading your harnesses">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Kicker n="01">Library</Kicker>
-          <h1 className="ds-h1 mt-5">Your harnesses</h1>
+          <Kicker n="01">Your Claude Code setups</Kicker>
+          <h1 className="ds-h1 mt-5">My harnesses</h1>
           <div className="mt-5 h-5 w-[min(420px,80vw)] animate-pulse rounded-full bg-ink/[0.07]" />
         </div>
-        <div className="h-[52px] w-52 animate-pulse rounded-full bg-ink/[0.07]" />
+        <div className="h-[52px] w-40 animate-pulse rounded-full bg-ink/[0.07]" />
       </div>
 
-      <div className="mt-10 h-[54px] animate-pulse rounded-ds-lg border border-hairline bg-ink/[0.04]" />
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="h-[196px] animate-pulse rounded-ds-lg border border-hairline bg-ink/[0.04]" />
+        ))}
+      </div>
 
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-[88px] grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <li key={i} className="ds-glow flex [&>*]:relative h-[268px] flex-col gap-3 p-6">
             <div className="flex items-start justify-between">

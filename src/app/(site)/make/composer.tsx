@@ -189,7 +189,7 @@ export function Composer({
         className="flex min-w-0 flex-col gap-3"
       >
         <div className="mb-1 flex flex-wrap items-center justify-between gap-3">
-          <span className="ds-label">Sources · {harnesses.length}</span>
+          <span className="ds-label">Pick from {harnesses.length} harness{harnesses.length === 1 ? "" : "es"}</span>
           <div
             role="radiogroup"
             aria-label="Group parts by"
@@ -371,9 +371,7 @@ export function Composer({
                       {counts.map(([k, n]) => (
                         <li key={k} className="ds-chip">
                           <span className="text-ink">{n}</span>{" "}
-                          {n === 1
-                            ? KIND_LABEL[k].one
-                            : KIND_LABEL[k].many.toLowerCase()}
+                          {n === 1 ? KIND_LABEL[k].one : KIND_LABEL[k].few}
                         </li>
                       ))}
                     </ul>
