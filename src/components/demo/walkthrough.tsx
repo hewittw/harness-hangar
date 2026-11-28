@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Stage } from "@/components/prose/prose";
 import { CopyButton } from "@/components/copy-button";
 import { installCommand } from "@/lib/install-command";
@@ -113,7 +114,11 @@ export function Walkthrough() {
       </Stage>
 
       <Stage n={8} title="Clean up" time="1 min" last>
-        <p>Revoke your token on <b>Connect</b>, then remove Hangar from Claude Code and delete the demo folder:</p>
+        <p>Revoke your token on{" "}
+          <Link href="/connect" className="font-semibold text-accent underline-offset-4 hover:underline">
+            Connect
+          </Link>
+          , then remove Hangar from Claude Code and delete the demo folder:</p>
         <Cmd text="claude mcp remove hangar -s user && rm -rf ~/hangar-demo" />
       </Stage>
     </ol>
