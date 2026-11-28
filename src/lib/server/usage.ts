@@ -11,15 +11,17 @@ import type { RateKind } from "../limits";
  * already token-authenticated, and the hard caps that protect the database (harness count,
  * per-harness size, per-user storage) are enforced separately and fail closed. Failing closed here
  * would turn a hiccup in a bookkeeping table into a full outage for every user.
+ * The exception is a limit on a paid call (the AI guide's daily cap): pass `failClosed: true` there.
  */
-export async function underRateLimit(subject: string, kind: RateKind): Promise<boolean> {
+export async function underRateLimit(subject: string, kind: RateKind, opts: { failClosed?: boolean } = {}): Promise<boolean> {
   try {
     const { data, error } = await admin().rpc("hangar_rate_check", { p_subject: subject, p_kind: kind });
     if (error) throw error;
     return data !== false;
   } catch (e) {
-    console.error("rate check failed; allowing request", kind, e);
-    return true;
+    // failClosed: for checks that guard a paid call (the AI guide), a broken counter means "no", not "unlimited".
+    console.error(`rate check failed; ${opts.failClosed ? "refusing" : "allowing"} request`, kind, e);
+    return !opts.failClosed;
   }
 }
 
