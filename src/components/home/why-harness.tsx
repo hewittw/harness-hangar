@@ -25,9 +25,9 @@ export function WhyHarness() {
         </div>
       </Point>
 
-      <Point icon={<ShieldIcon />} title="Safety isn't optional." body="Deny rules block risky actions, and they always come along. A new harness is never less safe.">
+      <Point icon={<ShieldIcon />} title="Safety isn't optional." body="Safety rules block risky actions, like reading your password file. They always come along, so a new harness is never less safe.">
         <div className="flex flex-wrap gap-2">
-          <span className="ds-chip ds-chip-danger">deny Read(./.env)</span>
+          <span className="ds-chip ds-chip-danger">never read .env</span>
           <span className="ds-chip">always kept</span>
         </div>
       </Point>

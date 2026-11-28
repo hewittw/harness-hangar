@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { DemoVideo } from "@/components/demo/demo-video";
+import { DEMO_VIDEO, demoVideoSource } from "@/lib/demo-video";
 import { DemoSection, Disclosure } from "@/components/demo/section";
 import { BAD, GOOD, Prompt, Reply, Terminal } from "@/components/demo/terminal";
 import { TryItButton } from "@/components/demo/try-it-button";
@@ -8,8 +9,11 @@ import { INSTALL_PROMPT, SAVE_PROMPT, installCommand } from "@/lib/install-comma
 
 export const metadata = {
   title: "Demo · Hangar",
-  description: "See what Hangar does in 75 seconds: your whole Claude Code setup, installed into any new folder with one command.",
+  description: "See what Hangar does in seconds: your whole Claude Code setup, installed into any new folder with one command.",
 };
+
+// The real video runs about 75 seconds; until it's set, the animated walkthrough takes about ten.
+const HAS_VIDEO = demoVideoSource(DEMO_VIDEO).kind !== "placeholder";
 
 const INSTALL = installCommand("Research papers");
 
@@ -30,7 +34,7 @@ export default function DemoPage() {
         <div className="relative z-10 mx-auto max-w-[1240px] px-5 pb-6 pt-20 sm:px-8 sm:pt-20">
           <div className="ds-eyebrow">
             <span className="ds-pulse" aria-hidden />
-            <span className="ds-label !text-ink-2">See Hangar in 75 seconds</span>
+            <span className="ds-label !text-ink-2">{HAS_VIDEO ? "See Hangar in 75 seconds" : "See Hangar in 10 seconds"}</span>
           </div>
           <div className="mt-6 grid gap-5 lg:grid-cols-[auto_1fr] lg:items-end lg:gap-14">
             <h1 className="ds-display !text-[clamp(52px,8vw,112px)]">
@@ -66,7 +70,7 @@ export default function DemoPage() {
             <Side
               title="New folder, plain Claude"
               tone="bad"
-              points={["No rules", "Asks the same questions again", "No skills or MCP tools", "Can read your .env file"]}
+              points={["No rules", "Asks the same questions again", "No skills or tools", "Can read your .env file"]}
             >
               <Terminal title="~/new-folder" label="plain" tone="bad">
                 <Prompt>add a sign-up form to the home page</Prompt>
@@ -76,7 +80,7 @@ export default function DemoPage() {
                 {"  "}
                 <span className="text-white/55">(same questions as your last project)</span>
                 {"\n"}
-                <Reply>No skills or MCP tools in this folder.</Reply>
+                <Reply>No skills or tools in this folder.</Reply>
                 {"\n"}
                 <Prompt>check the database settings</Prompt>
                 <Reply>
@@ -88,7 +92,7 @@ export default function DemoPage() {
             <Side
               title="New folder + your harness"
               tone="good"
-              points={["Follows your rules", "Has your skills", "Has your MCP tools", "Deny rules block .env"]}
+              points={["Follows your rules", "Has your skills", "Has your tools", "Safety rules block .env"]}
             >
               <Terminal title="~/new-folder" label="your harness" tone="good">
                 <Prompt>add a sign-up form to the home page</Prompt>
@@ -99,13 +103,13 @@ export default function DemoPage() {
                   Skill{"  "}<span style={{ color: "var(--g1)" }}>form-builder</span>
                 </Reply>
                 <Reply>
-                  MCP{"    "}
+                  Tool{"   "}
                   <span style={{ color: "var(--g1)" }}>supabase</span> <span className="text-white/55">· list_tables</span>
                 </Reply>
                 {"\n"}
                 <Prompt>check the database settings</Prompt>
                 <Reply>
-                  Read(.env) <span style={{ color: GOOD }}>blocked by your deny rule</span>
+                  Read(.env) <span style={{ color: GOOD }}>blocked by your safety rule</span>
                 </Reply>
                 {"  "}Keys stay in env vars, never printed.
               </Terminal>

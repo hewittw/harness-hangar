@@ -10,6 +10,9 @@ export const MAX_MESSAGE_CHARS = 1_000;
 
 export const GUIDE_NOT_SET_UP = "The AI guide isn't set up on this server yet.";
 
+/** What the website shows instead of the guide when the server has no API key: calm, not an apology. */
+export const AI_HELP_SOON = "AI help is coming soon";
+
 /** Shown when the reply stream ends without the server's final "done" (for example, the server hit its time limit). */
 export const GUIDE_STOPPED_EARLY = "The guide took too long and stopped before it finished. Try again, maybe with a shorter description.";
 

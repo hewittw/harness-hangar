@@ -11,7 +11,12 @@ import type { GuideClient } from "../guide/run";
  * filtered by userId), so the model can only ever see this person's own harnesses. Nothing here writes.
  */
 
-/** The guide is on when the server has an Anthropic API key. Checked by presence only. */
+/**
+ * The guide is on when the server has an Anthropic API key. Checked by presence only, on the server only:
+ * pages pass the boolean down, never the key. Call it during request-time rendering (after auth(), cookies()
+ * or connection()), never inside "use cache" or a prerendered page, or the build-time value gets baked in.
+ * (The /make loading skeleton is the one exception: it only uses it for sizing.)
+ */
 export function guideConfigured(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY);
 }

@@ -20,6 +20,7 @@ import {
 } from "@/lib/skills";
 import { saveSkill, type SaveSkillState } from "./actions";
 import { MY_SKILLS } from "./constants";
+import { AiHelpSoon } from "@/components/ai-help-soon";
 import { DraftWithClaude } from "./draft-with-claude";
 
 export type SkillEditorProps = {
@@ -33,7 +34,7 @@ export type SkillEditorProps = {
   edit?: { harnessId: string; harnessName: string; name: string; extraFrontmatter: string; otherFiles: number };
   /** Editing: the skill was just saved (show the confirmation first). */
   justSaved?: boolean;
-  /** Show "Draft with Claude" (new skills only). false shows that the AI guide isn't set up on this server. */
+  /** Show "Draft with Claude" (new skills only). false (no API key on the server) shows a one-line "AI help is coming soon". */
   guideReady?: boolean;
 };
 
@@ -160,9 +161,9 @@ export function SkillEditor({ harnesses, initial = BLANK_SKILL, defaultSaveTo = 
     >
       {/* ---------- fields ---------- */}
       <div className="flex min-w-0 flex-col gap-7">
-        {!edit && guideReady !== undefined && (
+        {!edit && guideReady === false && <AiHelpSoon>For now, write it yourself or start from an example.</AiHelpSoon>}
+        {!edit && guideReady && (
           <DraftWithClaude
-            ready={guideReady}
             onDraft={(next) => {
               if (!pristine && !window.confirm("Replace what you've written with Claude's draft?")) return false;
               fill(next);

@@ -1,5 +1,6 @@
 /**
- * The video at the top of /demo. Leave it empty to show the "coming soon" placeholder.
+ * The video at the top of /demo. Leave it empty to show the short animated walkthrough instead
+ * (src/components/demo/demo-animation.tsx). Setting either field below replaces the animation with the video.
  * Set `youtubeId` (the 11-character id from the YouTube URL) to embed it from youtube-nocookie.com,
  * or `mp4` (a URL, for example "/demo.mp4" in public/) to play it with the browser's own player.
  * `poster` is the still image shown before an mp4 starts. If both are set, YouTube wins.
@@ -18,7 +19,7 @@ export const DEMO_CHAPTERS: readonly { time: string; title: string; text: string
 export type DemoVideoSource =
   | { kind: "youtube"; src: string }
   | { kind: "mp4"; src: string; poster?: string }
-  | { kind: "placeholder" };
+  | { kind: "placeholder" }; // no video: the animated walkthrough shows
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { askGuide, GUIDE_NO_ANSWER, GUIDE_NOT_SET_UP } from "@/lib/guide/protocol";
+import { AI_HELP_SOON, askGuide, GUIDE_NO_ANSWER } from "@/lib/guide/protocol";
 import type { SkillFields } from "@/lib/skills";
 
 /**
@@ -11,13 +11,14 @@ import type { SkillFields } from "@/lib/skills";
 
 const MAX_IDEA = 300;
 
-export function DraftWithClaude({ ready, onDraft }: { ready: boolean; onDraft: (fields: SkillFields) => boolean }) {
+/** Rendered only when the server has an API key (the editor shows a one-line note otherwise). */
+export function DraftWithClaude({ onDraft }: { onDraft: (fields: SkillFields) => boolean }) {
   const ids = useId();
   const [idea, setIdea] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [unavailable, setUnavailable] = useState<string | null>(ready ? null : GUIDE_NOT_SET_UP);
+  const [unavailable, setUnavailable] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -53,7 +54,7 @@ export function DraftWithClaude({ ready, onDraft }: { ready: boolean; onDraft: (
           setStatus(null);
         } else if (e.type === "unavailable") {
           failed = true;
-          setUnavailable(e.message);
+          setUnavailable(`${AI_HELP_SOON}.`); // The key went away after the page loaded.
           setStatus(null);
         } else if (e.type === "done") {
           setStatus(null);

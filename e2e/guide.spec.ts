@@ -5,8 +5,8 @@ import { AUTH_FILE_A, baseURL, skipNoServer, skipNoSignIn } from "./env";
 
 // The AI guide (#34). These tests never call the Claude API.
 // - Signed out: POST /api/guide is refused (401).
-// - Signed in, on a server without ANTHROPIC_API_KEY: the guide says it isn't set up, and Combine and
-//   Write a skill keep working. Skipped when the key is set (then a real request would cost money).
+// - Signed in, on a server without ANTHROPIC_API_KEY: the guide is replaced by one calm "AI help is coming
+//   soon" line (never a "not set up" apology), and Combine and Write a skill keep working. Skipped when the key is set (then a real request would cost money).
 loadEnvConfig(process.cwd(), true, { info: () => {}, error: console.error });
 const keySet = Boolean(process.env.ANTHROPIC_API_KEY);
 
@@ -36,12 +36,13 @@ test.describe.serial("AI guide, signed in, no API key on the server", () => {
     await page?.context().close();
   });
 
-  test("Combine shows the guide box with a plain not-set-up note, and picking parts still works", async () => {
+  test("Combine shows one calm 'AI help is coming soon' line instead of the guide, and picking parts still works", async () => {
     await page.goto("/make");
-    await expect(page.getByRole("heading", { level: 2, name: "Describe what you're building" })).toBeVisible();
-    await expect(page.getByText("The AI guide isn't set up on this server yet.")).toBeVisible();
+    await expect(page.getByRole("note").getByText("AI help is coming soon")).toBeVisible();
+    await expect(page.getByText(/isn't set up/)).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2, name: "Describe what you're building" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Build my harness" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 2, name: "Or pick parts yourself" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Pick parts yourself" })).toBeVisible();
     // The hand-picking composer is still there.
     await expect(page.getByRole("region", { name: "Your harnesses" }).or(page.getByRole("link", { name: "Connect Claude Code" }))).toBeVisible();
   });
@@ -63,10 +64,11 @@ test.describe.serial("AI guide, signed in, no API key on the server", () => {
     expect(r).toEqual([400, 400, 413]);
   });
 
-  test("Write a skill shows Draft with Claude as not set up, and the examples still fill the form", async () => {
+  test("Write a skill shows 'AI help is coming soon' instead of Draft with Claude, and the examples still fill the form", async () => {
     await page.goto("/skills/new");
-    await expect(page.getByText("Draft with Claude")).toBeVisible();
-    await expect(page.getByText("The AI guide isn't set up on this server yet.")).toBeVisible();
+    await expect(page.getByRole("note").getByText("AI help is coming soon")).toBeVisible();
+    await expect(page.getByText(/isn't set up/)).toHaveCount(0);
+    await expect(page.getByText("Draft with Claude")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Draft it" })).toHaveCount(0);
     await page.getByRole("button", { name: "Commit message style" }).click();
     await expect(page.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("commit-message-style");

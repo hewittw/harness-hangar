@@ -4,6 +4,7 @@ import { ensureSeeded } from "@/lib/server/seed";
 import { listHarnesses, loadParts } from "@/lib/server/store";
 import { guideConfigured } from "@/lib/server/guide";
 import { Composer } from "./composer";
+import { AiHelpSoon } from "@/components/ai-help-soon";
 import { GuideBox } from "./guide-box";
 import { MakeShell } from "./shell";
 
@@ -14,13 +15,16 @@ export default async function MakePage() {
   await ensureSeeded(userId);
   const harnesses = await listHarnesses(userId, db);
   const parts = await loadParts(userId, harnesses.map((h) => h.id), db);
+  // Request time (userDb reads the session), so this is the live server value. Without a key the guide
+  // is replaced by one calm line, and picking parts by hand is the whole page.
+  const guideReady = guideConfigured();
 
   return (
     <MakeShell>
-      <GuideBox ready={guideConfigured()} />
-      <div className="my-10 flex items-center gap-4 sm:my-12">
+      {guideReady ? <GuideBox /> : <AiHelpSoon>For now, pick the parts you want below.</AiHelpSoon>}
+      <div className={`${guideReady ? "my-10 sm:my-12" : "mb-10 mt-8 sm:mb-12"} flex items-center gap-4`}>
         <span className="h-px flex-1 bg-hairline" aria-hidden />
-        <h2 className="ds-label">Or pick parts yourself</h2>
+        <h2 className="ds-label">{guideReady ? "Or pick parts yourself" : "Pick parts yourself"}</h2>
         <span className="h-px flex-1 bg-hairline" aria-hidden />
       </div>
       {harnesses.length === 0 ? (
