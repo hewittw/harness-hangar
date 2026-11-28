@@ -8,7 +8,7 @@ import { KIND_LABEL, KIND_ORDER, kindCount } from "@/lib/labels";
 import { installCommand } from "@/lib/install-command";
 import type { PartKind, StoredPart } from "@/lib/harness";
 import { CopyButton } from "@/components/copy-button";
-import { BackIcon, ChevronIcon, KindIcon, Kicker, PencilIcon, RocketIcon, formatDate, pad2, plural } from "../ui";
+import { BackIcon, ChevronIcon, KindIcon, Kicker, PencilIcon, PlusIcon, RocketIcon, formatDate, pad2, plural } from "../ui";
 import { EditForm } from "./edit-form";
 import { DeleteZone } from "./delete-zone";
 
@@ -80,6 +80,9 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
               </a>
             )}
           </nav>
+          <Link href={`/skills/new?to=${h.id}`} className="ds-btn ds-btn-glass ds-btn-sm mt-4">
+            <PlusIcon /> Add a skill
+          </Link>
         </div>
 
         <section className="ds-glow relative overflow-hidden p-5 sm:p-7" style={{ boxShadow: "var(--shadow-pop)" }} aria-labelledby="launch-title">
@@ -127,7 +130,21 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
           {k === "skill" && (
             <Expandables>
               {byKind("skill").map((p) => (
-                <Expandable key={p.id} kind="skill" name={p.name} meta={plural(p.content.files.length, "file")}>
+                <Expandable
+                  key={p.id}
+                  kind="skill"
+                  name={p.name}
+                  meta={plural(p.content.files.length, "file")}
+                  action={
+                    <Link
+                      href={`/skills/edit?harness=${h.id}&skill=${encodeURIComponent(p.name)}`}
+                      className="ds-btn ds-btn-ghost ds-btn-sm"
+                      aria-label={`Edit ${p.name}`}
+                    >
+                      <PencilIcon /> <span className="max-sm:sr-only">Edit</span>
+                    </Link>
+                  }
+                >
                   {p.content.files.map((f) => (
                     <div key={f.path}>
                       <p className="ds-label mb-2 !normal-case !tracking-normal">{f.path}</p>
@@ -277,21 +294,26 @@ function Expandables({ children }: { children: ReactNode }) {
   );
 }
 
-function Expandable({ kind, name, meta, children }: { kind: PartKind; name: string; meta: string; children: ReactNode }) {
+function Expandable({ kind, name, meta, action, children }: { kind: PartKind; name: string; meta: string; action?: ReactNode; children: ReactNode }) {
+  // `action` (a link, like Edit) sits over the summary row rather than inside it: a summary can't hold another control.
   return (
-    <details className="group">
-      <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 transition-colors hover:bg-sunken/60 sm:px-6 [&::-webkit-details-marker]:hidden">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-ds-md border border-hairline bg-sunken text-ink-2 transition-colors group-open:text-accent">
-          <KindIcon kind={kind} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{name}</span>
-          <span className="ds-mono block truncate !text-[12px] text-ink-3">{meta}</span>
-        </span>
-        <ChevronIcon className="shrink-0 text-ink-3 transition-transform duration-200 group-open:rotate-90" />
-      </summary>
-      <div className="flex flex-col gap-4 px-5 pb-5 sm:px-6">{children}</div>
-    </details>
+    <div className="relative">
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 transition-colors hover:bg-sunken/60 sm:px-6 [&::-webkit-details-marker]:hidden">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-ds-md border border-hairline bg-sunken text-ink-2 transition-colors group-open:text-accent">
+            <KindIcon kind={kind} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-semibold">{name}</span>
+            <span className="ds-mono block truncate !text-[12px] text-ink-3">{meta}</span>
+          </span>
+          {action && <span className="w-11 shrink-0 sm:w-20" aria-hidden />}
+          <ChevronIcon className="shrink-0 text-ink-3 transition-transform duration-200 group-open:rotate-90" />
+        </summary>
+        <div className="flex flex-col gap-4 px-5 pb-5 sm:px-6">{children}</div>
+      </details>
+      {action && <div className="absolute right-[52px] top-[17px] sm:right-14">{action}</div>}
+    </div>
   );
 }
 
