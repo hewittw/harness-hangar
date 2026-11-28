@@ -89,6 +89,26 @@ export const isSlug = (s: unknown): s is string => typeof s === "string" && s.le
 // ---------- the public display name ----------
 
 export const PUBLISHER_MAX = 40;
+/**
+ * Names nobody may publish under, because they'd look official: matched anywhere in the name, ignoring case,
+ * accents, spaces, punctuation and look-alike digits ("Anthr0pic", "Hangar-Team", "the.official.one").
+ */
+export const RESERVED_PUBLISHER_WORDS = ["anthropic", "claude", "hangar", "official", "admin", "moderator"] as const;
+const LOOKALIKE: Record<string, string> = { "0": "o", "1": "l", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", $: "s", "!": "i", "|": "l" };
+
+/** Whether a display name contains a reserved word (see RESERVED_PUBLISHER_WORDS). */
+export function isReservedPublisherName(name: string): boolean {
+  const base = name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  const squash = (s: string) => s.replace(/[^a-z]/g, "");
+  const plain = squash(base);
+  const mapped = squash([...base].map((c) => LOOKALIKE[c] ?? c).join(""));
+  // "1" can stand for "i" as well as "l" ("adm1n").
+  const mappedI = squash([...base].map((c) => (c === "1" ? "i" : (LOOKALIKE[c] ?? c))).join(""));
+  return RESERVED_PUBLISHER_WORDS.some((w) => plain.includes(w) || mapped.includes(w) || mappedI.includes(w));
+}
 export const ANONYMOUS = "Anonymous";
 const EMAIL_LIKE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
 const CONTROL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/;
@@ -106,6 +126,9 @@ export function cleanPublisherName(raw: unknown): { ok: true; value: string } | 
   if (value.length > PUBLISHER_MAX) return { ok: false, message: `Keep the display name under ${PUBLISHER_MAX} characters.` };
   if (CONTROL.test(raw)) return { ok: false, message: "The display name has characters that can't be shown. Use plain letters and numbers." };
   if (EMAIL_LIKE.test(value)) return { ok: false, message: "Don't use an email address as your display name. Pick a name or use Anonymous." };
+  if (isReservedPublisherName(value)) {
+    return { ok: false, message: "That display name could make people think the harness is official (from Anthropic, Claude or Hangar). Pick a different name." };
+  }
   if (scanHarnessMeta({ name: value }).length) {
     return { ok: false, message: "That display name looks like it has something private in it. Pick a different name." };
   }

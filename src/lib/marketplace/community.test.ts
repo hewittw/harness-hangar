@@ -9,6 +9,7 @@ import {
   countKinds,
   defaultPublisherName,
   emptyCounts,
+  isReservedPublisherName,
   isSlug,
   makeSlug,
   randomSuffix,
@@ -73,6 +74,45 @@ describe("the public display name", () => {
     expect(cleanPublisherName("ghp_" + "a".repeat(36)).ok).toBe(false);
     expect(cleanPublisherName("bad\u202ename").ok).toBe(false);
     expect(cleanPublisherName(42).ok).toBe(false);
+  });
+
+  it("refuses names that look official (Anthropic, Claude, Hangar, official, admin, moderator)", () => {
+    for (const bad of [
+      "Anthropic",
+      "anthropic",
+      "ANTHROPIC team",
+      "Anth-ropic",
+      "A n t h r o p i c",
+      "Anthr0pic",
+      "Claude",
+      "claude.ai",
+      "Claude Code",
+      "Hangar",
+      "Hangar Team",
+      "hangar_official",
+      "Official",
+      "The Official One",
+      "admin",
+      "Site Admin",
+      "adm1n",
+      "Moderator",
+      "mod-erator",
+      "Ánthropic",
+    ]) {
+      expect(isReservedPublisherName(bad), bad).toBe(true);
+      const r = cleanPublisherName(bad);
+      expect(r.ok, bad).toBe(false);
+      if (!r.ok) expect(r.message).toMatch(/official/);
+    }
+    for (const fine of ["Ada Lovelace", "hewitt", "code-cat", "Anonymous", "Moderate Mike"]) {
+      expect(isReservedPublisherName(fine), fine).toBe(false);
+      expect(cleanPublisherName(fine).ok, fine).toBe(true);
+    }
+  });
+
+  it("falls back to Anonymous when the Clerk username is reserved", () => {
+    expect(defaultPublisherName({ username: "claude" })).toBe(ANONYMOUS);
+    expect(defaultPublisherName({ username: "hangar-admin" })).toBe(ANONYMOUS);
   });
 });
 
