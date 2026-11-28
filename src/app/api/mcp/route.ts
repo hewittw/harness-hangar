@@ -30,6 +30,8 @@ import { markUnreviewed } from "@/lib/server/review";
 import { ensureSeeded } from "@/lib/server/seed";
 import { rateLimitedBody, secondsUntilReset } from "@/lib/limits";
 import { registerMarketplaceTools } from "@/lib/server/marketplace-mcp";
+import { authChallenge, bearerToken, mcpResourceUrl, rateSubject, resolveMcpCaller, type McpCaller } from "@/lib/mcp-auth";
+import { touchOAuth, verifyOAuthToken } from "@/lib/server/oauth";
 
 export const maxDuration = 60;
 
@@ -41,7 +43,7 @@ const fail = (t: string): ToolResult => ({ content: [{ type: "text", text: t }],
 
 function userOf(ctx: unknown): string {
   const id = (ctx as Ctx).http?.authInfo?.clientId;
-  if (!id) throw new Error("unauthenticated"); // unreachable: the route rejects requests without a valid token
+  if (!id) throw new Error("unauthenticated"); // unreachable: the route rejects requests without a valid sign-in or token
   return id;
 }
 
@@ -370,42 +372,49 @@ const buildHandler = (userId: string) =>
   );
 
 async function authed(req: Request): Promise<Response> {
-  const header = req.headers.get("authorization") ?? "";
-  const token = header.match(/^Bearer\s+(\S+)$/i)?.[1];
-  let who: Awaited<ReturnType<typeof authenticateToken>> = null;
+  // Two ways in, same user id: a Clerk OAuth access token (Claude Code signed in through the browser)
+  // or a Hangar token (hk_…). See src/lib/mcp-auth.ts.
+  const token = bearerToken(req.headers.get("authorization"));
+  let who: McpCaller | null = null;
   try {
-    who = token ? await authenticateToken(token) : null;
+    who = await resolveMcpCaller(token, mcpResourceUrl(req.url), { hangarToken: authenticateToken, oauthToken: verifyOAuthToken });
   } catch (e) {
     console.error("token check failed", e);
     return Response.json(
-      { jsonrpc: "2.0", id: null, error: { code: -32603, message: "Hangar could not reach its database. Try again in a minute." } },
+      { jsonrpc: "2.0", id: null, error: { code: -32603, message: "Hangar could not check who you are right now. Try again in a minute." } },
       { status: 503 },
     );
   }
-  if (!token || !who) {
+  if (!who) {
     return Response.json(
       {
         jsonrpc: "2.0",
         id: null,
         error: {
           code: -32001,
-          message: `Missing, invalid or revoked Hangar token. Sign in at ${siteUrl()}/connect, create a token, and re-run the "claude mcp add" command it shows.`,
+          message: `Not signed in to Hangar, or the sign-in or token has expired or was revoked. In Claude Code, type /mcp, pick hangar and choose Authenticate to sign in again. Using a token instead? Make a new one at ${siteUrl()}/connect.`,
         },
       },
-      { status: 401, headers: { "WWW-Authenticate": 'Bearer error="invalid_token", error_description="Get a token at /connect"' } },
+      { status: 401, headers: { "WWW-Authenticate": authChallenge(req.url, !!token) } },
     );
   }
-  const { tokenId } = who;
-  after(() => touchToken(tokenId)); // last_used_at, written after the response is sent
-  if (!(await underRateLimit(who.tokenId, "mcp_request"))) {
+  const caller = who;
+  // last_used_at (or the OAuth twin), written after the response is sent; drives the setup guide.
+  after(() => (caller.kind === "token" ? touchToken(caller.tokenId) : touchOAuth(caller.userId, caller.clientId)));
+  if (!(await underRateLimit(rateSubject(caller), "mcp_request"))) {
     const retryAfter = secondsUntilReset("mcp_request");
     return Response.json(rateLimitedBody(await jsonRpcId(req), retryAfter), {
       status: 429,
       headers: { "Retry-After": String(retryAfter) },
     });
   }
-  (req as Request & { auth?: unknown }).auth = { token, clientId: who.userId, scopes: [], extra: { tokenId: who.tokenId } };
-  return buildHandler(who.userId)(req);
+  (req as Request & { auth?: unknown }).auth = {
+    token: token ?? "",
+    clientId: caller.userId,
+    scopes: [],
+    extra: caller.kind === "token" ? { tokenId: caller.tokenId } : { oauthClientId: caller.clientId },
+  };
+  return buildHandler(caller.userId)(req);
 }
 
 /** The JSON-RPC id of a single POSTed request, so the 429 answers the call it refuses. Null otherwise. */
