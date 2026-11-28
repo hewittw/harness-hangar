@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { userDb } from "@/lib/server/user-db";
 import { listHarnesses, type HarnessSummary } from "@/lib/server/store";
-import { INSTALL_PROMPT, SAVE_PROMPT, installCommand, partsSummary } from "@/lib/labels";
+import { partsSummary } from "@/lib/labels";
+import { INSTALL_PROMPT, SAVE_PROMPT, installCommand } from "@/lib/install-command";
 import { CopyButton } from "@/components/copy-button";
 import { ArrowIcon, DownloadIcon, Kicker, LayersIcon, RocketIcon, UploadIcon, formatDate } from "./ui";
 

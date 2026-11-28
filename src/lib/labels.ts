@@ -60,15 +60,3 @@ export function partsSummary(counts: Partial<Record<PartKind, number>>): string 
   const bits = KIND_ORDER.filter((k) => (counts[k] ?? 0) > 0).map((k) => kindCount(k, counts[k]!));
   return bits.length ? bits.join(" · ") : "Nothing inside yet";
 }
-
-export const INSTALL_PROMPT = "/mcp__hangar__install-harness";
-export const SAVE_PROMPT = "/mcp__hangar__save-harness";
-
-/**
- * The Claude Code command that installs one harness: /mcp__hangar__install-harness "Web app".
- * The name is always in double quotes (so names with spaces stay one argument), and any
- * backslash or double quote inside it is escaped with a backslash.
- */
-export function installCommand(name: string): string {
-  return `${INSTALL_PROMPT} "${name.replace(/["\\]/g, (c) => `\\${c}`)}"`;
-}

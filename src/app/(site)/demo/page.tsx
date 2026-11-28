@@ -4,13 +4,14 @@ import { DemoSection, Disclosure } from "@/components/demo/section";
 import { BAD, GOOD, Prompt, Reply, Terminal } from "@/components/demo/terminal";
 import { TryItButton } from "@/components/demo/try-it-button";
 import { Walkthrough } from "@/components/demo/walkthrough";
+import { INSTALL_PROMPT, SAVE_PROMPT, installCommand } from "@/lib/install-command";
 
 export const metadata = {
   title: "Demo · Hangar",
   description: "See what Hangar does in 75 seconds: your whole Claude Code setup, installed into any new folder with one command.",
 };
 
-const INSTALL = '/mcp__hangar__install-harness "Research papers"';
+const INSTALL = installCommand("Research papers");
 
 export default function DemoPage() {
   return (
@@ -139,7 +140,7 @@ export default function DemoPage() {
               icon={<SaveIcon />}
               title="Save"
               where="In Claude Code"
-              code="/mcp__hangar__save-harness"
+              code={SAVE_PROMPT}
               text="In a project you like, one command saves its whole setup to Hangar, after a leak scan for keys and personal details."
             />
             <Step
@@ -154,7 +155,7 @@ export default function DemoPage() {
               icon={<InstallIcon />}
               title="Install"
               where="In Claude Code"
-              code="/mcp__hangar__install-harness"
+              code={INSTALL_PROMPT}
               text="In a new, empty folder, one command writes the whole setup. Copy it for any harness from My harnesses on the website."
               last
             />

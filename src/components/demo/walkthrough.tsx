@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Stage } from "@/components/prose/prose";
 import { CopyButton } from "@/components/copy-button";
+import { installCommand } from "@/lib/install-command";
 
 /**
  * The detailed step-by-step run for testers (the old Demo guide), kept accurate to the app.
@@ -73,7 +74,7 @@ export function Walkthrough() {
           <b>Research papers</b>, one of the four basics every account starts with, and the simplest: no MCP servers, hooks or
           keys to set up.
         </p>
-        <Cmd text={'/mcp__hangar__install-harness "Research papers"'} />
+        <Cmd text={installCommand("Research papers")} />
         <p>
           Claude asks what the folder is for, shows the permission rules it is about to write, and waits for your OK. To pick a
           different harness, leave the name off and Claude lists yours. Names with spaces go in double quotes.

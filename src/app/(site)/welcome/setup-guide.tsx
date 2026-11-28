@@ -5,10 +5,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { TokenMaker } from "../connect/token-maker";
 import { CopyButton } from "@/components/copy-button";
+import { SAVE_PROMPT } from "@/lib/install-command";
 import { POLL_EVERY_MS, POLL_FOR_MS, SETUP_STEP_COUNT, stepStatus, type SetupState, type SetupStep } from "@/lib/setup";
 
 const DEMO_DIR_CMD = "mkdir ~/hangar-demo && cd ~/hangar-demo && claude";
-const SAVE_CMD = "/mcp__hangar__save-harness";
 
 type StepNo = 1 | 2 | 3;
 const STEPS: { n: StepNo; title: string; short: string; doneText: string }[] = [
@@ -324,8 +324,8 @@ function NextSteps() {
             run this. Claude shows what it will upload before it saves.
           </p>
           <div className="mt-auto flex flex-col gap-2 pt-5">
-            <pre className="ds-code [overflow-wrap:anywhere] [word-break:normal]">{SAVE_CMD}</pre>
-            <CopyButton text={SAVE_CMD} />
+            <pre className="ds-code [overflow-wrap:anywhere] [word-break:normal]">{SAVE_PROMPT}</pre>
+            <CopyButton text={SAVE_PROMPT} />
           </div>
         </div>
       </li>
