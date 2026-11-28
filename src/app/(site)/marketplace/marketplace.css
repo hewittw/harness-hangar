@@ -22,9 +22,8 @@
 
 /* Dark translucent pill for white text and icons on the covers (readable on every palette). */
 /* No backdrop blur: dozens of blurred chips over gradients are slow to paint on phones. */
-/* 0.66: white 11.5px text ("Official") stays 4.5:1 even over the lightest aurora and mono covers. */
 .mk-glass {
-  background: rgb(10 18 38 / 0.66);
+  background: rgb(10 18 38 / 0.56);
   border: 1px solid rgb(255 255 255 / 0.22);
 }
 .mk-monogram {
