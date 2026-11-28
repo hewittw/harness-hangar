@@ -15,9 +15,20 @@ export type PackCard = {
 
 /**
  * Pick a starter library and load it into your account.
- * `next` is where the success state points (Library by default; Connect on the welcome page).
+ * `next` is where the success state points (My harnesses by default).
+ * `have` is the names of harnesses already in the account, so cards can show which packs are already loaded
+ * (loading matches by name and skips those, so this is exactly what a load would skip).
  */
-export function StarterPicker({ packs, next = { href: "/library", label: "Open My harnesses" } }: { packs: PackCard[]; next?: { href: string; label: string } }) {
+export function StarterPicker({
+  packs,
+  have = [],
+  next = { href: "/library", label: "Open My harnesses" },
+}: {
+  packs: PackCard[];
+  have?: string[];
+  next?: { href: string; label: string };
+}) {
+  const owned = new Set(have);
   const [loading, setLoading] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, StarterResult>>({});
   const [, start] = useTransition();
@@ -26,8 +37,10 @@ export function StarterPicker({ packs, next = { href: "/library", label: "Open M
     <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {packs.map((p) => {
         const r = results[p.id];
-        const done = r && !r.error;
         const busy = loading === p.id;
+        const inAccount = p.harnesses.filter((h) => owned.has(h.name) || r?.added.includes(h.name) || r?.skipped.includes(h.name)).length;
+        const allThere = inAccount === p.harnesses.length;
+        const done = (r && !r.error) || allThere;
         return (
           <li key={p.id} className="flex">
             <div className={`ds-glow ds-lift relative flex w-full flex-col overflow-hidden p-6 ${done ? "!border-transparent" : ""}`}>
@@ -36,18 +49,39 @@ export function StarterPicker({ packs, next = { href: "/library", label: "Open M
                 <span className="grid h-11 w-11 place-items-center rounded-ds-md text-white" style={{ background: "var(--brand)" }}>
                   <PackIcon icon={p.icon} />
                 </span>
-                <span className="ds-chip">{p.harnesses.length} harnesses</span>
+                {allThere ? (
+                  <span className="ds-chip ds-chip-ok">
+                    <span className="ds-dot" /> Loaded
+                  </span>
+                ) : inAccount > 0 ? (
+                  <span className="ds-chip ds-chip-accent">
+                    {inAccount} of {p.harnesses.length} loaded
+                  </span>
+                ) : (
+                  <span className="ds-chip">{p.harnesses.length} harnesses</span>
+                )}
               </div>
               <h3 className="ds-h3 relative mt-5">{p.name}</h3>
               <p className="ds-label relative mt-1 !tracking-[0.12em]">{p.tagline}</p>
               <p className="ds-small relative mt-3">{p.blurb}</p>
               <ul className="relative mt-4 space-y-1.5">
-                {p.harnesses.map((h) => (
-                  <li key={h.name} className="flex items-center justify-between gap-3 rounded-ds-sm border border-hairline bg-sunken/60 px-3 py-2 text-[14px]">
-                    <span className="truncate">{h.name}</span>
-                    <span className="ds-mono shrink-0 text-[12px] text-ink-3">{h.parts} parts</span>
-                  </li>
-                ))}
+                {p.harnesses.map((h) => {
+                  const there = owned.has(h.name) || r?.added.includes(h.name) || r?.skipped.includes(h.name);
+                  return (
+                    <li key={h.name} className="flex items-center justify-between gap-3 rounded-ds-sm border border-hairline bg-sunken/60 px-3 py-2 text-[14px]">
+                      <span className="flex min-w-0 items-center gap-2">
+                        {there && (
+                          <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-ok" aria-hidden>
+                            <path d="m5 12 5 5 9-10" />
+                          </svg>
+                        )}
+                        <span className="truncate">{h.name}</span>
+                        {there && <span className="sr-only">(in My harnesses)</span>}
+                      </span>
+                      <span className="ds-mono shrink-0 text-[12px] text-ink-3">{h.parts} parts</span>
+                    </li>
+                  );
+                })}
               </ul>
 
               <div className="relative mt-auto pt-5">
@@ -55,8 +89,8 @@ export function StarterPicker({ packs, next = { href: "/library", label: "Open M
                   <div className="flex flex-col gap-3">
                     <p className="flex items-center gap-2 text-[14px] text-ok">
                       <span className="ds-dot" />
-                      {r.added.length ? `Added ${r.added.length} harness${r.added.length === 1 ? "" : "es"}` : "Already in My harnesses"}
-                      {r.skipped.length > 0 && r.added.length > 0 && <span className="text-ink-3"> · {r.skipped.length} already there</span>}
+                      {r?.added.length ? `Added ${r.added.length} harness${r.added.length === 1 ? "" : "es"}` : "Already in My harnesses"}
+                      {r && r.skipped.length > 0 && r.added.length > 0 && <span className="text-ink-3"> · {r.skipped.length} already there</span>}
                     </p>
                     <Link href={next.href} className="ds-btn ds-btn-solid self-start">
                       {next.label} →
@@ -73,6 +107,7 @@ export function StarterPicker({ packs, next = { href: "/library", label: "Open M
                       type="button"
                       className="ds-btn ds-btn-brand w-full"
                       disabled={loading !== null}
+                      aria-label={inAccount > 0 && !busy ? `${loadLabel(p.harnesses.length - inAccount)} from ${p.name}` : undefined}
                       onClick={() => {
                         setLoading(p.id);
                         start(async () => {
@@ -82,7 +117,7 @@ export function StarterPicker({ packs, next = { href: "/library", label: "Open M
                         });
                       }}
                     >
-                      {busy ? "Loading…" : `Load ${p.name}`}
+                      {busy ? "Loading…" : inAccount > 0 ? loadLabel(p.harnesses.length - inAccount) : `Load ${p.name}`}
                     </button>
                   </>
                 )}
@@ -94,6 +129,8 @@ export function StarterPicker({ packs, next = { href: "/library", label: "Open M
     </ul>
   );
 }
+
+const loadLabel = (rest: number) => (rest === 1 ? "Load the last harness" : `Load the other ${rest} harnesses`);
 
 const ic = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 

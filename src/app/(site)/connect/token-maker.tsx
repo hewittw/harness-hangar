@@ -5,7 +5,9 @@ import { createToken } from "@/app/actions";
 import { CopyButton } from "@/components/copy-button";
 
 type Connected = { count: number; latestLabel: string; latestUsed: string | null };
-export function TokenMaker({ mcpUrl, connected, tryCmd }: { mcpUrl: string; connected: Connected | null; tryCmd: string }) {
+/** `embedded`: used inside the /welcome setup guide, which tracks the steps itself and is told when the command shows and is dismissed. */
+type Embedded = { onToken: () => void; onDone: () => void };
+export function TokenMaker({ mcpUrl, connected, tryCmd, embedded }: { mcpUrl: string; connected: Connected | null; tryCmd: string; embedded?: Embedded }) {
   const [label, setLabel] = useState("My laptop");
   const [adding, setAdding] = useState(false);
   const [token, setToken] = useState<string | null>(null);
@@ -21,7 +23,7 @@ export function TokenMaker({ mcpUrl, connected, tryCmd }: { mcpUrl: string; conn
       <div className="ds-glow p-6 sm:p-7">
         <div className="relative">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="ds-label">Connect · step 2 of 2</span>
+            <span className="ds-label">{embedded ? "Your token" : "Connect · step 2 of 2"}</span>
             <span className="ds-chip ds-chip-ok">
               <span className="ds-dot" /> Token ready
             </span>
@@ -38,7 +40,7 @@ export function TokenMaker({ mcpUrl, connected, tryCmd }: { mcpUrl: string; conn
             </svg>
             <p className="ds-small">
               <span className="font-semibold text-ink">Shown once.</span> Copy it now: Hangar stores only a hash of the token, so it can&apos;t show it
-              again. Lost it? Revoke it below and make a new one.
+              again. Lost it? {embedded ? "Revoke it on the Connect page" : "Revoke it below"} and make a new one.
             </p>
           </div>
           <button
@@ -47,6 +49,7 @@ export function TokenMaker({ mcpUrl, connected, tryCmd }: { mcpUrl: string; conn
             onClick={() => {
               setToken(null);
               setAdding(false);
+              embedded?.onDone();
             }}
           >
             I&apos;ve run it: done
@@ -105,7 +108,10 @@ export function TokenMaker({ mcpUrl, connected, tryCmd }: { mcpUrl: string; conn
         start(async () => {
           try {
             const r = await createToken(label);
-            if (r.token) setToken(r.token);
+            if (r.token) {
+              setToken(r.token);
+              embedded?.onToken();
+            }
             else setError(r.error ?? "Something went wrong. Try again.");
           } catch {
             setError("Something went wrong. Check your connection and try again.");
@@ -115,7 +121,7 @@ export function TokenMaker({ mcpUrl, connected, tryCmd }: { mcpUrl: string; conn
     >
       <div className="relative">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="ds-label">Connect · step 1 of 2</span>
+          <span className="ds-label">{embedded ? "Your token" : "Connect · step 1 of 2"}</span>
           {connected ? (
             <button type="button" className="ds-btn ds-btn-ghost ds-btn-sm" onClick={() => setAdding(false)}>
               Cancel
