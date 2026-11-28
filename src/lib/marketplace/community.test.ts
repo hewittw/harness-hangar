@@ -96,13 +96,35 @@ describe("the public display name", () => {
       "Site Admin",
       "Moderators",
       "\u00c1nthropic",
+      "claudeai",
+      "CLAUDEBOT",
+      "Hangarteam",
+      "AnthropicTeam",
+      "Administrator",
+      "Cla-ude",
+      "Clau de",
+      "Claude_AI",
+      "Off1cial",
     ]) {
       expect(isReservedPublisherName(bad), bad).toBe(true);
       const r = cleanPublisherName(bad);
       expect(r.ok, bad).toBe(false);
       if (!r.ok) expect(r.message).toMatch(/official/);
     }
-    for (const fine of ["Claudette", "Badminton Bob", "Philanthropic Phil", "Unofficial Jane", "Brad Minton", "Ada Lovelace", "hewitt", "Moderate Mike", "Anonymous"]) {
+    for (const fine of [
+      "Claudette",
+      "Claudine Roy",
+      "Badminton Bob",
+      "Philanthropic Phil",
+      "Unofficial Jane",
+      "Brad Minton",
+      "Shangarh",
+      "Lisa Admintz",
+      "Ada Lovelace",
+      "hewitt",
+      "Moderate Mike",
+      "Anonymous",
+    ]) {
       expect(isReservedPublisherName(fine), fine).toBe(false);
       expect(cleanPublisherName(fine).ok, fine).toBe(true);
     }

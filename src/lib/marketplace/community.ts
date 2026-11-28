@@ -131,10 +131,31 @@ function nameWords(name: string, one: "l" | "i"): string[] {
   return words;
 }
 
-/** Whether a display name contains a reserved word (see RESERVED_PUBLISHER_WORDS) as a whole word (or its plural). */
+/** Brand words: also refused at the start of a word ("claudeai", "CLAUDEBOT", "Hangarteam"), except real names. */
+const RESERVED_PREFIXES = ["anthropic", "claude", "hangar"] as const;
+const PREFIX_ALLOWED = new Set(["claudette", "claudettes", "claudel", "claudell", "claudelle", "claudene", "claudine", "claudius"]);
+/** Other forms of the role words. */
+const RESERVED_FORMS = ["administrator", "administrators", "sysadmin", "moderators", "mods", "officials", "officially"];
+
+/**
+ * Whether a display name contains a reserved word (see RESERVED_PUBLISHER_WORDS): as a whole word or its plural, a
+ * word starting with a brand word (unless it's a real name such as Claudette), or a reserved word split by spaces or
+ * punctuation ("Cla-ude", "Clau de").
+ */
 export function isReservedPublisherName(name: string): boolean {
-  const reserved = new Set<string>(RESERVED_PUBLISHER_WORDS.flatMap((w) => [w, `${w}s`]));
-  return (["l", "i"] as const).some((one) => nameWords(name, one).some((w) => reserved.has(w)));
+  const reserved = new Set<string>([...RESERVED_PUBLISHER_WORDS.flatMap((w) => [w, `${w}s`]), ...RESERVED_FORMS]);
+  const hit = (w: string) => reserved.has(w) || (!PREFIX_ALLOWED.has(w) && RESERVED_PREFIXES.some((p) => w.startsWith(p)));
+  return (["l", "i"] as const).some((one) => {
+    const words = nameWords(name, one);
+    if (words.some(hit)) return true;
+    // Two or three neighbouring words that together spell a reserved word exactly.
+    for (let i = 0; i < words.length; i++) {
+      for (const n of [2, 3]) {
+        if (i + n <= words.length && reserved.has(words.slice(i, i + n).join(""))) return true;
+      }
+    }
+    return false;
+  });
 }
 export const ANONYMOUS = "Anonymous";
 const EMAIL_LIKE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
