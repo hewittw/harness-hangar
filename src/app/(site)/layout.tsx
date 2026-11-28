@@ -5,6 +5,14 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { NavLinks } from "./nav-links";
 
+/** Footer links, in display order. The Project report lives here, not in the top nav. */
+const FOOTER_LINKS: { href: string; label: string; external?: true }[] = [
+  { href: "/report", label: "Project report" },
+  { href: "/demo", label: "Demo" },
+  { href: "https://github.com/hewittw/harness-hangar", label: "GitHub", external: true },
+];
+const footerLink = "ds-label inline-block py-1 no-underline transition-colors hover:!text-ink";
+
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="ds flex min-h-screen flex-col overflow-x-clip">
@@ -58,12 +66,32 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <div className="flex-1">{children}</div>
 
       <footer className="border-t border-hairline">
-        <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-4 px-5 py-10 sm:flex-row sm:items-center sm:px-8">
-          <Wordmark size="sm" />
-          <div className="flex items-center gap-3">
-            <span className="ds-pulse" aria-hidden />
-            <span className="ds-label">Hangar v1 · your harnesses, ready to launch</span>
+        <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-6 px-5 py-10 sm:flex-row sm:items-center sm:px-8">
+          <div className="flex flex-col gap-3">
+            <Wordmark size="sm" />
+            <div className="flex items-center gap-3">
+              <span className="ds-pulse" aria-hidden />
+              <span className="ds-label">Hangar · your Claude setup, in every project</span>
+            </div>
           </div>
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              {FOOTER_LINKS.map((l) => (
+                <li key={l.href}>
+                  {l.external ? (
+                    <a href={l.href} target="_blank" rel="noreferrer" className={footerLink}>
+                      {l.label} <span aria-hidden>↗</span>
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    <Link href={l.href} className={footerLink}>
+                      {l.label}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </footer>
     </div>

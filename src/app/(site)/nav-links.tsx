@@ -3,30 +3,30 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const APP = [
-  { href: "/library", label: "Library" },
-  { href: "/make", label: "Make" },
-  { href: "/connect", label: "Connect" },
-];
-const INFO = [
-  { href: "/about", label: "About" },
-  { href: "/demo", label: "Demo guide" },
+/**
+ * The one top-bar nav, in display order. Items marked `signedIn` only show when signed in, so signing in adds
+ * items without moving the ones everyone sees. To add a page, add one line here (for example a Marketplace item
+ * for everyone, or a "Write a skill" item with `signedIn: true`).
+ */
+const NAV: { href: string; label: string; signedIn?: true }[] = [
+  { href: "/library", label: "My harnesses", signedIn: true },
+  { href: "/make", label: "Combine", signedIn: true },
+  { href: "/demo", label: "Demo" },
 ];
 
-/** Info pages are for everyone; app pages only when signed in. */
 export function NavLinks({ signedIn }: { signedIn: boolean }) {
-  const NAV = signedIn ? [...APP, ...INFO] : INFO;
+  const items = NAV.filter((n) => signedIn || !n.signedIn);
   const path = usePathname();
   return (
-    <nav className="mr-1 flex items-center gap-0.5 sm:mr-2 sm:gap-1">
-      {NAV.map((n) => {
+    <nav aria-label="Main" className="mr-1 flex items-center gap-0.5 sm:mr-2 sm:gap-1">
+      {items.map((n) => {
         const active = path === n.href || path.startsWith(`${n.href}/`);
         return (
           <Link
             key={n.href}
             href={n.href}
             aria-current={active ? "page" : undefined}
-            className={`ds-btn ds-btn-ghost ds-btn-sm !px-2 !text-[13px] md:!px-3.5 md:!text-[13.5px] ${active ? "!bg-sunken !text-ink" : ""}`}
+            className={`ds-btn ds-btn-ghost ds-btn-sm whitespace-nowrap !px-2 !text-[13px] md:!px-3.5 md:!text-[13.5px] ${active ? "!bg-sunken !text-ink" : ""}`}
           >
             {n.label}
           </Link>
