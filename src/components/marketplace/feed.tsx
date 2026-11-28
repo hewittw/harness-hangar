@@ -522,7 +522,7 @@ function EmptyState({
   if (saved && !q) {
     return (
       <div className="ds-glow mt-5 flex flex-col items-center gap-4 px-6 py-14 text-center">
-        <span className="grid h-14 w-14 place-items-center rounded-full text-white" style={{ background: "var(--brand)" }} aria-hidden>
+        <span className="grid h-14 w-14 place-items-center rounded-full ds-mark" aria-hidden>
           <HeartIcon size={26} filled />
         </span>
         <h2 className="ds-h3">No saves yet</h2>

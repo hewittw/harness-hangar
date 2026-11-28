@@ -24,18 +24,22 @@ export const authAppearance = {
     formFieldInput: {
       height: "44px",
       backgroundColor: "var(--sunken)",
-      boxShadow: "0 0 0 1px var(--hairline-2) !important",
-      "&:focus": { backgroundColor: "var(--raised)", boxShadow: "0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft) !important" },
+      boxShadow: "0 0 0 1px var(--control-line) !important",
+      // Same 2px edge as .ds-input:focus. --ds-focus, not --accent: Clerk redefines --accent on its elements.
+      "&:focus": { backgroundColor: "var(--raised)", boxShadow: "0 0 0 2px var(--ds-focus), 0 0 0 5px var(--accent-soft) !important" },
     },
     formButtonPrimary: {
       height: "44px",
       border: 0,
       borderRadius: "999px",
-      color: "#fff",
-      fontSize: "15px",
-      fontWeight: 600,
-      textShadow: "0 1px 1px rgb(0 0 0 / 0.15)",
-      backgroundImage: "var(--brand)",
+      color: "var(--on-brand)",
+      // A big brand button, like .ds-btn-brand.ds-btn-lg: large text (18.67px bold) needs 3:1, which the halo gives it
+      // on the brand gradient itself.
+      fontSize: "18.7px",
+      fontWeight: 700,
+      letterSpacing: "-0.012em",
+      textShadow: "var(--on-brand-halo)",
+      backgroundImage: "var(--brand-btn)",
       backgroundSize: "160% 100%",
       backgroundPosition: "0% 50%",
       backgroundOrigin: "border-box",

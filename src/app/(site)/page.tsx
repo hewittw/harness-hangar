@@ -30,7 +30,7 @@ export default function Home() {
         <div className="ds-horizon" aria-hidden />
 
         <div className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col justify-center px-5 pb-36 pt-16 sm:px-8 sm:pt-24">
-          <div className="flex items-center gap-3">
+          <div className="ds-eyebrow">
             <span className="ds-pulse" aria-hidden />
             <span className="ds-label !text-ink-2">Your setup manager for Claude Code</span>
           </div>
@@ -101,8 +101,8 @@ export default function Home() {
               {STAGES.map(([t, d], i) => (
                 <li key={t}>
                   <span
-                    className="grid h-14 w-14 place-items-center rounded-full font-[family-name:var(--font-code)] text-[13px] text-white"
-                    style={{ background: "var(--brand)", boxShadow: i === 3 ? "0 0 0 6px var(--accent-soft), 0 0 30px var(--g3)" : undefined }}
+                    className="grid h-14 w-14 place-items-center rounded-full font-[family-name:var(--font-code)] text-[13px] ds-mark"
+                    style={{ boxShadow: i === 3 ? "0 0 0 6px var(--accent-soft), 0 0 30px var(--g3)" : undefined }}
                   >
                     0{i + 1}
                   </span>

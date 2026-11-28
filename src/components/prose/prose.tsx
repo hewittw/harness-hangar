@@ -27,7 +27,7 @@ export function ProsePage({
         <div className="ds-mesh-fade" aria-hidden />
         <div className="ds-stars" aria-hidden />
         <div className="relative z-10 mx-auto max-w-[1240px] px-5 pb-20 pt-20 sm:px-8 sm:pb-24 sm:pt-28">
-          <div className="flex items-center gap-3">
+          <div className="ds-eyebrow">
             <span className="ds-pulse" aria-hidden />
             <span className="ds-label !text-ink-2">{kicker}</span>
           </div>
@@ -71,8 +71,8 @@ export function Stage({ n, title, time, last, children }: { n: number; title: st
         />
       )}
       <span
-        className="relative z-10 grid h-11 w-11 place-items-center rounded-full font-[family-name:var(--font-code)] text-[12.5px] text-white sm:h-14 sm:w-14 sm:text-[13px]"
-        style={{ background: "var(--brand)", boxShadow: "0 0 0 5px var(--canvas), 0 0 24px color-mix(in oklab, var(--g3) 55%, transparent)" }}
+        className="relative z-10 grid h-11 w-11 place-items-center rounded-full font-[family-name:var(--font-code)] text-[12.5px] ds-mark sm:h-14 sm:w-14 sm:text-[13px]"
+        style={{ boxShadow: "0 0 0 5px var(--canvas), 0 0 24px color-mix(in oklab, var(--g3) 55%, transparent)" }}
       >
         {String(n).padStart(2, "0")}
       </span>

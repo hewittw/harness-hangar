@@ -13,10 +13,12 @@
   --raised: #ffffff;
   --sunken: #f3f5fa;
   --ink: #0a1226;
-  --ink-2: rgb(10 18 38 / 0.68);
-  --ink-3: rgb(10 18 38 / 0.6);
+  --ink-2: rgb(10 18 38 / 0.72);
+  --ink-3: rgb(10 18 38 / 0.64);
   --hairline: rgb(10 18 38 / 0.08);
   --hairline-2: rgb(10 18 38 / 0.15);
+  /* Outline of form controls: 3:1 against the canvas and the sunken field fill (WCAG 1.4.11). */
+  --control-line: rgb(10 18 38 / 0.47);
   --glass: rgb(255 255 255 / 0.7);
   --glass-strong: rgb(255 255 255 / 0.86);
   --edge: rgb(10 18 38 / 0.1);
@@ -28,9 +30,12 @@
   --planet: #f6f8fc;
   --mesh-opacity: 0.9;
   --noise-opacity: 0.035;
-  --ok: #067a52;
-  --warn: #8a5a00;
-  --danger: #c4282d;
+  /* Status colors stay 4.5:1 on their own 12% tint over canvas-2 (chips). */
+  --ok: #03704b;
+  --warn: #885903;
+  --danger: #be1c27;
+  /* Fill of the destructive confirm button, behind white text: 4.5:1. */
+  --danger-strong: var(--danger);
 }
 
 [data-theme="dark"] {
@@ -44,6 +49,7 @@
   --ink-3: rgb(243 244 248 / 0.58);
   --hairline: rgb(255 255 255 / 0.07);
   --hairline-2: rgb(255 255 255 / 0.13);
+  --control-line: rgb(255 255 255 / 0.36);
   --glass: rgb(12 14 23 / 0.6);
   --glass-strong: rgb(12 14 23 / 0.82);
   --edge: rgb(255 255 255 / 0.08);
@@ -58,9 +64,42 @@
   --ok: #3dd68c;
   --warn: #f5c84b;
   --danger: #ff6369;
+  --danger-strong: #d42a31;
 }
 
 /* ---------- palettes (brand gradient + one accent) ---------- */
+/*
+ * The brand colors stay as they are; contrast is solved per use (WCAG 2.2 AA), checked at the worst point of each gradient:
+ * --g1..--g5  the palette itself: glows, mesh, rails, step circles and icon tiles (--brand, --brand-mark: aurora uses the
+ *             nudged --k1/--k2 there too). Never put body text on these.
+ * --k1..--k4  big brand buttons (.ds-btn-brand.ds-btn-lg, --brand-btn): the --g stops, nudged only where white large
+ *             text can't reach 3:1 even with the soft dark halo (--on-brand-halo) behind the label.
+ * --b1..--b4  small text on brand (default and small buttons, chips; --brand-strong): each stop >= 4.5:1 with --on-brand.
+ *             Same hues as --g, just deeper.
+ * --t1..--t4  gradient headline text on the canvas (.ds-brand-text, large text): each stop >= 3:1.
+ * --accent    text, links and focus rings: >= 4.5:1 on the canvas and on its own soft tint.
+ * Defaults come first, so a palette block below overrides them at the same specificity.
+ */
+:root,
+[data-palette] {
+  --k1: var(--g1);
+  --k2: var(--g2);
+  --k3: var(--g3);
+  --k4: var(--g4);
+  --on-brand: #fff;
+  --on-brand-shadow: 0 1px 1px rgb(0 0 0 / 0.15);
+  /* A soft dark halo hugging the letters of big brand buttons: the gradient keeps its color, the label gets 3:1. */
+  --on-brand-halo: 0 0 1px rgb(0 0 0 / 0.8), 0 0 2px rgb(0 0 0 / 0.6), 0 0 4px rgb(0 0 0 / 0.45), 0 0 10px rgb(0 0 0 / 0.3);
+  /* Numerals and icons on --brand marks (step circles, icon tiles) are graphics: 3:1 against the color around them. */
+  --on-mark: #fff;
+  --brand-mark: var(--brand);
+  --mark-halo: 0 0 1px rgb(0 0 0 / 0.6), 0 0 2px rgb(0 0 0 / 0.45), 0 0 4px rgb(0 0 0 / 0.25);
+  --mark-icon-halo: drop-shadow(0 0 0.5px rgb(0 0 0 / 0.7)) drop-shadow(0 0 1px rgb(0 0 0 / 0.55)) drop-shadow(0 0 3px rgb(0 0 0 / 0.3));
+  --t1: var(--g1);
+  --t2: var(--g2);
+  --t3: var(--g3);
+  --t4: var(--g4);
+}
 :root,
 [data-palette="ignition"] {
   --g1: #ffb547;
@@ -69,14 +108,26 @@
   --g4: #7a5cff;
   --g5: #2b6bff;
   --accent: #ff5b1f;
+  --b1: #b06100; /* deep amber: the hue-exact #a26a02 reads olive-brown */
+  --b2: #d24201;
+  --b3: #e40273;
+  --b4: #7657fa;
 }
 [data-palette="aurora"] {
   --g1: #43e8d8;
   --g2: #2bb8ff;
-  --g3: #4f6bff;
+  --g3: #5371ff; /* was #4f6bff: a hair lighter so it reads 4.5:1 as text on the dark terminals */
   --g4: #9b5cff;
   --g5: #ff6bd5;
-  --accent: #4f6bff;
+  --accent: #6083ff;
+  /* Cyan and sky are too light for white text even with the halo: nudged a little, same hues. */
+  --k1: #38d6c8;
+  --k2: #26aff6;
+  --brand-mark: linear-gradient(100deg, var(--k1) 0%, var(--k2) 28%, var(--g3) 58%, var(--g4) 100%);
+  --b1: #038379;
+  --b2: #017cb2;
+  --b3: #4b66f9;
+  --b4: #8f4ef1;
 }
 [data-palette="mono"] {
   --g1: #e9ecf4;
@@ -85,19 +136,51 @@
   --g4: #4a5163;
   --g5: #1e2230;
   --accent: #7d8597;
+  /* Silver buttons with ink text in both themes (white text on silver can't reach 3:1). */
+  --b1: #e9ecf4;
+  --b2: #b9c0d0;
+  --b3: #a3abbd;
+  --b4: #8a93a6;
+  --k1: var(--b1);
+  --k2: var(--b2);
+  --k3: var(--b3);
+  --k4: var(--b4);
+  --on-brand: #0a1226;
+  --on-brand-shadow: none;
+  --on-brand-halo: none;
+  /* Ink numerals and icons: the middle of the mono gradient is silver to slate. */
+  --on-mark: #0a1226;
+  --mark-halo: none;
+  --mark-icon-halo: none;
 }
 [data-theme="light"][data-palette="ignition"],
 [data-palette="ignition"] [data-theme="light"],
 [data-theme="light"]:not([data-palette]) {
-  --accent: #c2410c;
+  --accent: #af3802;
+  --t1: #e26b05;
+  --t2: #f95516;
+}
+[data-theme="light"][data-palette="aurora"],
+[data-palette="aurora"] [data-theme="light"] {
+  --accent: #3b50e4;
+  --t1: #079e92;
+  --t2: #0196d6;
 }
 [data-theme="light"][data-palette="mono"],
 [data-palette="mono"] [data-theme="light"] {
   --accent: #0a1226;
+  --t1: #8b8d95;
+  --t2: #868d9c;
 }
 [data-theme="dark"][data-palette="mono"],
 [data-palette="mono"] [data-theme="dark"] {
   --accent: #f3f4f8;
+  --t4: #6f778a;
+}
+/* Dark aurora: the accent ring is too close to the blue hero mesh behind the glass top bar, so focus uses a lighter tint. */
+[data-theme="dark"][data-palette="aurora"],
+[data-palette="aurora"] [data-theme="dark"] {
+  --ds-focus: #8ea4ff;
 }
 
 :root,
@@ -105,7 +188,17 @@
 [data-palette] {
   --accent-soft: color-mix(in oklab, var(--accent) 13%, transparent);
   --accent-line: color-mix(in oklab, var(--accent) 50%, transparent);
+  /*
+   * Keyboard focus ring. Its own name because Clerk redefines --accent on its elements, which would leave
+   * an outline of var(--accent) invalid (no ring at all) on the sign-in card and user menu.
+   */
+  --ds-focus: var(--accent);
   --brand: linear-gradient(100deg, var(--g1) 0%, var(--g2) 28%, var(--g3) 58%, var(--g4) 100%);
+  /* Big brand buttons: --brand with only the stops that must move nudged (see --k above). */
+  --brand-btn: linear-gradient(100deg, var(--k1) 0%, var(--k2) 28%, var(--k3) 58%, var(--k4) 100%);
+  /* Same shape as --brand, deep enough for small --on-brand text at every stop. */
+  --brand-strong: linear-gradient(100deg, var(--b1) 0%, var(--b2) 28%, var(--b3) 58%, var(--b4) 100%);
+  --brand-text: linear-gradient(100deg, var(--t1) 0%, var(--t2) 28%, var(--t3) 58%, var(--t4) 100%);
   --brand-soft: linear-gradient(100deg, color-mix(in oklab, var(--g2) 18%, transparent), color-mix(in oklab, var(--g4) 18%, transparent));
 }
 
@@ -161,10 +254,10 @@
     -webkit-font-smoothing: antialiased;
     transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
   }
-  .ds ::selection { background: var(--accent); color: #fff; }
+  .ds ::selection { background: var(--accent); color: var(--canvas); }
   /* One consistent keyboard focus ring for everything interactive. */
   .ds :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px;
+    outline: 2px solid var(--ds-focus); outline-offset: 2px; border-radius: 6px;
   }
   .ds-noise { position: relative; isolation: isolate; }
   .ds-noise::after {
@@ -190,7 +283,7 @@
     letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3);
   }
   .ds-mono { font-family: var(--font-code); font-size: 13px; letter-spacing: 0; }
-  .ds-brand-text { background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ds-brand-text { background: var(--brand-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .ds-fade-text {
     background: linear-gradient(180deg, var(--ink) 35%, color-mix(in oklab, var(--ink) 45%, transparent) 100%);
     -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -204,7 +297,7 @@
     transition: transform 140ms var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur), border-color var(--dur), filter var(--dur);
   }
   .ds-btn:active { transform: scale(0.98); }
-  .ds-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .ds-btn:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
   .ds-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
   .ds-btn-lg { height: 52px; padding: 0 28px; font-size: 16.5px; }
   .ds-btn-sm { height: 34px; padding: 0 14px; font-size: 13.5px; }
@@ -216,12 +309,21 @@
   .ds-btn-solid:hover:not(:disabled) { filter: brightness(1.08); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 14px 40px -12px color-mix(in oklab, var(--ink) 60%, transparent); }
   /* Brand: the gradient, with a soft glow underneath (Stripe). */
   /* border: 0 + border-box origin: a transparent border let the oversized gradient wrap and show a sliver at the left edge. */
+  /* Default and small sizes carry small text, so they sit on the deeper --brand-strong (4.5:1 at every stop). */
   .ds-btn-brand {
     isolation: isolate; will-change: transform; /* own layer: always painted above the animated hero */
     border: 0; background-origin: border-box; background-repeat: no-repeat;
-    color: #fff; background-image: var(--brand); background-size: 160% 100%; background-position: 0% 50%;
+    color: var(--on-brand); background-image: var(--brand-strong); background-size: 160% 100%; background-position: 0% 50%;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 12px 32px -10px color-mix(in oklab, var(--g3) 70%, transparent);
-    text-shadow: 0 1px 1px rgb(0 0 0 / 0.15);
+    text-shadow: var(--on-brand-shadow);
+  }
+  /*
+   * Big brand buttons keep the brand gradient itself. The label is WCAG large text (14pt bold = 18.67px, 700),
+   * so it needs 3:1, which the soft halo hugging the letters gives it on the light end of the gradient.
+   */
+  .ds-btn-brand.ds-btn-lg {
+    font-size: 18.7px; font-weight: 700; letter-spacing: -0.012em;
+    background-image: var(--brand-btn); text-shadow: var(--on-brand-halo);
   }
   .ds-btn-brand:hover:not(:disabled) { background-position: 100% 50%; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 18px 44px -12px color-mix(in oklab, var(--g3) 80%, transparent); }
   .ds-btn-glass {
@@ -240,7 +342,7 @@
     transition: color var(--dur), border-color var(--dur);
   }
   .ds-icon-btn:hover { color: var(--ink); border-color: var(--hairline-2); }
-  .ds-icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ds-icon-btn:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
 
   /* ---------- surfaces ---------- */
   .ds-card {
@@ -307,11 +409,12 @@
   /* ---------- form ---------- */
   .ds-input {
     width: 100%; height: 44px; padding: 0 14px; border-radius: var(--r-md); color: var(--ink);
-    background: var(--sunken); border: 1px solid var(--hairline); font: 500 15.5px/1 var(--font-text);
+    background: var(--sunken); border: 1px solid var(--control-line); font: 500 15.5px/1 var(--font-text);
     transition: border-color var(--dur), box-shadow var(--dur), background var(--dur);
   }
   .ds-input::placeholder { color: var(--ink-3); }
-  .ds-input:focus { outline: none; background: var(--raised); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  /* Focus: a solid 2px accent edge (border + 1px ring) inside the soft halo, so it reads at a glance. */
+  .ds-input:focus { outline: none; background: var(--raised); border-color: var(--ds-focus); box-shadow: 0 0 0 1px var(--ds-focus), 0 0 0 5px var(--accent-soft); }
   .ds-field { display: flex; flex-direction: column; gap: 8px; }
   .ds-field > span { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
   .ds-check { width: 17px; height: 17px; accent-color: var(--accent); }
@@ -321,7 +424,10 @@
     display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; white-space: nowrap;
     font: 600 12px/1 var(--font-text); color: var(--ink-2); background: var(--sunken); border: 1px solid var(--hairline);
   }
-  .ds-chip-brand { color: #fff; background: var(--brand); border-color: transparent; }
+  .ds-chip-brand { color: var(--on-brand); background: var(--brand-strong); border-color: transparent; }
+  /* Step circles and icon tiles: the brand gradient itself; their numerals and icons are graphics (3:1). */
+  .ds-mark { background: var(--brand-mark); color: var(--on-mark); text-shadow: var(--mark-halo); }
+  .ds-mark svg { filter: var(--mark-icon-halo); }
   .ds-chip-accent { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); }
   .ds-chip-ok { color: var(--ok); background: color-mix(in oklab, var(--ok) 12%, transparent); border-color: color-mix(in oklab, var(--ok) 35%, transparent); }
   .ds-chip-danger { color: var(--danger); background: color-mix(in oklab, var(--danger) 11%, transparent); border-color: color-mix(in oklab, var(--danger) 35%, transparent); }
@@ -344,6 +450,13 @@
 
   /* ---------- telemetry ---------- */
   .ds-stat { font-family: var(--font-display); font-stretch: 112%; font-weight: 700; font-size: 44px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  /* Eyebrow over a hero mesh: a small glass pill, so the label reads at 4.5:1 whatever blob drifts behind it. */
+  .ds-eyebrow {
+    /* Negative margins cancel the padding and border, so the dot and label stay exactly where they were. */
+    display: flex; width: fit-content; align-items: center; gap: 12px; padding: 7px 14px 7px 12px; margin: -8px 0 -8px -13px; border-radius: 999px;
+    background: var(--glass-strong); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid var(--edge); box-shadow: inset 0 1px 0 var(--edge-hi);
+  }
   .ds-pulse { position: relative; width: 8px; height: 8px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
   .ds-pulse::after { content: ""; position: absolute; inset: -5px; border-radius: 999px; border: 1px solid var(--accent); opacity: 0; animation: ds-ping 2.4s var(--ease) infinite; }
   @keyframes ds-ping { 0% { opacity: 0.7; transform: scale(0.5); } 100% { opacity: 0; transform: scale(1.9); } }
@@ -351,4 +464,13 @@
   @media (prefers-reduced-motion: reduce) {
     .ds *, .ds *::before, .ds *::after { animation: none !important; transition: none !important; }
   }
+}
+
+/*
+ * Clerk's own styles are unlayered and remove the outline on its buttons, which beats the layered focus ring above.
+ * Give every Clerk control (sign-in card, user menu) the same visible ring. --ds-focus, not --accent: Clerk redefines --accent.
+ */
+:where(.ds) :is([class*="cl-"]):is(button, a, [role="button"], [role="menuitem"]):focus-visible {
+  outline: 2px solid var(--ds-focus) !important;
+  outline-offset: 2px !important;
 }

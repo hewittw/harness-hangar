@@ -243,10 +243,7 @@ export function Composer({
                   aria-expanded={isOpen}
                 >
                   <span
-                    className={`hidden h-10 w-10 shrink-0 place-items-center rounded-ds-md border sm:grid ${isSource ? "border-transparent text-white" : "border-hairline bg-sunken text-ink-2"}`}
-                    style={
-                      isSource ? { background: "var(--brand)" } : undefined
-                    }
+                    className={`hidden h-10 w-10 shrink-0 place-items-center rounded-ds-md border sm:grid ${isSource ? "border-transparent ds-mark" : "border-hairline bg-sunken text-ink-2"}`}
                   >
                     <StackIcon />
                   </span>
@@ -301,7 +298,7 @@ export function Composer({
                         <fieldset key={k} className="mt-5 min-w-0">
                           <legend className="ds-label mb-2.5 flex items-center gap-2">
                             {KIND_LABEL[k].many}
-                            <span className="text-ink-3/70">{kp.length}</span>
+                            <span className="text-ink-3">{kp.length}</span>
                           </legend>
                           <ul className="flex flex-col gap-1.5">
                             {kp.map((p) => row(p))}
