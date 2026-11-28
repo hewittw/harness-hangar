@@ -60,3 +60,19 @@ export function partsSummary(counts: Partial<Record<PartKind, number>>): string 
   const bits = KIND_ORDER.filter((k) => (counts[k] ?? 0) > 0).map((k) => kindCount(k, counts[k]!));
   return bits.length ? bits.join(" · ") : "Nothing inside yet";
 }
+
+/**
+ * What one installed file is for, in plain words, for the "Which files?" list on a harness page.
+ * Paths come from buildInstallTree (src/lib/install.ts).
+ */
+export function installFileAbout(path: string): string {
+  if (path === "AGENTS.md") return "The harness name and its rules, which Claude reads at the start of every session";
+  if (path === "CLAUDE.md") return "One line that tells Claude Code to read AGENTS.md";
+  if (path === ".claude/hangar.json") return "A note of which harness and version this is, so Hangar can tell you about updates";
+  if (path === ".mcp.json") return "The MCP tools Claude can use";
+  if (path === ".claude/settings.json") return "Safety rules (what Claude may and may not do) and hooks";
+  if (path.startsWith(".claude/skills/")) return `Skill: ${path.split("/")[2]}`;
+  if (path.startsWith(".claude/agents/")) return `Subagent: ${path.split("/")[2]?.replace(/\.md$/, "")}`;
+  if (path.startsWith(".claude/hooks/")) return "A script a hook runs";
+  return "Part of this harness";
+}

@@ -8,6 +8,14 @@ import { MARKET_KINDS, MAX_QUERY } from "./kinds";
  *
  * Ranking: every word you type must match somewhere. A match in the name beats a match in the tags,
  * which beats the tagline, which beats the description. Official items win ties.
+ *
+ * Exact results always come first, ranked exactly as above. Only when they are few (under FEW_EXACT) does the
+ * search add more, after them:
+ *   1. Synonyms: items where every word matches, counting a few everyday words as their synonym too
+ *      ("faster" also finds "performance", "db" finds "database").
+ *   2. Close matches, only if there is still nothing at all: items that match some of the meaningful words
+ *      (filler like "make" and "my" ignored), most words matched first. For "make my react app faster".
+ * `loose: true` means no item matched the words exactly, so every result is a synonym or close match.
  */
 
 export type ItemProvider = () => readonly MarketplaceItem[];
@@ -35,6 +43,8 @@ export type SearchPage = {
   kindCounts: Record<CatalogKind, number>;
   /** Community harnesses that match, before the kind and source filters, for the Community chip's count. */
   communityCount: number;
+  /** True when nothing matched every word, so these are close matches (some of the words). */
+  loose?: boolean;
 };
 
 export const PAGE_SIZE = 24;
@@ -92,6 +102,35 @@ function buildIndex(item: MarketplaceItem, order: number): Indexed {
   };
 }
 
+/** Everyday words people type that the catalog says another way. Each also matches the words listed. Keep it small. */
+export const SYNONYMS: Record<string, readonly string[]> = {
+  fast: ["performance", "speed"],
+  faster: ["performance", "speed"],
+  speed: ["performance"],
+  slow: ["performance"],
+  perf: ["performance"],
+  test: ["testing", "tests"],
+  tests: ["testing", "test"],
+  testing: ["test", "tests"],
+  bug: ["debug", "debugging"],
+  bugs: ["debug", "debugging"],
+  db: ["database", "postgres", "sql"],
+  database: ["postgres", "sql"],
+  docs: ["documentation", "document"],
+  website: ["web"],
+  site: ["web"],
+  deploy: ["deployment", "devops"],
+  secure: ["security"],
+  safe: ["safety", "security"],
+  review: ["reviewer", "code review"],
+  write: ["writing"],
+};
+
+/** Filler words ignored by the close-match fallback (never by the exact search). */
+const FILLER = new Set(
+  "a an the my me i we our to for of and or in on at with by from how do does can could please want need make makes get use using help better more some that this it its is are be into".split(" "),
+);
+
 /** 1 for a whole word, 0.7 for the start of a word, 0.4 inside a word (3+ letters), else 0. */
 function quality(term: string, field: { text: string; words: string[] }): number {
   if (field.words.includes(term)) return 1;
@@ -102,14 +141,46 @@ function quality(term: string, field: { text: string; words: string[] }): number
 
 /** The item's score for the query terms, or 0 if any term matches nowhere. */
 export function scoreItem(item: MarketplaceItem, q: string): number {
-  return score(index(item, 0), terms(q), normalize(q));
+  return score(index(item, 0), terms(q), normalize(q), false);
 }
 
-function score(ix: Indexed, ts: string[], phrase: string): number {
+/** Exact results below this count get synonym (and, if still none, close-match) results added after them. */
+export const FEW_EXACT = 5;
+
+/** The best weighted match for one term in any field; with `synonyms`, a synonym counts a little less than the word. */
+function termScore(ix: Indexed, t: string, synonyms: boolean): number {
+  let best = 0;
+  for (const field of Object.keys(WEIGHTS) as Field[]) best = Math.max(best, WEIGHTS[field] * quality(t, ix.fields[field]));
+  if (!synonyms) return best;
+  for (const alt of SYNONYMS[t] ?? []) {
+    const n = normalize(alt);
+    for (const field of Object.keys(WEIGHTS) as Field[]) {
+      const f = ix.fields[field];
+      const q = n.includes(" ") ? (f.text.includes(n) ? 1 : 0) : quality(n, f);
+      best = Math.max(best, 0.8 * WEIGHTS[field] * q);
+    }
+  }
+  return best;
+}
+
+/** Close-match score: how many meaningful words matched (most first), then how well. 0 if none matched. */
+function looseScore(ix: Indexed, ts: string[]): number {
+  let matched = 0;
   let total = 0;
   for (const t of ts) {
-    let best = 0;
-    for (const field of Object.keys(WEIGHTS) as Field[]) best = Math.max(best, WEIGHTS[field] * quality(t, ix.fields[field]));
+    const s = termScore(ix, t, true);
+    if (s > 0) {
+      matched++;
+      total += s;
+    }
+  }
+  return matched ? matched * 100_000 + total : 0;
+}
+
+function score(ix: Indexed, ts: string[], phrase: string, synonyms: boolean): number {
+  let total = 0;
+  for (const t of ts) {
+    const best = termScore(ix, t, synonyms);
     if (best === 0) return 0;
     total += best;
   }
@@ -167,19 +238,31 @@ export function searchMarketplace(
 
   const ts = terms(query.q);
   let ranked: Indexed[];
+  let loose = false;
   if (ts.length) {
     const phrase = normalize(query.q ?? "");
-    ranked = all
-      .map((x) => ({ x, s: score(x, ts, phrase) }))
-      .filter((r) => r.s > 0)
-      .sort(
-        (a, b) =>
-          b.s - a.s ||
-          Number(b.x.item.official) - Number(a.x.item.official) ||
-          a.x.item.name.localeCompare(b.x.item.name, "en") ||
-          (a.x.item.slug < b.x.item.slug ? -1 : 1),
-      )
-      .map((r) => r.x);
+    const rank = (scorer: (x: Indexed) => number, skip?: Set<Indexed>) =>
+      all
+        .filter((x) => !skip?.has(x))
+        .map((x) => ({ x, s: scorer(x) }))
+        .filter((r) => r.s > 0)
+        .sort(
+          (a, b) =>
+            b.s - a.s ||
+            Number(b.x.item.official) - Number(a.x.item.official) ||
+            a.x.item.name.localeCompare(b.x.item.name, "en") ||
+            (a.x.item.slug < b.x.item.slug ? -1 : 1),
+        )
+        .map((r) => r.x);
+    // Exact first, untouched. Synonym and close matches only ever add results after them.
+    const exact = rank((x) => score(x, ts, phrase, false));
+    ranked = exact;
+    if (exact.length < FEW_EXACT) {
+      ranked = [...exact, ...rank((x) => score(x, ts, phrase, true), new Set(exact))];
+      const meaningful = ts.filter((t) => !FILLER.has(t) && t.length >= 2);
+      if (!ranked.length && meaningful.length && ts.length > 1) ranked = rank((x) => looseScore(x, meaningful));
+      loose = exact.length === 0 && ranked.length > 0;
+    }
   } else if (collection) {
     ranked = all.sort((a, b) => a.order - b.order);
   } else if (query.kind) {
@@ -199,7 +282,7 @@ export function searchMarketplace(
   const limit = Math.min(MAX_LIMIT, Math.max(1, Math.floor(query.limit ?? PAGE_SIZE)));
   const offset = parseCursor(query.cursor);
   // A malformed cursor gets an empty last page, never page one again (that would repeat items).
-  if (offset === null) return { items: [], nextCursor: null, total: matches.length, kindCounts, communityCount };
+  if (offset === null) return { items: [], nextCursor: null, total: matches.length, kindCounts, communityCount, ...(loose ? { loose } : {}) };
   const end = offset + limit;
   return {
     items: matches.slice(offset, end).map((x) => x.item),
@@ -207,5 +290,6 @@ export function searchMarketplace(
     total: matches.length,
     kindCounts,
     communityCount,
+    ...(loose ? { loose } : {}),
   };
 }

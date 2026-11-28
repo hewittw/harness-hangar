@@ -6,6 +6,7 @@ import { harnessNotices } from "@/lib/server/installs";
 import type { HarnessNotice } from "@/lib/notices";
 import { CardNotices } from "./notices";
 import { getSetupState } from "@/lib/server/setup";
+import type { SetupStep } from "@/lib/setup";
 import { partsSummary } from "@/lib/labels";
 import { INSTALL_PROMPT, SAVE_PROMPT, installCommand } from "@/lib/install-command";
 import { CopyButton } from "@/components/copy-button";
@@ -20,70 +21,24 @@ export const metadata = { title: "My harnesses · Hangar" };
 
 const linkCls = "font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-/** One thing you can do from this page. Add an entry to actions() to add a card to the row. */
-type Action = {
-  title: string;
-  icon: ReactNode;
-  text: ReactNode;
-  /** A Claude Code command to show with a copy button. */
-  cmd?: string;
-  /** A button to another page. */
-  link?: { href: string; label: string };
-  /** A short extra line under the command or button. */
-  note?: ReactNode;
-};
-
-/** The action cards. The "Get set up" line shows only until the user has finished setup on /welcome. */
-const actions = (setUp: boolean): Action[] => [
-  {
-    title: "Install one",
-    icon: <DownloadIcon />,
-    text: "Open Claude Code in a new, empty folder and run this. Claude asks which harness you want.",
-    cmd: INSTALL_PROMPT,
-    note: setUp ? undefined : (
-      <>
-        New here?{" "}
-        <Link href="/welcome" className={linkCls}>
-          Get set up
-        </Link>
-      </>
-    ),
-  },
-  {
-    title: "Combine two",
-    icon: <LayersIcon />,
-    text: "Pick the parts you like from two or more harnesses and save them as a new one.",
-    link: { href: "/make", label: "Combine" },
-  },
-  {
-    title: "Save your own",
-    icon: <UploadIcon />,
-    text: "Run this in a project you like. Claude collects its setup and saves it here.",
-    cmd: SAVE_PROMPT,
-  },
-  {
-    title: "Write a skill",
-    icon: <KindIcon kind="skill" />,
-    text: "Teach Claude one task your way, like your commit message style. Three fields, about a minute.",
-    link: { href: "/skills/new", label: "Write a skill" },
-  },
-  {
-    title: "Browse the Marketplace",
-    icon: <SparkIcon size={18} />,
-    text: "Find real skills, MCP tools and helpers other people use, and add one to a harness in a click.",
-    link: { href: "/marketplace", label: "Marketplace" },
-  },
+/** One quiet link in the "More you can do" line under the list (the top bar has most of the same pages; on phones
+ * this is also where Starter packs lives, so the header button doesn't push the list down). */
+const MORE: { href: string; label: string; icon: ReactNode }[] = [
+  { href: "/make", label: "Combine harnesses", icon: <LayersIcon /> },
+  { href: "/skills/new", label: "Write a skill", icon: <KindIcon kind="skill" /> },
+  { href: "/marketplace", label: "Browse the Marketplace", icon: <SparkIcon size={16} /> },
+  { href: "/library/starters", label: "Starter packs", icon: <RocketIcon /> },
 ];
 
 export default async function LibraryPage() {
   const { db, userId } = await userDb();
   await ensureSeeded(userId);
-  const [harnesses, setUp, notices] = await Promise.all([
+  const [harnesses, step, notices] = await Promise.all([
     listHarnesses(userId, db),
-    // If setup can't be read, keep showing the "Get set up" link.
+    // If setup can't be read, show the "Get set up" step rather than claim a connection.
     getSetupState(userId, db).then(
-      (s) => s.step === "done",
-      () => false,
+      (s): SetupStep => s.step,
+      (): SetupStep => 1,
     ),
     harnessNotices(userId, db),
   ]);
@@ -98,7 +53,7 @@ export default async function LibraryPage() {
             Each harness is a saved Claude Code setup (rules, skills, tools and safety settings) you can install into any new folder.
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-3 self-start sm:self-auto">
+        <div className="hidden shrink-0 flex-wrap gap-3 self-start sm:flex sm:self-auto">
           <Link href="/library/starters" className="ds-btn ds-btn-glass ds-btn-lg">
             Starter packs
           </Link>
@@ -127,20 +82,9 @@ export default async function LibraryPage() {
         </>
       ) : (
         <>
-          <section aria-labelledby="actions-title" className="mt-10">
-            <h2 id="actions-title" className="sr-only">
-              What you can do
-            </h2>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col">
-              {actions(setUp).map((a) => (
-                <li key={a.title} className="flex">
-                  <ActionCard a={a} />
-                </li>
-              ))}
-            </ul>
-          </section>
+          <NextAction step={step} />
 
-          <section aria-labelledby="list-title" className="mt-12">
+          <section aria-labelledby="list-title" className="mt-10 sm:mt-12">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h2 id="list-title" className="ds-h3">
                 Your harnesses
@@ -155,35 +99,96 @@ export default async function LibraryPage() {
               ))}
             </ul>
           </section>
+
+          <MoreYouCanDo />
         </>
       )}
     </main>
   );
 }
 
-function ActionCard({ a }: { a: Action }) {
+/**
+ * The one next step, in a single compact row above the list. Until Claude Code is connected it is "Get set up";
+ * after that it is the install command, with a quiet "Connected · Manage" link to /connect.
+ */
+function NextAction({ step }: { step: SetupStep }) {
+  const connected = step === 3 || step === "done";
   return (
-    <div className="ds-card flex w-full flex-col gap-3 p-5">
-      <div className="flex items-center gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-ds-md border border-hairline bg-sunken text-accent">{a.icon}</span>
-        <h3 className="ds-h3 !text-[18px]">{a.title}</h3>
+    <section aria-labelledby="next-title" className="ds-card mt-8 flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:gap-6">
+      <div className="flex min-w-0 flex-1 items-start gap-3.5">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-ds-md ds-mark" aria-hidden>
+          {connected ? <DownloadIcon /> : <RocketIcon />}
+        </span>
+        <div className="min-w-0">
+          <h2 id="next-title" className="font-semibold text-ink">
+            {connected ? "Install one into a new folder" : step === 2 ? "Finish connecting Claude Code" : "Connect Claude Code to use these"}
+          </h2>
+          <p className="ds-small mt-0.5 !text-[14px]">
+            {connected
+              ? "Open Claude Code in a new, empty folder and run this. Claude asks which harness you want."
+              : step === 2
+                ? "One step left before you can install a harness into a folder."
+                : "One command adds Hangar to Claude Code. It takes about two minutes, then you can install any harness below."}
+          </p>
+        </div>
       </div>
-      <p className="ds-small !text-[14px]">{a.text}</p>
-      <div className="mt-auto flex flex-col gap-2.5 pt-1">
-        {a.cmd && (
-          <div className="flex items-center gap-2">
-            <code className="ds-code min-w-0 flex-1 !px-3 !py-2 !text-[12.5px] ![word-break:normal] [overflow-wrap:anywhere]">{a.cmd}</code>
-            <CopyButton text={a.cmd} />
+      {connected ? (
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center lg:shrink-0">
+          <div className="flex min-w-0 items-center gap-2">
+            <code className="ds-code min-w-0 flex-1 !px-3 !py-2 !text-[12.5px] ![word-break:normal] [overflow-wrap:anywhere]">{INSTALL_PROMPT}</code>
+            <CopyButton text={INSTALL_PROMPT} />
           </div>
-        )}
-        {a.link && (
-          <Link href={a.link.href} className="ds-btn ds-btn-glass ds-btn-sm self-start">
-            {a.link.label} <ArrowIcon />
+          <Link
+            href="/connect"
+            className="ds-chip ds-chip-ok self-start no-underline hover:!border-[var(--ok)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:self-auto"
+          >
+            <span className="ds-dot" /> Connected<span aria-hidden> · </span>
+            <span className="underline underline-offset-2">Manage</span>
           </Link>
-        )}
-        {a.note && <p className="ds-small !text-[13.5px]">{a.note}</p>}
+        </div>
+      ) : (
+        <Link href="/welcome" className="ds-btn ds-btn-brand self-start lg:self-auto lg:shrink-0">
+          {step === 2 ? "Continue setup (step 2 of 3)" : "Get set up"} <ArrowIcon />
+        </Link>
+      )}
+    </section>
+  );
+}
+
+/** Everything else this page used to show as cards, as one quiet line under the list. */
+function MoreYouCanDo() {
+  return (
+    <section aria-labelledby="more-title" className="mt-12 border-t border-hairline pt-6">
+      <h2 id="more-title" className="ds-label">
+        More you can do
+      </h2>
+      <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+          <p className="ds-small shrink-0 !text-[14px]">
+            <span className="inline-flex align-[-3px] text-accent" aria-hidden>
+              <UploadIcon />
+            </span>{" "}
+            Save another project&apos;s setup: run this there
+          </p>
+          <div className="flex min-w-0 items-center gap-2">
+            <code className="ds-code min-w-0 !px-3 !py-1.5 !text-[12.5px] ![word-break:normal] [overflow-wrap:anywhere]">{SAVE_PROMPT}</code>
+            <CopyButton text={SAVE_PROMPT} />
+          </div>
+        </div>
+        <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {MORE.map((m) => (
+            <li key={m.href}>
+              <Link href={m.href} className={`${linkCls} inline-flex items-center gap-1.5 text-[14px]`}>
+                <span aria-hidden className="inline-flex">
+                  {m.icon}
+                </span>
+                {m.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
+    </section>
   );
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MarketplaceItem } from "./item";
-import { MAX_LIMIT, PAGE_SIZE, parseCursor, scoreItem, searchMarketplace, terms, type ItemProvider } from "./search";
+import { FEW_EXACT, MAX_LIMIT, PAGE_SIZE, SYNONYMS, parseCursor, scoreItem, searchMarketplace, terms, type ItemProvider } from "./search";
 import { catalogProvider, catalogSearch } from "./providers";
 import { getCollections } from "./catalog";
 
@@ -75,6 +75,49 @@ describe("scoring", () => {
     const exact = item("exact", { name: "Playwright" });
     const longer = item("longer", { name: "Playwright test runner", official: true });
     expect(run([longer, exact], { q: "playwright" }).items[0].slug).toBe("exact");
+  });
+
+  it("counts a few everyday words as their synonym (\"faster\" finds \"performance\")", () => {
+    const perf = item("perf", { name: "Profiler", tags: ["performance"] });
+    expect(run([perf, item("other")], { q: "faster" }).items.map((i) => i.slug)).toEqual(["perf"]);
+    // The word itself still ranks above a synonym match.
+    const direct = item("direct", { name: "Faster builds" });
+    expect(run([perf, direct], { q: "faster" }).items.map((i) => i.slug)).toEqual(["direct", "perf"]);
+  });
+
+  it("leaves exact results alone when there are enough of them: no synonym results added", () => {
+    const sites = Array.from({ length: FEW_EXACT }, (_, i) => item(`site-${i}`, { name: `Site tool ${i}` }));
+    const web = item("web", { name: "Web helper" }); // "site" also means "web", but only as a fallback
+    const page = run([web, ...sites], { q: "site" });
+    expect(page.items.map((i) => i.slug)).toEqual(sites.map((x) => x.slug));
+    expect(page.loose).toBeUndefined();
+  });
+
+  it("adds synonym results only after the exact ones, even when the synonym hits a stronger field", () => {
+    const exactInDescription = item("exact", { name: "Helper", description: "Runs on any site." });
+    const synonymInName = item("syn", { name: "Web builder" });
+    const page = run([synonymInName, exactInDescription], { q: "site" });
+    expect(page.items.map((i) => i.slug)).toEqual(["exact", "syn"]);
+    expect(page.loose).toBeUndefined(); // there was an exact match
+    // With no exact match at all, the synonym results are flagged as close matches.
+    expect(run([synonymInName], { q: "site" })).toMatchObject({ total: 1, loose: true });
+  });
+
+  it("has no picture or photo synonyms (they matched unrelated tools)", () => {
+    expect(SYNONYMS.photos).toBeUndefined();
+    expect(SYNONYMS.pictures).toBeUndefined();
+  });
+
+  it("falls back to close matches for a plain-English query, most words matched first, and says so", () => {
+    const react = item("react", { name: "React helper", tags: ["react", "performance"] });
+    const reactOnly = item("react-only", { name: "React docs" });
+    const unrelated = item("unrelated", { name: "Mail tool" });
+    const page = run([unrelated, reactOnly, react], { q: "make my react app faster" });
+    expect(page.loose).toBe(true);
+    expect(page.items.map((i) => i.slug)).toEqual(["react", "react-only"]);
+    // An exact match never sets loose, and filler words alone find nothing.
+    expect(run([react], { q: "react" }).loose).toBeUndefined();
+    expect(run([react, unrelated], { q: "how do i" }).total).toBe(0);
   });
 
   it("splits and trims the query", () => {
@@ -195,6 +238,24 @@ describe("the real catalog", () => {
       cursor = r.nextCursor;
     } while (cursor);
     expect(new Set(slugs).size).toBe(catalogProvider().length);
+  });
+
+  it("keeps a word with plenty of exact results exactly as before (\"site\" stays about sites)", () => {
+    const page = catalogSearch({ q: "site", limit: 48 });
+    expect(page.loose).toBeUndefined();
+    expect(page.total).toBeGreaterThanOrEqual(FEW_EXACT);
+    for (const i of page.items) expect(scoreItem(i, "site"), i.slug).toBeGreaterThan(0);
+  });
+
+  it("\"photos\" no longer brings up search or security tools", () => {
+    const names = catalogSearch({ q: "photos" }).items.map((i) => i.name.toLowerCase());
+    expect(names.some((n) => n.includes("brave") || n.includes("snyk"))).toBe(false);
+  });
+
+  it("finds something for \"make my react app faster\"", () => {
+    const page = catalogSearch({ q: "make my react app faster" });
+    expect(page.total).toBeGreaterThan(0);
+    expect(page.loose).toBe(true);
   });
 
   it("finds GitHub's MCP server first for \"github\" with the MCP filter", () => {

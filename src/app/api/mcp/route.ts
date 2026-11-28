@@ -219,7 +219,8 @@ const buildHandler = (userId: string) =>
         const userId = userOf(ctx);
         const h = UUID.test(harness_id) ? await getHarness(userId, { id: harness_id }) : null;
         if (!h) return fail("No harness with that harness_id in the user's Hangar account. Use the harness_id that get_harness returned.");
-        // The install row's version drives "Updated since you installed it"; last_installed_at drives Get set up step 3.
+        // The install row drives Get set up step 3 and, with its version, "Updated since you installed it".
+        // last_installed_at is kept up to date too, but nothing on the website reads it for setup any more.
         await Promise.all([markHarnessInstalled(userId, h.id), recordInstall(userId, h.id, installedVersion(version, h.updated_at))]);
         return text(`Recorded the install of "${h.name}". Its page shows it: ${harnessUrl(h.id)}`);
       }),

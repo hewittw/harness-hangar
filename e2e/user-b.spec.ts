@@ -20,6 +20,7 @@ async function resetSetup(userB: string) {
     svc.from("api_tokens").delete().eq("user_id", userB),
     svc.from("oauth_connections").delete().eq("user_id", userB),
     svc.from("harnesses").update({ last_installed_at: null }).eq("user_id", userB).not("last_installed_at", "is", null),
+    svc.from("harness_installs").delete().eq("user_id", userB),
   ]);
   const failed = results.find((r) => r.error);
   if (failed) throw new Error(`setup reset failed: ${failed.error!.message}`);

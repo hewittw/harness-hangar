@@ -334,46 +334,55 @@ function Waiting({ what }: { what: string }) {
 
 function NextSteps() {
   return (
-    <ul className="mt-10 grid gap-4 md:grid-cols-3">
-      <li className="ds-glow flex flex-col p-6">
-        <div className="relative flex flex-1 flex-col">
-          <span className="ds-label">Next</span>
-          <h2 className="ds-h3 mt-3">Save your own setup</h2>
-          <p className="ds-small mt-2">
-            Open a terminal in a project whose Claude setup you like, start <code className="ds-mono text-ink">claude</code>, then
-            run this. Claude shows what it will upload before it saves.
-          </p>
-          <div className="mt-auto flex flex-col gap-2 pt-5">
-            <pre className="ds-code [overflow-wrap:anywhere] [word-break:normal]">{SAVE_PROMPT}</pre>
-            <CopyButton text={SAVE_PROMPT} />
+    <>
+      <ul className="mt-10 grid gap-4 md:grid-cols-3">
+        <li className="ds-glow flex flex-col p-6">
+          <div className="relative flex flex-1 flex-col">
+            <span className="ds-label">Next</span>
+            <h2 className="ds-h3 mt-3">Save your own setup</h2>
+            <p className="ds-small mt-2">
+              Open a terminal in a project whose Claude setup you like, start <code className="ds-mono text-ink">claude</code>, then
+              run this. Claude shows what it will upload before it saves.
+            </p>
+            <div className="mt-auto flex flex-col gap-2 pt-5">
+              <pre className="ds-code [overflow-wrap:anywhere] [word-break:normal]">{SAVE_PROMPT}</pre>
+              <CopyButton text={SAVE_PROMPT} />
+            </div>
           </div>
-        </div>
-      </li>
-      <li className="ds-glow flex flex-col p-6">
-        <div className="relative flex flex-1 flex-col">
-          <span className="ds-label">Next</span>
-          <h2 className="ds-h3 mt-3">Combine harnesses</h2>
-          <p className="ds-small mt-2">Take the parts you like from two or more harnesses and make a new one.</p>
-          <div className="mt-auto pt-5">
-            <Link href="/make" className="ds-btn ds-btn-glass">
-              Combine harnesses →
-            </Link>
+        </li>
+        <li className="ds-glow flex flex-col p-6">
+          <div className="relative flex flex-1 flex-col">
+            <span className="ds-label">Next</span>
+            <h2 className="ds-h3 mt-3">Combine harnesses</h2>
+            <p className="ds-small mt-2">Take the parts you like from two or more harnesses and make a new one.</p>
+            <div className="mt-auto pt-5">
+              <Link href="/make" className="ds-btn ds-btn-glass">
+                Combine harnesses →
+              </Link>
+            </div>
           </div>
-        </div>
-      </li>
-      <li className="ds-glow flex flex-col p-6">
-        <div className="relative flex flex-1 flex-col">
-          <span className="ds-label">Next</span>
-          <h2 className="ds-h3 mt-3">Open My harnesses</h2>
-          <p className="ds-small mt-2">See every harness you have, what is inside each one, and rename or delete them.</p>
-          <div className="mt-auto pt-5">
-            <Link href="/library" className="ds-btn ds-btn-brand">
-              Open My harnesses →
-            </Link>
+        </li>
+        <li className="ds-glow flex flex-col p-6">
+          <div className="relative flex flex-1 flex-col">
+            <span className="ds-label">Next</span>
+            <h2 className="ds-h3 mt-3">Open My harnesses</h2>
+            <p className="ds-small mt-2">See every harness you have, what is inside each one, and rename or delete them.</p>
+            <div className="mt-auto pt-5">
+              <Link href="/library" className="ds-btn ds-btn-brand">
+                Open My harnesses →
+              </Link>
+            </div>
           </div>
-        </div>
-      </li>
-    </ul>
+        </li>
+      </ul>
+      <p className="ds-small mt-6">
+        Adding Hangar on another computer, or need to revoke a token? Open the{" "}
+        <Link href="/connect" className="font-semibold text-accent underline underline-offset-4 hover:no-underline">
+          Connect page
+        </Link>
+        . You can always reach it from your account menu, top right.
+      </p>
+    </>
   );
 }
 

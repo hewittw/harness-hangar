@@ -38,6 +38,13 @@ test.describe.serial("signed in as test user A", () => {
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["My harnesses", "Write a skill", "Combine", "Marketplace", "Demo"]);
   });
 
+  test("the avatar menu links to the Connect page (#63)", async () => {
+    await page.goto("/library");
+    await page.locator(".cl-userButtonTrigger").click();
+    await page.getByRole("button", { name: "Connect Claude Code" }).click();
+    await expect(page).toHaveURL(/\/connect$/);
+  });
+
   test("/connect shows the sign-in command first, with no secret in it", async () => {
     await page.goto("/connect");
     const main = page.locator("pre", { hasText: "claude mcp add" }).first();

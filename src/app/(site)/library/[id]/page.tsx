@@ -5,7 +5,7 @@ import { userDb } from "@/lib/server/user-db";
 import { getHarness } from "@/lib/server/store";
 import { harnessNotices } from "@/lib/server/installs";
 import { buildInstallTree } from "@/lib/install";
-import { KIND_LABEL, KIND_ORDER, kindCount } from "@/lib/labels";
+import { KIND_LABEL, KIND_ORDER, installFileAbout, kindCount } from "@/lib/labels";
 import { installCommand } from "@/lib/install-command";
 import type { PartKind, StoredPart } from "@/lib/harness";
 import { CopyButton } from "@/components/copy-button";
@@ -135,9 +135,23 @@ export default async function HarnessPage({ params }: PageProps<"/library/[id]">
           ) : (
             <p className="ds-small relative mt-5 !text-[13px]">Nothing else to set up: no keys or environment variables needed.</p>
           )}
-          <p className="ds-small relative mt-5 border-t border-hairline pt-4 !text-[13px]">
-            Adds {plural(tree.files.length, "file")} to that folder, and changes nothing outside it.
-          </p>
+          <details className="group relative mt-5 border-t border-hairline pt-4">
+            <summary className="ds-small flex cursor-pointer list-none items-center gap-1.5 !text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+              <span>
+                Adds {plural(tree.files.length, "file")} to that folder, and changes nothing outside it.{" "}
+                <span className="font-semibold text-accent underline-offset-4 group-hover:underline">Which files?</span>
+              </span>
+              <ChevronIcon className="shrink-0 rotate-90 text-ink-3 transition-transform group-open:-rotate-90 motion-reduce:transition-none" />
+            </summary>
+            <ul className="mt-3 space-y-2">
+              {tree.files.map((f) => (
+                <li key={f.path} className="text-[13px] leading-snug">
+                  <code className="ds-mono !text-[12px] text-ink [overflow-wrap:anywhere]">{f.path}</code>
+                  <span className="block text-ink-3">{installFileAbout(f.path)}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
         </section>
       </div>
 

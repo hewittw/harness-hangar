@@ -106,3 +106,56 @@ export function CommunityIcon({ size = 16 }: { size?: number }) {
     </svg>
   );
 }
+
+/** One icon per collection (ids from src/data/marketplace/collections.json), for the stories row. */
+const COLLECTION_PATHS: Record<string, ReactNode> = {
+  // A flag: where to begin.
+  "start-here": <path d="M5 21V4M5 4h12l-2.5 4L17 12H5" />,
+  // A starburst, like Anthropic's mark.
+  "official-anthropic": <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" />,
+  // A browser window.
+  "web-apps": (
+    <>
+      <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
+      <path d="M3 9h18M6.5 6.8h.01M9 6.8h.01" />
+    </>
+  ),
+  // A bar chart.
+  "data-research": <path d="M4 20h16M7 16v-5M12 16V6M17 16v-8" />,
+  // A page with a folded corner.
+  "docs-office": (
+    <>
+      <path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8l-5-5Z" />
+      <path d="M14 3v5h5M8.5 13h7M8.5 16.5h5" />
+    </>
+  ),
+  // A shield with a check.
+  "safety-first": <path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3ZM9 12l2 2 4-4" />,
+  // A pen nib.
+  design: (
+    <>
+      <path d="M12 3 5.5 9.5 8 18h8l2.5-8.5L12 3Z" />
+      <path d="M12 3v8M8 21h8" />
+      <circle cx="12" cy="12" r="1.3" />
+    </>
+  ),
+  // A cloud.
+  "devops-cloud": <path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.5 4.5 0 0 1-.5 9H7Z" />,
+  // A pencil.
+  writing: <path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4" />,
+  // Code brackets with a check between them.
+  "code-quality": <path d="m7 8-4 4 4 4M17 8l4 4-4 4M9.5 12.5l2 2 3.5-4" />,
+};
+
+export const hasCollectionGlyph = (id: string) => id in COLLECTION_PATHS;
+
+/** The icon for a collection, or null for an id without one (the caller shows its first letter instead). */
+export function CollectionGlyph({ id, size = 26, className }: { id: string; size?: number; className?: string }) {
+  const paths = COLLECTION_PATHS[id];
+  if (!paths) return null;
+  return (
+    <svg {...base} strokeWidth={2} width={size} height={size} className={className}>
+      {paths}
+    </svg>
+  );
+}

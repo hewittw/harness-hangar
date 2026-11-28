@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Show, SignInButton, UserButton } from "@clerk/nextjs";
+import { Show, SignInButton } from "@clerk/nextjs";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { NavLinks } from "./nav-links";
+import { AccountButton } from "./account-button";
 
 /** Footer links, in display order. The Project report and What's new live here, not in the top nav. */
 const FOOTER_LINKS: { href: string; label: string; external?: true }[] = [
@@ -34,12 +35,12 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
               </div>
             </Suspense>
             <ThemeToggle />
-            {/* One account slot: signed out it holds "Sign in"; signed in the same slot holds your avatar (Sign out lives in its menu). */}
+            {/* One account slot: signed out it holds "Sign in"; signed in the same slot holds your avatar (Connect Claude Code, Manage account and Sign out live in its menu). */}
             <div className="ml-1 flex min-w-8 items-center justify-end">
               <Suspense fallback={<span className="h-8 w-8" />}>
                 <Show when="signed-in">
                   <span className="grid h-8 w-8 place-items-center">
-                    <UserButton />
+                    <AccountButton />
                   </span>
                 </Show>
                 <Show when="signed-out">

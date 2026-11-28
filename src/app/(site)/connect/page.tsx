@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { userDb } from "@/lib/server/user-db";
 import { siteUrl } from "@/lib/site";
-import { revokeToken } from "@/app/actions";
 import { TokenMaker } from "./token-maker";
+import { RevokeButton, TOKENS_HEADING_ID } from "./revoke-button";
 import { ConnectCommand, SignInSteps, TokenDisclosure } from "./connect-command";
 import { ensureSeeded } from "@/lib/server/seed";
 import { listHarnesses } from "@/lib/server/store";
@@ -159,6 +159,7 @@ export default async function ConnectPage() {
         n="02"
         kicker="Access"
         title="Your tokens"
+        titleId={TOKENS_HEADING_ID}
         aside={!error && <span className="ds-chip">{active.length} active</span>}
       >
         {error ? (
@@ -215,12 +216,7 @@ export default async function ConnectPage() {
                   ) : (
                     <span className="ds-chip">Never used</span>
                   )}
-                  <form action={revokeToken}>
-                    <input type="hidden" name="id" value={t.id} />
-                    <button className="ds-btn ds-btn-danger ds-btn-sm" aria-label={`Revoke ${t.label}`}>
-                      Revoke
-                    </button>
-                  </form>
+                  <RevokeButton id={t.id} label={t.label} />
                 </div>
               </li>
             ))}
@@ -231,7 +227,22 @@ export default async function ConnectPage() {
   );
 }
 
-function Section({ n, kicker, title, aside, children }: { n: string; kicker: string; title?: string; aside?: ReactNode; children: ReactNode }) {
+function Section({
+  n,
+  kicker,
+  title,
+  titleId,
+  aside,
+  children,
+}: {
+  n: string;
+  kicker: string;
+  title?: string;
+  /** Makes the heading a focus target (tabIndex -1), for example after revoking a token. */
+  titleId?: string;
+  aside?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="mt-14 sm:mt-20">
       <div className="flex items-center gap-3">
@@ -241,7 +252,9 @@ function Section({ n, kicker, title, aside, children }: { n: string; kicker: str
       </div>
       {title && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <h2 className="ds-h2">{title}</h2>
+          <h2 id={titleId} tabIndex={titleId ? -1 : undefined} className="ds-h2 scroll-mt-32 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
+            {title}
+          </h2>
           {aside}
         </div>
       )}
