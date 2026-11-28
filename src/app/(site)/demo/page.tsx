@@ -172,7 +172,7 @@ export default function DemoPage() {
             />
             <ol className="relative grid gap-7 md:grid-cols-3 md:gap-8">
               <TryStep n={1} title="Sign in">
-                It&apos;s free. Four starter harnesses are already waiting under My harnesses.
+                It&apos;s free. Four basic harnesses are already waiting under My harnesses.
               </TryStep>
               <TryStep n={2} title="Connect Claude Code">
                 The setup page gives you one command. Paste it into your terminal.

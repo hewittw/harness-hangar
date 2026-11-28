@@ -32,8 +32,8 @@ export function Walkthrough() {
 
       <Stage n={2} title="Look inside a harness" time="1 min">
         <p>
-          Open <b>My harnesses</b> and click <b>Product engineer</b>. You see its rules grouped by section, its permissions (deny
-          rules in red), its skills, MCP servers and hook. Expand a skill to read its files. The card at the top shows the exact
+          Open <b>My harnesses</b> and click <b>Product engineer</b>. You see its rules grouped by section, its safety rules (deny
+          rules in red), its skills, MCP tools and hook. Expand a skill to read its files. The card at the top shows the exact
           command to install it.
         </p>
         <p>
@@ -46,13 +46,13 @@ export function Walkthrough() {
       <Stage n={3} title="Combine a new harness" time="2 min">
         <p>
           Open <b>Combine</b>. Pick a few rules from <b>Product engineer</b> and a skill from <b>Landing page studio</b>. Switch
-          the toggle to <b>By part type</b> to see the same choices grouped as Rules, Permissions, Skills and MCP servers.
+          the toggle to <b>By part type</b> to see the same choices grouped as Rules, Safety rules, Skills and MCP tools.
         </p>
         <p>
           Watch the panel on the right: it counts the parts and notes the <b>deny rules added automatically</b> from every source
           you used. Give the harness a name and click <b>Save harness</b>.
         </p>
-        <Expect>The new harness opens, marked Composed, with every deny rule from its sources.</Expect>
+        <Expect>The new harness opens, marked Combined, with every deny rule from its sources.</Expect>
       </Stage>
 
       <Stage n={4} title="Connect Claude Code" time="1 min">

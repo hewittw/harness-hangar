@@ -9,7 +9,7 @@ import { SignedInCtas } from "./signed-in-ctas";
 const STAGES = [
   ["Connect", "One command adds Hangar to Claude Code for every folder on your computer."],
   ["Save", "In a project you like, run /mcp__hangar__save-harness. Claude distills your instructions into portable rules and keeps skills, MCP servers and deny rules."],
-  ["Compose", "Pick parts from any of your harnesses. Every deny rule comes along, so a new harness is never less safe."],
+  ["Combine", "Pick parts from any of your harnesses. Every deny rule comes along, so a new harness is never less safe."],
   ["Launch", "In an empty folder, run /mcp__hangar__install-harness. Claude writes the whole setup and asks what the folder is for."],
 ] as const;
 
@@ -32,7 +32,7 @@ export default function Home() {
         <div className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col justify-center px-5 pb-36 pt-16 sm:px-8 sm:pt-24">
           <div className="flex items-center gap-3">
             <span className="ds-pulse" aria-hidden />
-            <span className="ds-label !text-ink-2">Harness library for Claude Code</span>
+            <span className="ds-label !text-ink-2">Your setup manager for Claude Code</span>
           </div>
           <h1 className="ds-display mt-7 max-w-[12ch] !text-[clamp(44px,8.4vw,124px)]">
             Your Claude setup,
@@ -115,7 +115,7 @@ export default function Home() {
         </Section>
 
         {/* ================= terminals ================= */}
-        <Section n="03" kicker="Your terminal" title="Everything is one command away" lede="The website and Claude Code are two views of the same library. Save from one project, install into another.">
+        <Section n="03" kicker="Your terminal" title="Everything is one command away" lede="The website and Claude Code show the same harnesses. Save from one project, install into another.">
           <div className="relative grid items-center gap-6 lg:grid-cols-2 lg:gap-8">
             <div className="pointer-events-none absolute -left-24 top-1/2 h-[380px] w-[560px] -translate-y-1/2 rounded-full opacity-35 blur-[90px]" style={{ background: "var(--brand)" }} aria-hidden />
             <Terminal title="~/web-class — claude">
@@ -128,7 +128,7 @@ export default function Home() {
               <span style={{ color: "var(--g1)" }}>Save as &quot;Web app&quot;?</span> <span className="text-white/40">(y/n)</span> y{"\n\n"}
               <span className="text-white/50">{"⏺ "}</span>Leak scan: <span style={{ color: "#3dd68c" }}>0 secrets · 0 emails · 0 home paths</span>
               {"\n"}
-              <span style={{ color: "var(--g3)" }}>Saved.</span> <span className="text-white/50">View it in your library.</span>
+              <span style={{ color: "var(--g3)" }}>Saved.</span> <span className="text-white/50">View it in My harnesses.</span>
             </Terminal>
             <Terminal title="~/new-project — claude">
               <span className="text-white/40">{"> "}</span>
