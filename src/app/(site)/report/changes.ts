@@ -5,7 +5,7 @@
  * PRs that are still open (built; being reviewed, not merged into prod yet). Every item that links one of these shows
  * "In review" instead of "Done". When a PR merges, delete its number here; nothing else needs to change.
  */
-export const IN_REVIEW_PRS: ReadonlySet<number> = new Set([67]);
+export const IN_REVIEW_PRS: ReadonlySet<number> = new Set<number>([]);
 
 export type Change = {
   title: string;
@@ -213,7 +213,7 @@ export const CHANGE_GROUPS: ChangeGroup[] = [
       {
         title: "Security review",
         before: "Everything new for the final (sharing, copying, the AI guide, OAuth) had not been reviewed yet.",
-        now: "A read-only review checked the code and the live database rules. It found no high-risk problems, two medium ones and seven small ones. The two medium ones (the two items below) and four of the small ones are fixed in PR #67, which is being reviewed. The other three small ones were judged not exploitable, or inherent to how Hangar works, so they were left as is.",
+        now: "A read-only review checked the code and the live database rules. It found no high-risk problems, two medium ones and seven small ones. The two medium ones (the two items below) and four of the small ones are fixed in PR #67. The other three small ones were judged not exploitable, or inherent to how Hangar works, so they were left as is. The re-review of that fix also caught a slow database query for very large accounts, and it was fixed before merge (from 18–37 seconds down to about 0.1 seconds).",
         issues: [38],
         prs: [],
         ledTo: [56, 57],

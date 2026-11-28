@@ -11,11 +11,12 @@ export const metadata: Metadata = { title: "Project report · Hangar" };
 const REPO = "https://github.com/hewittw/harness-hangar";
 const MILESTONE = `${REPO}/milestone/1?closed=1`;
 
-// Counted with gh on 2026-11-28 (see the PR for #39). PR_COUNT includes PRs still in review (see IN_REVIEW_PRS in ./changes.ts).
+// Counted with gh on 2026-11-28 (see the PR for #39). These counts include this PR (#70) and its own CHANGES round,
+// because it will be merged. PR_COUNT also includes any PRs still in review (see IN_REVIEW_PRS in ./changes.ts).
 const ISSUE_COUNT = 28;
-const PR_COUNT = 21;
-const CHANGES_ROUNDS = 13;
-const PRS_WITH_CHANGES = 11;
+const PR_COUNT = 22;
+const CHANGES_ROUNDS = 15;
+const PRS_WITH_CHANGES = 12;
 
 const linkClass = "font-semibold text-accent underline-offset-4 hover:underline";
 
@@ -454,8 +455,11 @@ export default function ReportPage() {
           </li>
         </ol>
         <p>
-          <b>In numbers</b> (as of Nov 28): {ISSUE_COUNT} issues and {PR_COUNT} pull requests into <code>prod</code>, of
-          which {PR_COUNT - IN_REVIEW_PRS.size} are merged and {IN_REVIEW_PRS.size} {IN_REVIEW_PRS.size === 1 ? "is" : "are"} in review. Verifiers asked for
+          <b>In numbers</b> (as of Nov 28): {ISSUE_COUNT} issues and {PR_COUNT} pull requests into <code>prod</code>
+          {IN_REVIEW_PRS.size === 0
+            ? " (this report's own pull request is the last of them)"
+            : `, of which ${PR_COUNT - IN_REVIEW_PRS.size} are merged and ${IN_REVIEW_PRS.size} ${IN_REVIEW_PRS.size === 1 ? "is" : "are"} in review`}
+          . Verifiers asked for
           changes {CHANGES_ROUNDS} times, on {PRS_WITH_CHANGES} of the pull requests. Every pull request was marked verified
           before it merged, except <Ext href={`${REPO}/pull/21`}>#21</Ext>, the first header fix, which came before this process started.
           Most fixes were re-checked by an independent verifier, with two exceptions. On{" "}
