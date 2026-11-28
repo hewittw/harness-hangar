@@ -10,10 +10,10 @@ test.describe("signed out", () => {
     await expect(page).toHaveURL(/\/sign-in|accounts\.dev/);
   });
 
-  test("top bar shows Demo only; footer links to the Project report", async ({ page }) => {
+  test("top bar shows Marketplace and Demo; footer links to the Project report", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Main" });
-    await expect(nav.getByRole("link")).toHaveText(["Demo"]);
+    await expect(nav.getByRole("link")).toHaveText(["Marketplace", "Demo"]);
     const footer = page.getByRole("navigation", { name: "Footer" });
     await expect(footer.getByRole("link", { name: "Project report" })).toHaveAttribute("href", "/report");
   });
