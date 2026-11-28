@@ -90,24 +90,51 @@ export const isSlug = (s: unknown): s is string => typeof s === "string" && s.le
 
 export const PUBLISHER_MAX = 40;
 /**
- * Names nobody may publish under, because they'd look official: matched anywhere in the name, ignoring case,
- * accents, spaces, punctuation and look-alike digits ("Anthr0pic", "Hangar-Team", "the.official.one").
+ * Words nobody may publish under, because the name would look official. Matched as whole words, ignoring case,
+ * accents and punctuation, after mapping look-alike digits and Cyrillic/Greek letters to Latin, splitting camelCase
+ * and joining spaced-out letters: "Anthr0pic", "Сlaude" (Cyrillic С), "ClaudeBot", "Hangar-Team" and "A d m i n" are
+ * refused, while "Claudette", "Philanthropic Phil", "Unofficial Jane" and "Badminton Bob" are fine.
  */
 export const RESERVED_PUBLISHER_WORDS = ["anthropic", "claude", "hangar", "official", "admin", "moderator"] as const;
-const LOOKALIKE: Record<string, string> = { "0": "o", "1": "l", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", $: "s", "!": "i", "|": "l" };
 
-/** Whether a display name contains a reserved word (see RESERVED_PUBLISHER_WORDS). */
-export function isReservedPublisherName(name: string): boolean {
-  const base = name
-    .normalize("NFKD")
+// Cyrillic and Greek letters that look like Latin ones (upper and lower case), plus look-alike digits and symbols.
+const CONFUSABLE: Record<string, string> = {
+  а: "a", в: "b", е: "e", к: "k", м: "m", н: "h", о: "o", р: "p", с: "c", т: "t", у: "y", х: "x", і: "i", ј: "j", ӏ: "l", ѕ: "s", ԁ: "d", ԛ: "q", ԝ: "w",
+  А: "A", В: "B", Е: "E", К: "K", М: "M", Н: "H", О: "O", Р: "P", С: "C", Т: "T", У: "Y", Х: "X", І: "I", Ј: "J", Ѕ: "S",
+  α: "a", β: "b", ε: "e", ι: "i", κ: "k", ν: "v", ο: "o", ρ: "p", τ: "t", υ: "u", χ: "x",
+  Α: "A", Β: "B", Ε: "E", Ζ: "Z", Η: "H", Ι: "I", Κ: "K", Μ: "M", Ν: "N", Ο: "O", Ρ: "P", Τ: "T", Υ: "Y", Χ: "X",
+  "0": "o", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", $: "s", "!": "i", "|": "l",
+};
+
+/** The words of a display name as the reserved-name check sees them, with "1" read as `one` ("l" or "i"). */
+function nameWords(name: string, one: "l" | "i"): string[] {
+  const latin = [...name.normalize("NFKD")]
+    .map((c) => (c === "1" ? one : (CONFUSABLE[c] ?? c)))
+    .join("")
     .replace(/[\u0300-\u036f]/g, "")
+    // camelCase: "ClaudeBot" -> "Claude Bot".
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
     .toLowerCase();
-  const squash = (s: string) => s.replace(/[^a-z]/g, "");
-  const plain = squash(base);
-  const mapped = squash([...base].map((c) => LOOKALIKE[c] ?? c).join(""));
-  // "1" can stand for "i" as well as "l" ("adm1n").
-  const mappedI = squash([...base].map((c) => (c === "1" ? "i" : (LOOKALIKE[c] ?? c))).join(""));
-  return RESERVED_PUBLISHER_WORDS.some((w) => plain.includes(w) || mapped.includes(w) || mappedI.includes(w));
+  const tokens = latin.split(/[^a-z]+/).filter(Boolean);
+  // Runs of single letters are one word: "A n t h r o p i c" -> "anthropic".
+  const words: string[] = [];
+  let run = "";
+  for (const t of tokens) {
+    if (t.length === 1) run += t;
+    else {
+      if (run) words.push(run);
+      run = "";
+      words.push(t);
+    }
+  }
+  if (run) words.push(run);
+  return words;
+}
+
+/** Whether a display name contains a reserved word (see RESERVED_PUBLISHER_WORDS) as a whole word (or its plural). */
+export function isReservedPublisherName(name: string): boolean {
+  const reserved = new Set<string>(RESERVED_PUBLISHER_WORDS.flatMap((w) => [w, `${w}s`]));
+  return (["l", "i"] as const).some((one) => nameWords(name, one).some((w) => reserved.has(w)));
 }
 export const ANONYMOUS = "Anonymous";
 const EMAIL_LIKE = /[^\s@]+@[^\s@]+\.[^\s@]+/;

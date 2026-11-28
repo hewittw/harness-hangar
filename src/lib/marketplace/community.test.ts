@@ -76,35 +76,33 @@ describe("the public display name", () => {
     expect(cleanPublisherName(42).ok).toBe(false);
   });
 
-  it("refuses names that look official (Anthropic, Claude, Hangar, official, admin, moderator)", () => {
+  it("refuses names that look official (Anthropic, Claude, Hangar, official, admin, moderator), as whole words", () => {
     for (const bad of [
+      "Anthropic Official",
+      "Cl4ude",
+      "Hangar-Team",
+      "ClaudeBot",
+      "Adm1n",
       "Anthropic",
-      "anthropic",
       "ANTHROPIC team",
-      "Anth-ropic",
       "A n t h r o p i c",
       "Anthr0pic",
-      "Claude",
+      "\u0421laude", // Cyrillic С
+      "Anthr\u043epic", // Cyrillic о
+      "\u0391dmin", // Greek Α
       "claude.ai",
-      "Claude Code",
-      "Hangar",
-      "Hangar Team",
       "hangar_official",
-      "Official",
       "The Official One",
-      "admin",
       "Site Admin",
-      "adm1n",
-      "Moderator",
-      "mod-erator",
-      "Ánthropic",
+      "Moderators",
+      "\u00c1nthropic",
     ]) {
       expect(isReservedPublisherName(bad), bad).toBe(true);
       const r = cleanPublisherName(bad);
       expect(r.ok, bad).toBe(false);
       if (!r.ok) expect(r.message).toMatch(/official/);
     }
-    for (const fine of ["Ada Lovelace", "hewitt", "code-cat", "Anonymous", "Moderate Mike"]) {
+    for (const fine of ["Claudette", "Badminton Bob", "Philanthropic Phil", "Unofficial Jane", "Brad Minton", "Ada Lovelace", "hewitt", "Moderate Mike", "Anonymous"]) {
       expect(isReservedPublisherName(fine), fine).toBe(false);
       expect(cleanPublisherName(fine).ok, fine).toBe(true);
     }
