@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { userDb } from "@/lib/server/user-db";
 import { listHarnesses, type HarnessSummary } from "@/lib/server/store";
+import { getSetupState } from "@/lib/server/setup";
 import { partsSummary } from "@/lib/labels";
 import { INSTALL_PROMPT, SAVE_PROMPT, installCommand } from "@/lib/install-command";
 import { CopyButton } from "@/components/copy-button";
@@ -15,7 +16,7 @@ export const metadata = { title: "My harnesses · Hangar" };
 
 const linkCls = "font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-/** One thing you can do from this page. Add an entry to ACTIONS to add a card to the row. */
+/** One thing you can do from this page. Add an entry to actions() to add a card to the row. */
 type Action = {
   title: string;
   icon: ReactNode;
@@ -28,13 +29,14 @@ type Action = {
   note?: ReactNode;
 };
 
-const ACTIONS: Action[] = [
+/** The action cards. The "Get set up" line shows only until the user has finished setup on /welcome. */
+const actions = (setUp: boolean): Action[] => [
   {
     title: "Install one",
     icon: <DownloadIcon />,
     text: "Open Claude Code in a new, empty folder and run this. Claude asks which harness you want.",
     cmd: INSTALL_PROMPT,
-    note: (
+    note: setUp ? undefined : (
       <>
         New here?{" "}
         <Link href="/welcome" className={linkCls}>
@@ -60,7 +62,14 @@ const ACTIONS: Action[] = [
 export default async function LibraryPage() {
   const { db, userId } = await userDb();
   await ensureSeeded(userId);
-  const harnesses = await listHarnesses(userId, db);
+  const [harnesses, setUp] = await Promise.all([
+    listHarnesses(userId, db),
+    // If setup can't be read, keep showing the "Get set up" link.
+    getSetupState(userId, db).then(
+      (s) => s.step === "done",
+      () => false,
+    ),
+  ]);
 
   return (
     <main className="mx-auto max-w-[1240px] px-5 pb-24 pt-32 sm:px-8 sm:pb-28 sm:pt-32">
@@ -106,7 +115,7 @@ export default async function LibraryPage() {
               What you can do
             </h2>
             <ul className="grid gap-4 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col">
-              {ACTIONS.map((a) => (
+              {actions(setUp).map((a) => (
                 <li key={a.title} className="flex">
                   <ActionCard a={a} />
                 </li>
