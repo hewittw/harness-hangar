@@ -83,7 +83,7 @@ export default async function ConnectPage() {
       <p className="ds-lead mt-5 max-w-[60ch] !text-[clamp(17px,1.8vw,21px)]">
         One command adds Hangar as an MCP server for every folder on this computer (
         <code className="ds-mono whitespace-nowrap rounded-ds-sm border border-hairline bg-sunken px-1.5 py-0.5 !text-[0.8em] text-ink">--scope user</code>), so you can
-        save from one project and install into another. Claude Code opens your browser to sign in, so there is nothing secret to
+        save from one project and install into another. You sign in to Hangar in your browser, so there is nothing secret to
         copy.
       </p>
 

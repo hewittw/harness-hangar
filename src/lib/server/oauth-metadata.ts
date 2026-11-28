@@ -13,7 +13,7 @@ export function protectedResourceMetadata(req: Request): Response {
   const body = generateProtectedResourceMetadata({
     resourceUrl: mcpResourceUrl(req.url),
     publishableKey,
-    properties: { resource_name: "Hangar", scopes_supported: ["profile", "email"] },
+    properties: { resource_name: "Hangar", scopes_supported: ["profile", "email", "offline_access"] },
   });
   return Response.json(body, { headers: { ...metadataCorsHeaders, "Cache-Control": "public, max-age=300" } });
 }

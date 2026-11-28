@@ -59,15 +59,41 @@ export type ClerkOAuthState =
   | { isAuthenticated: true; toAuth: () => { userId?: string | null; clientId?: string | null } }
   | { isAuthenticated: false; reason: string; message?: string | null };
 
-/** Thrown when Clerk could not check a token at all (outage, bad key). The route answers 503, not 401. */
+/** Thrown when Clerk could not check a token at all (outage, network error, bad key). The route answers 503, not 401. */
 export class OAuthUnavailableError extends Error {}
 
-// Reasons that mean "Clerk could not check the token", not "the token is bad" (same rule as @clerk/mcp-tools).
-const UNAVAILABLE = new Set(["unexpected-error", "secret-key-invalid", "jwk-remote-failed-to-load"]);
+/**
+ * Clerk's messages for a token it checked and turned down (for JWT access tokens every failed check has the reason
+ * token-verification-failed, so the message says which one). Only these count as "invalid token"; see fromClerkState.
+ */
+const REJECTED_MESSAGES = [
+  /JWT is expired/i, // expired
+  /JWT cannot be used prior to not before/i,
+  /issued at date claim \(iat\) is in the future/i,
+  /JWT signature is invalid/i, // signature
+  /Error verifying JWT signature/i,
+  /audience/i, // "OAuth audience mismatch", "Invalid JWT audience claim", "Invalid OAuth audience claim"
+  /Invalid JWT issuer claim/i, // issuer
+  /Invalid JWT Authorized party claim/i,
+  /Unable to find a signing key in JWKS that matches the kid/i, // kid not found
+  /Invalid JWT type/i, // wrong token type
+  /Invalid JWT algorithm/i,
+  /Invalid JWT form/i, // malformed
+  /Invalid JWT (expiry date|not before date|issued at date) claim/i,
+  /Subject claim \(sub\) is required/i,
+];
 
 /**
  * Reads Clerk's answer for an OAuth access token: the user and OAuth client on success, null for a token Clerk
- * rejected (bad signature, expired, wrong audience, revoked), and OAuthUnavailableError when Clerk was unreachable.
+ * checked and rejected, and OAuthUnavailableError for anything else.
+ *
+ * Fail safe toward "try again": only known rejections are a 401, because a 401 makes Claude Code throw away a
+ * perfectly good sign-in and ask the user to sign in again. Network errors ("fetch failed"), Clerk 5xx and 429,
+ * a JWKS that won't load, a bad secret key, or a reason this code doesn't know are all a 503.
+ *   - token-type-mismatch: not an OAuth access token (a session token, an API key).
+ *   - token-invalid: Clerk's API says the opaque token doesn't exist (revoked or made up).
+ *   - token-verification-failed with a message in REJECTED_MESSAGES: expired, signature, audience, issuer, kid, form.
+ *   - unexpected-error with a 4xx status other than 401/408/429: Clerk's API refused the token itself.
  */
 export function fromClerkState(state: ClerkOAuthState): { userId: string; clientId: string } | null {
   if (state.isAuthenticated) {
@@ -76,11 +102,13 @@ export function fromClerkState(state: ClerkOAuthState): { userId: string; client
   }
   const message = state.message ?? "";
   const status = Number(/status=(\d{3})\)$/.exec(message)?.[1] ?? NaN);
-  const outage =
-    (state.reason === "token-verification-failed" && message.startsWith("Error loading Clerk JWKS")) ||
-    (UNAVAILABLE.has(state.reason) && (Number.isNaN(status) || status < 400 || status >= 500 || status === 401 || status === 429));
-  if (outage) throw new OAuthUnavailableError(`${state.reason}: ${message}`);
-  return null;
+  const rejected =
+    state.reason === "token-type-mismatch" ||
+    state.reason === "token-invalid" ||
+    (state.reason === "token-verification-failed" && REJECTED_MESSAGES.some((re) => re.test(message))) ||
+    (state.reason === "unexpected-error" && status >= 400 && status < 500 && ![401, 408, 429].includes(status));
+  if (rejected) return null;
+  throw new OAuthUnavailableError(`${state.reason}: ${message}`);
 }
 
 /**

@@ -27,8 +27,10 @@ export function ConnectCommand({ mcpUrl, status, children }: { mcpUrl: string; s
           <CopyButton text={cmd} label="Copy command" />
         </div>
         <p className="ds-small mt-4 max-w-[60ch]">
-          Press Enter. This adds Hangar to Claude Code for every folder on this computer. The first time Claude Code uses Hangar,
-          it opens your browser so you can sign in. There is no key to copy or keep safe.
+          Press Enter. This adds Hangar to Claude Code for every folder on this computer. Then sign in once: in Claude Code, type{" "}
+          <kbd className="ds-kbd">/mcp</kbd>, pick <span className="font-semibold text-ink">hangar</span> and choose{" "}
+          <span className="font-semibold text-ink">Authenticate</span>. Your browser opens to sign in. There is no key to copy or
+          keep safe.
         </p>
         {children}
       </div>
