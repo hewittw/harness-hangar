@@ -18,6 +18,22 @@ test.describe("signed out", () => {
     await expect(footer.getByRole("link", { name: "Project report" })).toHaveAttribute("href", "/report");
   });
 
+  test("home page: the plain-words section explains Hangar, and the top bar has a single Sign in", async ({ page }) => {
+    await page.goto("/");
+    const plain = page.locator("section#plain-words");
+    await expect(plain.getByRole("heading", { level: 2, name: "What Hangar does" })).toBeVisible();
+    await expect(plain.getByText("In plain words")).toBeVisible();
+    await expect(plain.getByText("is an AI assistant that works inside the folders on your computer.")).toBeVisible();
+    await expect(plain.getByText("Hangar saves your harness to your account and puts it into any new folder with one command.")).toBeVisible();
+    await expect(plain.getByText("Without Hangar")).toBeVisible();
+    await expect(plain.getByText("With Hangar", { exact: true })).toBeVisible();
+
+    // One account slot: one Sign in button on the whole page, and no Sign up link competing with it in the top bar.
+    await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCount(1);
+    await expect(page.locator("header").getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+    await expect(page.locator("header").getByRole("link", { name: /sign up|get started/i })).toHaveCount(0);
+  });
+
   test("/about and /process redirect to /report", async ({ page }) => {
     for (const old of ["/about", "/process"]) {
       await page.goto(old);
