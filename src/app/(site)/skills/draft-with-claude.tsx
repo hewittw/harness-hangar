@@ -35,6 +35,7 @@ export function DraftWithClaude({ ready, onDraft }: { ready: boolean; onDraft: (
     setStatus("Writing the draft…");
     let reply = "";
     let filled = false;
+    let offered = false; // a draft arrived (filled, or the person chose to keep what they wrote)
     let failed = false;
     void askGuide(
       { mode: "skill", message: q },
@@ -43,6 +44,7 @@ export function DraftWithClaude({ ready, onDraft }: { ready: boolean; onDraft: (
         if (e.type === "text") reply += e.text;
         else if (e.type === "rewind") reply = reply.slice(0, Math.max(0, reply.length - e.chars));
         else if (e.type === "skill") {
+          offered = true;
           filled = onDraft(e.fields);
           if (filled) setNote("Draft filled in below. Read it, change anything you like, then save.");
         } else if (e.type === "error") {
@@ -56,6 +58,8 @@ export function DraftWithClaude({ ready, onDraft }: { ready: boolean; onDraft: (
         } else if (e.type === "done") {
           setStatus(null);
           // No draft: the guide answered in words instead (for example, the idea isn't something a skill can do).
+          // Cancel on "Replace what you've written?" keeps their text and shows nothing.
+          if (offered) return;
           if (!filled && reply.trim()) setNote(reply.trim());
           else if (!filled && !failed) setError(GUIDE_NO_ANSWER);
         }
