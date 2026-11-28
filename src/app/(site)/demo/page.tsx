@@ -27,7 +27,7 @@ export default function DemoPage() {
 
       <Stage n={1} title="Sign up" time="1 min">
         <p>
-          Click <b>Get started</b> in the top bar and sign up with email or Google. You land on the <b>Welcome</b> page, which
+          Click <b>Sign in</b> in the top bar, choose <b>Sign up</b>, and use email or Google. You land on the <b>Welcome</b> page, which
           says your library already has four basic harnesses.
         </p>
         <p>
