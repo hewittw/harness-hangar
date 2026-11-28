@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PART_KINDS } from "./harness";
-import { KIND_LABEL, KIND_ORDER, kindCount, partsSummary } from "./labels";
+import { KIND_LABEL, KIND_ORDER, installFileAbout, kindCount, partsSummary } from "./labels";
+import { buildInstallTree } from "./install";
 
 describe("KIND_LABEL and KIND_ORDER", () => {
   it("cover every part kind exactly once", () => {
@@ -51,5 +52,28 @@ describe("partsSummary", () => {
     expect(partsSummary({ rule: 1, skill: 1, agent: 1, mcp_server: 1, permission: 1, hook: 1 })).toBe(
       "1 rule · 1 skill · 1 MCP tool · 1 safety rule · 1 hook · 1 subagent",
     );
+  });
+});
+
+describe("installFileAbout", () => {
+  it("explains the four files a one-skill harness adds", () => {
+    const tree = buildInstallTree({
+      id: "00000000-0000-4000-8000-000000000001",
+      name: "My skills",
+      description: null,
+      updated_at: "2026-11-28T00:00:00Z",
+      parts: [{ kind: "skill", name: "commit-style", content: { files: [{ path: "SKILL.md", content: "---\nname: commit-style\ndescription: x\n---\nDo it." }] } }],
+    } as unknown as Parameters<typeof buildInstallTree>[0]);
+    expect(tree.files.map((f) => f.path)).toEqual(["AGENTS.md", "CLAUDE.md", ".claude/skills/commit-style/SKILL.md", ".claude/hangar.json"]);
+    expect(tree.files.map((f) => installFileAbout(f.path))).toEqual([
+      "The harness name and its rules, which Claude reads at the start of every session",
+      "One line that tells Claude Code to read AGENTS.md",
+      "Skill: commit-style",
+      "A note of which harness and version this is, so Hangar can tell you about updates",
+    ]);
+  });
+  it("names subagents and falls back for anything else", () => {
+    expect(installFileAbout(".claude/agents/reviewer.md")).toBe("Subagent: reviewer");
+    expect(installFileAbout("other.txt")).toBe("Part of this harness");
   });
 });
