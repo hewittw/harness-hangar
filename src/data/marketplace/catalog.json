@@ -1348,6 +1348,1894 @@
     "verified_at": "2026-11-27"
   },
   {
+    "slug": "github-mcp",
+    "kind": "mcp_server",
+    "name": "GitHub",
+    "tagline": "Work with GitHub repos, issues, and pull requests from Claude Code",
+    "description": "GitHub's own hosted MCP server. Claude can read code, search repos, open and review pull requests, and manage issues and Actions runs. You sign in with a GitHub personal access token that you create on GitHub and keep in an environment variable.",
+    "author": "GitHub",
+    "source_url": "https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-claude.md",
+    "homepage": "https://github.com",
+    "license": "MIT",
+    "tags": [
+      "dev",
+      "devops",
+      "project-management"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add-json github '{\"type\":\"http\",\"url\":\"https://api.githubcopilot.com/mcp\",\"headers\":{\"Authorization\":\"Bearer ${GITHUB_PAT}\"}}'"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://api.githubcopilot.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${GITHUB_PAT}"
+        }
+      },
+      "notes": "Create a personal access token on GitHub and export it as GITHUB_PAT before you start Claude Code. Then run claude mcp list to check that the server is connected."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "linear-mcp",
+    "kind": "mcp_server",
+    "name": "Linear",
+    "tagline": "Find, create, and update Linear issues and projects from Claude Code",
+    "description": "Linear's hosted MCP server. Claude can find, create, and update issues, projects, and comments in your workspace. You sign in with your Linear account in the browser the first time you connect.",
+    "author": "Linear",
+    "source_url": "https://linear.app/docs/mcp",
+    "homepage": "https://linear.app",
+    "tags": [
+      "project-management",
+      "productivity"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http linear-server https://mcp.linear.app/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.linear.app/mcp"
+      },
+      "notes": "Run /mcp in Claude Code and sign in with your Linear account. A read-only version is at https://mcp.linear.app/mcp/readonly. You can also pass a Linear API key as a Bearer header instead of signing in."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "notion-mcp",
+    "kind": "mcp_server",
+    "name": "Notion",
+    "tagline": "Search, read, and edit your Notion pages and databases from Claude Code",
+    "description": "Notion's hosted MCP server. Claude can search your workspace, read pages, create and update pages, and work with databases. You sign in with your Notion account in the browser and choose what to share.",
+    "author": "Notion",
+    "source_url": "https://developers.notion.com/docs/get-started-with-mcp",
+    "homepage": "https://www.notion.com",
+    "tags": [
+      "docs",
+      "productivity",
+      "writing"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http notion https://mcp.notion.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.notion.com/mcp"
+      },
+      "notes": "Run /mcp in Claude Code and follow the sign-in steps for Notion."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "sentry-mcp",
+    "kind": "mcp_server",
+    "name": "Sentry",
+    "tagline": "Look up Sentry errors and issues so Claude can help you fix them",
+    "description": "Sentry's hosted MCP server. Claude can search errors, triage issues, look at performance data, and manage your Sentry projects. You sign in with your Sentry account in the browser; there is no key to paste.",
+    "author": "Sentry",
+    "source_url": "https://mcp.sentry.dev/",
+    "homepage": "https://sentry.io",
+    "tags": [
+      "monitoring",
+      "dev",
+      "devops"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http sentry https://mcp.sentry.dev/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.sentry.dev/mcp"
+      },
+      "notes": "Run /mcp in Claude Code and sign in with Sentry. To limit Claude to one organization or project, add it to the end of the URL, like https://mcp.sentry.dev/mcp/your-org/your-project."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "stripe-mcp",
+    "kind": "mcp_server",
+    "name": "Stripe",
+    "tagline": "Let Claude read and manage Stripe data and search Stripe's docs",
+    "description": "Stripe's hosted MCP server. Claude can look up customers, payments, invoices, and subscriptions, make API calls, and search Stripe documentation. You sign in with your Stripe account in the browser and pick which accounts or sandboxes it may use.",
+    "author": "Stripe",
+    "source_url": "https://docs.stripe.com/mcp",
+    "homepage": "https://stripe.com",
+    "tags": [
+      "finance",
+      "dev"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http stripe https://mcp.stripe.com/"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.stripe.com"
+      },
+      "notes": "Start Claude Code and run /mcp to sign in to Stripe. Sign-in lasts up to 14 days, then you sign in again. Stripe also documents an agent API key option for setups that can't use sign-in."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "supabase-mcp",
+    "kind": "mcp_server",
+    "name": "Supabase",
+    "tagline": "Manage Supabase projects, databases, and edge functions from Claude Code",
+    "description": "Supabase's hosted MCP server. Claude can create tables, run SQL, apply migrations, read logs, deploy edge functions, and search the Supabase docs. You sign in with your Supabase account in the browser, so you don't need an access token.",
+    "author": "Supabase",
+    "source_url": "https://supabase.com/docs/guides/getting-started/mcp",
+    "homepage": "https://supabase.com",
+    "license": "Apache-2.0",
+    "tags": [
+      "database",
+      "dev",
+      "cloud"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --scope project --transport http supabase \"https://mcp.supabase.com/mcp\""
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.supabase.com/mcp"
+      },
+      "notes": "Run /mcp in Claude Code and sign in. Add ?project_ref=<id> to the URL to limit it to one project, or ?read_only=true to block writes."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "vercel-mcp",
+    "kind": "mcp_server",
+    "name": "Vercel",
+    "tagline": "Check Vercel deployments, logs, and projects, and search Vercel docs",
+    "description": "Vercel's official hosted MCP server. Claude can search Vercel docs, manage projects and deployments, read deployment logs, and query web analytics. You sign in with your Vercel account in the browser.",
+    "author": "Vercel",
+    "source_url": "https://vercel.com/docs/agent-resources/vercel-mcp",
+    "homepage": "https://vercel.com",
+    "tags": [
+      "cloud",
+      "devops",
+      "web"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http vercel https://mcp.vercel.com"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.vercel.com"
+      },
+      "notes": "Start Claude Code and type /mcp to sign in to Vercel. The server has the same access as your Vercel account, so keep tool approval on."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "cloudflare-docs-mcp",
+    "kind": "mcp_server",
+    "name": "Cloudflare Docs",
+    "tagline": "Search Cloudflare's developer docs from Claude Code. No sign-in needed",
+    "description": "Cloudflare's hosted documentation server. Claude can search the Cloudflare developer docs to answer questions about Workers, R2, D1, and other Cloudflare products. It is public and needs no account or key.",
+    "author": "Cloudflare",
+    "source_url": "https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/",
+    "homepage": "https://www.cloudflare.com",
+    "license": "Apache-2.0",
+    "tags": [
+      "docs",
+      "cloud"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http cloudflare-docs https://docs.mcp.cloudflare.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://docs.mcp.cloudflare.com/mcp"
+      },
+      "notes": "No sign-in step. The server only searches public docs."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "cloudflare-api-mcp",
+    "kind": "mcp_server",
+    "name": "Cloudflare API",
+    "tagline": "Manage your Cloudflare account, Workers, and logs through one server",
+    "description": "Cloudflare's recommended hosted MCP server for its whole API. Claude writes small code snippets to search and call Cloudflare endpoints, which covers Workers, storage, DNS, and Workers observability logs. You sign in with Cloudflare in the browser and choose permissions.",
+    "author": "Cloudflare",
+    "source_url": "https://github.com/cloudflare/mcp",
+    "homepage": "https://www.cloudflare.com",
+    "license": "Apache-2.0",
+    "tags": [
+      "cloud",
+      "devops",
+      "monitoring"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http cloudflare-api https://mcp.cloudflare.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.cloudflare.com/mcp"
+      },
+      "notes": "Run /mcp in Claude Code and sign in with Cloudflare. For automation you can use a Cloudflare API token as a Bearer header instead. This replaces the older Workers Bindings and Observability servers."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "figma-mcp",
+    "kind": "mcp_server",
+    "name": "Figma",
+    "tagline": "Give Claude your Figma designs so it can turn them into code",
+    "description": "Figma's hosted MCP server. Claude can read frames, layers, variables, and components from your Figma files to write code that matches the design. You sign in with your Figma account in the browser and click Allow access.",
+    "author": "Figma",
+    "source_url": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+    "homepage": "https://www.figma.com",
+    "tags": [
+      "design",
+      "web",
+      "dev"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http figma https://mcp.figma.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.figma.com/mcp"
+      },
+      "notes": "Start a new session, type /mcp, pick figma, and choose Authenticate. Figma recommends its Claude Code plugin instead: claude plugin install figma@claude-plugins-official."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "atlassian-mcp",
+    "kind": "mcp_server",
+    "name": "Atlassian Rovo",
+    "tagline": "Work with Jira issues and Confluence pages from Claude Code",
+    "description": "Atlassian's hosted Rovo MCP server. Claude can search, create, and update Jira issues and Confluence pages, and reach other Atlassian Cloud apps you use. You sign in with your Atlassian account in the browser; API tokens are also supported.",
+    "author": "Atlassian",
+    "source_url": "https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/",
+    "homepage": "https://www.atlassian.com",
+    "tags": [
+      "project-management",
+      "docs",
+      "productivity"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.atlassian.com/v2/mcp"
+      },
+      "notes": "Start a session and run /mcp to sign in with your Atlassian account. Your site admin may need to allow the connection first."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "asana-mcp",
+    "kind": "mcp_server",
+    "name": "Asana",
+    "tagline": "Read and update Asana tasks and projects from Claude Code",
+    "description": "Asana's hosted MCP server. Claude can search, create, and update tasks, projects, and comments in your Asana workspace. Before you connect, you create your own Asana MCP app to get a client ID and secret, then sign in through the browser.",
+    "author": "Asana",
+    "source_url": "https://developers.asana.com/docs/connecting-mcp-clients-to-asanas-v2-server",
+    "homepage": "https://asana.com",
+    "tags": [
+      "project-management",
+      "productivity"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http --client-id ${ASANA_CLIENT_ID} --client-secret --callback-port 8080 asana https://mcp.asana.com/v2/mcp"
+      ],
+      "notes": "Create an Asana MCP app in the Asana developer console with redirect URL http://localhost:8080/callback. Export its client ID as ASANA_CLIENT_ID, run the command, and type the client secret when asked. Then run /mcp to sign in."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "slack-mcp",
+    "kind": "mcp_server",
+    "name": "Slack",
+    "tagline": "Search Slack messages and post to channels from Claude Code",
+    "description": "Slack's hosted MCP server. Claude can search messages and files, read channels and threads, send messages, and work with canvases. You sign in to your Slack workspace in the browser. A workspace admin must approve the integration.",
+    "author": "Slack",
+    "source_url": "https://docs.slack.dev/ai/slack-mcp-server/connect-to-claude/",
+    "homepage": "https://slack.com",
+    "tags": [
+      "communication",
+      "productivity"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http --client-id 1601185624273.8899143856786 --callback-port 3118 slack https://mcp.slack.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.slack.com/mcp",
+        "oauth": {
+          "clientId": "1601185624273.8899143856786",
+          "callbackPort": 3118
+        }
+      },
+      "notes": "Slack's recommended setup is its plugin: claude plugin install slack. The command here sets up the same server with the client ID and callback port Slack publishes for Claude. Run /mcp to sign in."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "huggingface-mcp",
+    "kind": "mcp_server",
+    "name": "Hugging Face",
+    "tagline": "Search Hugging Face models, datasets, Spaces, and papers from Claude Code",
+    "description": "Hugging Face's hosted MCP server. Claude can search models, datasets, Spaces, papers, and the docs, and run community tools hosted on Spaces. You sign in with your Hugging Face account in the browser, or use an access token.",
+    "author": "Hugging Face",
+    "source_url": "https://github.com/huggingface/hf-mcp-server",
+    "homepage": "https://huggingface.co",
+    "license": "MIT",
+    "tags": [
+      "ai",
+      "research",
+      "data"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add hf-mcp-server -t http \"https://huggingface.co/mcp?login\""
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://huggingface.co/mcp?login"
+      },
+      "notes": "Start Claude Code and follow the sign-in steps. Choose extra tools and Spaces on your Hugging Face MCP settings page. To use a token instead, connect to https://huggingface.co/mcp with an Authorization: Bearer header."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "paypal-mcp",
+    "kind": "mcp_server",
+    "name": "PayPal",
+    "tagline": "Let Claude create and track PayPal invoices and other business tasks",
+    "description": "PayPal's hosted MCP server. Claude can create and list invoices and use PayPal's other business tools. You log in to PayPal in the browser and approve access the first time you connect.",
+    "author": "PayPal",
+    "source_url": "https://developer.paypal.com/tools/mcp-server/",
+    "tags": [
+      "finance"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport sse paypal https://mcp.paypal.com/sse"
+      ],
+      "config": {
+        "type": "sse",
+        "url": "https://mcp.paypal.com/sse"
+      },
+      "notes": "Run /mcp in Claude Code and log in to PayPal. For testing, use the sandbox server at https://mcp.sandbox.paypal.com/sse instead."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "square-mcp",
+    "kind": "mcp_server",
+    "name": "Square",
+    "tagline": "Let Claude look up and manage Square customers, orders, and items",
+    "description": "Square's hosted MCP server. Claude can call Square APIs to work with customers, orders, catalog items, and more for your seller account. You sign in with your Square account in the browser and grant permissions.",
+    "author": "Square",
+    "source_url": "https://developer.squareup.com/docs/mcp",
+    "homepage": "https://squareup.com",
+    "tags": [
+      "finance"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http square https://mcp.squareup.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.squareup.com/mcp"
+      },
+      "notes": "Run /mcp in Claude Code and sign in with your Square account."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "zapier-mcp",
+    "kind": "mcp_server",
+    "name": "Zapier",
+    "tagline": "Let Claude take actions in thousands of apps through Zapier",
+    "description": "Zapier's hosted MCP server. Claude can send email, create tasks, update records, and run other actions across the apps you connect in Zapier. You sign in with your Zapier account in the browser and approve access.",
+    "author": "Zapier",
+    "source_url": "https://docs.zapier.com/mcp/get-started/connect/claude-code",
+    "homepage": "https://zapier.com",
+    "tags": [
+      "automation",
+      "productivity"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http \"Zapier-MCP\" https://mcp.zapier.com/api/v1/connect"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.zapier.com/api/v1/connect"
+      },
+      "notes": "Restart Claude Code, then sign in to Zapier when asked. Zapier also offers a Claude Code plugin: /plugin install zapier@claude-plugins-official."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "hubspot-mcp",
+    "kind": "mcp_server",
+    "name": "HubSpot",
+    "tagline": "Let Claude read and update your HubSpot CRM records",
+    "description": "HubSpot's hosted MCP server. Claude can search and work with contacts, companies, deals, tickets, and other CRM records, within your HubSpot permissions. You first create an MCP connector in HubSpot to get a client ID and secret, then sign in through the browser.",
+    "author": "HubSpot",
+    "source_url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server",
+    "homepage": "https://www.hubspot.com",
+    "tags": [
+      "productivity",
+      "data"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http --client-id ${HUBSPOT_CLIENT_ID} --client-secret --callback-port 8080 hubspot https://mcp.hubspot.com"
+      ],
+      "notes": "In HubSpot go to Development > MCP Connectors and create a connector with redirect URL http://localhost:8080/callback. Export its client ID as HUBSPOT_CLIENT_ID, run the command, enter the client secret, then run /mcp to sign in."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "neon-mcp",
+    "kind": "mcp_server",
+    "name": "Neon",
+    "tagline": "Manage Neon Postgres projects, branches, and queries from Claude Code",
+    "description": "Neon's hosted MCP server. Claude can create projects and branches, run SQL, look at schemas, and help with migrations on your Neon Postgres databases. You sign in with your Neon account in the browser; an API key also works.",
+    "author": "Neon",
+    "source_url": "https://neon.com/docs/ai/agent-setup/claude-code",
+    "homepage": "https://neon.com",
+    "license": "MIT",
+    "tags": [
+      "database",
+      "cloud",
+      "dev"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http neon https://mcp.neon.tech/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.neon.tech/mcp"
+      },
+      "notes": "Start a new claude session or run /mcp to sign in. On the sign-in page you can turn off writes or limit access to one project. Neon also offers a plugin that bundles this server with skills."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "netlify-mcp",
+    "kind": "mcp_server",
+    "name": "Netlify",
+    "tagline": "Create, deploy, and manage Netlify sites from Claude Code",
+    "description": "Netlify's hosted MCP server. Claude can create, deploy, and manage projects, set environment variables, handle form submissions, and install extensions. You sign in to Netlify in the browser when Claude first uses it.",
+    "author": "Netlify",
+    "source_url": "https://docs.netlify.com/build/build-with-ai/agent-setup-guides/set-up-claude-code-for-netlify/",
+    "homepage": "https://www.netlify.com",
+    "tags": [
+      "web",
+      "cloud",
+      "devops"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http netlify https://mcp.netlify.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.netlify.com/mcp"
+      },
+      "notes": "Sign in to Netlify when Claude gives you a login link. If remote servers are blocked where you work, Netlify documents a local version: claude mcp add netlify -- npx -y @netlify/mcp."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "webflow-mcp",
+    "kind": "mcp_server",
+    "name": "Webflow",
+    "tagline": "Build and update Webflow sites and CMS content from Claude Code",
+    "description": "Webflow's hosted MCP server. Claude can read and edit pages, components, styles, and CMS collections on the Webflow sites you allow. You sign in with Webflow in the browser and pick sites; this also installs Webflow's MCP Bridge App.",
+    "author": "Webflow",
+    "source_url": "https://developers.webflow.com/mcp/installing/claude-code",
+    "homepage": "https://webflow.com",
+    "tags": [
+      "web",
+      "design"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http webflow https://mcp.webflow.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.webflow.com/mcp"
+      },
+      "notes": "Start claude, run /mcp, select webflow, and finish the sign-in in your browser. Each sign-in covers one workspace. EU-hosted workspaces use https://mcp.eu.webflow.com/mcp."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "intercom-mcp",
+    "kind": "mcp_server",
+    "name": "Intercom",
+    "tagline": "Let Claude search Intercom conversations, contacts, and help articles",
+    "description": "Intercom's hosted MCP server. Claude can search conversations, contacts, and companies, read and write Help Center articles, and add internal notes. You sign in with Intercom in the browser, or use an Intercom API token.",
+    "author": "Intercom",
+    "source_url": "https://developers.intercom.com/docs/guides/mcp",
+    "homepage": "https://www.intercom.com",
+    "tags": [
+      "communication",
+      "data"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http intercom https://mcp.intercom.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.intercom.com/mcp"
+      },
+      "notes": "Run /mcp in Claude Code and sign in to Intercom. This is the US server; EU workspaces use https://mcp.eu.intercom.com/mcp. Australian workspaces are not supported yet."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "monday-mcp",
+    "kind": "mcp_server",
+    "name": "monday.com",
+    "tagline": "Read and update monday.com boards and items from Claude Code",
+    "description": "monday.com's hosted MCP server. Claude can read your boards and create or update items in your monday.com account. You sign in with monday.com in the browser and can limit which workspaces it reaches.",
+    "author": "monday.com",
+    "source_url": "https://github.com/mondaycom/mcp",
+    "homepage": "https://monday.com",
+    "tags": [
+      "project-management",
+      "productivity"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http monday https://mcp.monday.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.monday.com/mcp"
+      },
+      "notes": "Run /mcp in Claude Code and sign in with your monday.com account."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "box-mcp",
+    "kind": "mcp_server",
+    "name": "Box",
+    "tagline": "Let Claude search and work with files stored in Box",
+    "description": "Box's hosted MCP server. Claude can search and read your Box files and folders, work with metadata, and use Box AI on your content, within your existing Box permissions. A Box admin must turn it on, then you sign in with Box.",
+    "author": "Box",
+    "source_url": "https://developer.box.com/guides/box-mcp/integrations/claude-code",
+    "homepage": "https://www.box.com",
+    "tags": [
+      "productivity",
+      "docs"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add box --transport http https://mcp.box.com"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.box.com"
+      },
+      "notes": "Needs a Box enterprise account. An admin must set Claude to Available in the Box Admin Console under Integrations. Then run /mcp in Claude Code to sign in. Box also lists a plugin you can find with /plugin."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "airtable-mcp",
+    "kind": "mcp_server",
+    "name": "Airtable",
+    "tagline": "Read and update Airtable bases, tables, and records from Claude Code",
+    "description": "Airtable's hosted MCP server. Claude can search your bases, create and update records, and create new bases. You sign in with your Airtable account in the browser; a personal access token also works.",
+    "author": "Airtable",
+    "source_url": "https://support.airtable.com/docs/using-the-airtable-mcp-server",
+    "homepage": "https://www.airtable.com",
+    "tags": [
+      "data",
+      "database",
+      "productivity"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http airtable https://mcp.airtable.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.airtable.com/mcp"
+      },
+      "notes": "Run /mcp in Claude Code to sign in to Airtable through your browser."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "wix-mcp",
+    "kind": "mcp_server",
+    "name": "Wix",
+    "tagline": "Build and manage Wix sites and search Wix docs from Claude Code",
+    "description": "Wix's hosted MCP server. Claude can search Wix documentation, list your sites, and call Wix APIs for stores, bookings, CMS, and more. You sign in with your Wix account in the browser, or use a Wix API key and account ID.",
+    "author": "Wix",
+    "source_url": "https://dev.wix.com/docs/overview/ai-the-wix-platform/the-wix-mcp",
+    "homepage": "https://www.wix.com",
+    "tags": [
+      "web",
+      "docs"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http wix-mcp-remote https://mcp.wix.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.wix.com/mcp"
+      },
+      "notes": "Run /mcp in Claude Code and sign in with Wix. If the connection drops after a while or after switching Wix accounts, sign out and back in from /mcp."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "miro-mcp",
+    "kind": "mcp_server",
+    "name": "Miro",
+    "tagline": "Let Claude read Miro boards and draw diagrams on them",
+    "description": "Miro's hosted MCP server. Claude can read what is on your boards and create content such as diagrams and flowcharts. You sign in with your Miro account in the browser and choose which boards to share.",
+    "author": "Miro",
+    "source_url": "https://github.com/miroapp/miro-ai",
+    "homepage": "https://miro.com",
+    "tags": [
+      "design",
+      "productivity"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http miro https://mcp.miro.com/"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.miro.com/"
+      },
+      "notes": "Miro recommends its Claude Code plugin instead: /plugin marketplace add miroapp/miro-ai, then /plugin install miro@miro-ai. Use only one of the two. Sign in with Miro when asked."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "posthog-mcp",
+    "kind": "mcp_server",
+    "name": "PostHog",
+    "tagline": "Query PostHog analytics, feature flags, and errors from Claude Code",
+    "description": "PostHog's hosted MCP server. Claude can run analytics queries, manage feature flags and experiments, and look into error tracking issues. You log in to PostHog in the browser, and it picks your US or EU region for you.",
+    "author": "PostHog",
+    "source_url": "https://posthog.com/docs/model-context-protocol/claude-code",
+    "homepage": "https://posthog.com",
+    "tags": [
+      "data",
+      "monitoring",
+      "dev"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http posthog https://mcp.posthog.com/mcp -s user"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.posthog.com/mcp"
+      },
+      "notes": "The first time Claude uses the server, you are asked to log in to PostHog. PostHog also has a plugin: claude plugin install posthog."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "prisma-mcp",
+    "kind": "mcp_server",
+    "name": "Prisma",
+    "tagline": "Manage Prisma Postgres databases from Claude Code",
+    "description": "Prisma's hosted MCP server. Claude can create and manage Prisma Postgres databases, run SQL, restore backups, and search the Prisma docs. You sign in with your Prisma account in the browser, then pick a workspace.",
+    "author": "Prisma",
+    "source_url": "https://www.prisma.io/docs/postgres/integrations/mcp-server",
+    "homepage": "https://www.prisma.io",
+    "tags": [
+      "database",
+      "dev"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http prisma https://mcp.prisma.io/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.prisma.io/mcp"
+      },
+      "notes": "Run /mcp in Claude Code, sign in with your Prisma account, choose a workspace, and approve access."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "postman-mcp",
+    "kind": "mcp_server",
+    "name": "Postman",
+    "tagline": "Work with Postman collections, workspaces, and APIs from Claude Code",
+    "description": "Postman's hosted MCP server. Claude can read and update your collections, environments, workspaces, and API specs. You sign in with your Postman account in the browser; a Postman API key also works.",
+    "author": "Postman",
+    "source_url": "https://learning.postman.com/docs/reference/postman-api/postman-mcp-server/postman-mcp-remote-server",
+    "homepage": "https://www.postman.com",
+    "tags": [
+      "dev",
+      "testing"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http postman https://mcp.postman.com/minimal"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.postman.com/minimal"
+      },
+      "notes": "This is the default minimal tool set. For every tool, use https://mcp.postman.com/mcp instead. Run /mcp to sign in. The EU server needs an API key header."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "render-mcp",
+    "kind": "mcp_server",
+    "name": "Render",
+    "tagline": "Check Render services, deploys, logs, and metrics from Claude Code",
+    "description": "Render's hosted MCP server. Claude can list and create services, check deploys, read logs and metrics, and query Render Postgres databases. This setup uses a Render API key kept in an environment variable.",
+    "author": "Render",
+    "source_url": "https://render.com/docs/mcp-server",
+    "homepage": "https://render.com",
+    "tags": [
+      "cloud",
+      "devops",
+      "monitoring"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http render https://mcp.render.com/mcp --header \"Authorization: Bearer ${RENDER_API_KEY}\""
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.render.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${RENDER_API_KEY}"
+        }
+      },
+      "notes": "Create an API key in Render account settings and export it as RENDER_API_KEY first. To sign in with your browser instead of a key, Render's plugin sets that up: /plugin install render@claude-plugins-official."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "context7-mcp",
+    "kind": "mcp_server",
+    "name": "Context7",
+    "tagline": "Feeds your coding agent current, version-specific library docs and code examples",
+    "description": "Context7 looks up documentation for the libraries in your project and hands the relevant pages and code samples to Claude. Ask for a library by name or ID, optionally with a version, and Claude answers from today's docs instead of older training data. Upstash hosts the server.",
+    "author": "Upstash",
+    "source_url": "https://github.com/upstash/context7",
+    "homepage": "https://context7.com",
+    "license": "MIT",
+    "tags": [
+      "docs",
+      "dev"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --scope user --header \"Authorization: Bearer ${CONTEXT7_API_KEY}\" --transport http context7 https://mcp.context7.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.context7.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${CONTEXT7_API_KEY}"
+        }
+      },
+      "notes": "A free API key from context7.com/dashboard is recommended for higher rate limits; set CONTEXT7_API_KEY. Local option: npx -y @upstash/context7-mcp. Or run npx ctx7 setup (Node.js 22.13+) to sign in with OAuth and configure it for you."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "playwright-mcp",
+    "kind": "mcp_server",
+    "name": "Playwright MCP",
+    "tagline": "Lets Claude drive a real browser: open pages, click, type, and read page content",
+    "description": "Playwright MCP gives Claude a browser it can control. It reads pages through the accessibility tree rather than screenshots, so it works without a vision model. Use it to explore a site, fill forms, reproduce bugs, or check a flow end to end. Microsoft builds it on top of Playwright.",
+    "author": "Microsoft",
+    "source_url": "https://github.com/microsoft/playwright-mcp",
+    "homepage": "https://playwright.dev",
+    "license": "Apache-2.0",
+    "tags": [
+      "testing",
+      "web",
+      "automation"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add playwright npx @playwright/mcp@latest"
+      ],
+      "config": {
+        "command": "npx",
+        "args": [
+          "@playwright/mcp@latest"
+        ]
+      },
+      "notes": "Requires Node.js 20 or newer. The browser is downloaded and launched on your machine. Microsoft notes that coding agents may prefer the token-lighter Playwright CLI with skills; the MCP server suits long, stateful browser sessions."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "chrome-devtools-mcp",
+    "kind": "mcp_server",
+    "name": "Chrome DevTools MCP",
+    "tagline": "Gives Claude Chrome DevTools: debug pages, inspect network and console, profile speed",
+    "description": "Chrome DevTools MCP connects Claude to a live Chrome browser. Claude can navigate pages, click and type, read console messages and network requests, take screenshots, and record performance traces with insights. It is useful for debugging front-end issues and checking page speed. The Chrome DevTools team at Google maintains it.",
+    "author": "ChromeDevTools (Google)",
+    "source_url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+    "homepage": "https://developer.chrome.com/docs/devtools/agents",
+    "license": "Apache-2.0",
+    "tags": [
+      "dev",
+      "web",
+      "testing"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add chrome-devtools --scope user npx chrome-devtools-mcp@latest"
+      ],
+      "config": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "chrome-devtools-mcp@latest"
+        ]
+      },
+      "notes": "Needs Node.js LTS, npm, and current stable Chrome. Google collects usage statistics by default; add --no-usage-statistics to opt out. Performance tools may send URLs to the CrUX API (disable with --no-performance-crux). A Claude Code plugin with skills is also available."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "microsoft-learn-mcp",
+    "kind": "mcp_server",
+    "name": "Microsoft Learn MCP",
+    "tagline": "Searches official Microsoft documentation and code samples for Azure, .NET, and more",
+    "description": "The Microsoft Learn MCP server lets Claude search and read Microsoft's official documentation, including Azure, .NET, Microsoft 365, and Windows. Claude can pull exact API details and runnable code samples from learn.microsoft.com instead of guessing. It is a free remote server run by Microsoft.",
+    "author": "Microsoft",
+    "source_url": "https://github.com/MicrosoftDocs/mcp",
+    "homepage": "https://learn.microsoft.com",
+    "license": "CC-BY-4.0",
+    "tags": [
+      "docs",
+      "cloud",
+      "dev"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http microsoft-learn https://learn.microsoft.com/api/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://learn.microsoft.com/api/mcp"
+      },
+      "notes": "No API key or sign-in needed. Microsoft also offers a Claude Code plugin that bundles the server with skills: /plugin install microsoft-docs@claude-plugins-official."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "aws-documentation-mcp",
+    "kind": "mcp_server",
+    "name": "AWS Documentation MCP",
+    "tagline": "Searches and reads AWS documentation pages so Claude answers from the real docs",
+    "description": "The AWS Documentation MCP server lets Claude search AWS documentation, read pages as markdown, filter large tables such as service quotas, and get related page suggestions. It runs on your machine and is published by AWS Labs as part of its open-source MCP collection.",
+    "author": "AWS Labs",
+    "source_url": "https://github.com/awslabs/mcp/tree/main/src/aws-documentation-mcp-server",
+    "homepage": "https://awslabs.github.io/mcp/",
+    "license": "Apache-2.0",
+    "tags": [
+      "docs",
+      "cloud"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add aws-docs uvx awslabs.aws-documentation-mcp-server@latest"
+      ],
+      "config": {
+        "command": "uvx",
+        "args": [
+          "awslabs.aws-documentation-mcp-server@latest"
+        ],
+        "env": {
+          "FASTMCP_LOG_LEVEL": "ERROR",
+          "AWS_DOCUMENTATION_PARTITION": "aws"
+        }
+      },
+      "notes": "Needs uv and Python 3.10 or newer. Set AWS_DOCUMENTATION_PARTITION to aws-cn to search AWS China documentation instead."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "aws-knowledge-mcp",
+    "kind": "mcp_server",
+    "name": "AWS Knowledge MCP",
+    "tagline": "AWS-hosted server with AWS docs, API references, regional availability, and guidance",
+    "description": "AWS Knowledge is a remote MCP server that AWS runs for you. Claude can search AWS documentation, API references, What's New posts, blogs, and Well-Architected guidance, check which regions support a service or API, and fetch AWS agent skills. Nothing runs on your machine.",
+    "author": "AWS Labs",
+    "source_url": "https://github.com/awslabs/mcp/tree/main/src/aws-knowledge-mcp-server",
+    "homepage": "https://awslabs.github.io/mcp/",
+    "license": "Apache-2.0",
+    "tags": [
+      "docs",
+      "cloud"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http aws-knowledge https://knowledge-mcp.global.api.aws"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://knowledge-mcp.global.api.aws"
+      },
+      "notes": "Hosted by AWS; no AWS credentials or local install needed."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "aws-pricing-mcp",
+    "kind": "mcp_server",
+    "name": "AWS Pricing MCP",
+    "tagline": "Looks up live AWS prices and builds cost estimates for your architecture",
+    "description": "The AWS Pricing MCP server queries the AWS Pricing API so Claude can compare prices across regions and instance types, produce cost reports, and scan CDK or Terraform projects to estimate what they will cost. It runs locally and is published by AWS Labs.",
+    "author": "AWS Labs",
+    "source_url": "https://github.com/awslabs/mcp/tree/main/src/aws-pricing-mcp-server",
+    "homepage": "https://awslabs.github.io/mcp/",
+    "license": "Apache-2.0",
+    "tags": [
+      "cloud",
+      "finance"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add aws-pricing uvx awslabs.aws-pricing-mcp-server@latest"
+      ],
+      "config": {
+        "command": "uvx",
+        "args": [
+          "awslabs.aws-pricing-mcp-server@latest"
+        ],
+        "env": {
+          "FASTMCP_LOG_LEVEL": "ERROR",
+          "AWS_PROFILE": "default",
+          "AWS_REGION": "us-east-1"
+        }
+      },
+      "notes": "Needs uv, Python 3.10+, and AWS credentials (aws configure or env vars) whose IAM user or role has pricing:* permissions. Change AWS_PROFILE and AWS_REGION to match your setup."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "terraform-mcp",
+    "kind": "mcp_server",
+    "name": "Terraform MCP",
+    "tagline": "Looks up Terraform providers and modules, and works with HCP Terraform workspaces",
+    "description": "HashiCorp's Terraform MCP server connects Claude to the Terraform Registry so it can find providers, modules, and their docs while writing infrastructure code. With an HCP Terraform or Terraform Enterprise token it can also work with organizations and workspaces.",
+    "author": "HashiCorp",
+    "source_url": "https://github.com/hashicorp/terraform-mcp-server",
+    "license": "MPL-2.0",
+    "tags": [
+      "devops",
+      "cloud"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add terraform -s user -t stdio -- docker run -i --rm hashicorp/terraform-mcp-server"
+      ],
+      "config": {
+        "command": "docker",
+        "args": [
+          "run",
+          "-i",
+          "--rm",
+          "hashicorp/terraform-mcp-server"
+        ]
+      },
+      "notes": "Requires Docker installed and running. For HCP Terraform or Terraform Enterprise tools, pass TFE_ADDRESS and TFE_TOKEN to the container. A remote option is also documented: https://mcp.terraform.io/mcp with an Authorization: Bearer header holding your TFE token."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "pulumi-mcp",
+    "kind": "mcp_server",
+    "name": "Pulumi MCP",
+    "tagline": "Queries your Pulumi stacks, resources, and policies, and looks up provider schemas",
+    "description": "Pulumi's hosted MCP server lets Claude list stacks, search cloud resources, read policy violations, and look up provider schemas in the Pulumi Registry. It can also hand tasks to Pulumi's own agents. Pulumi runs the server; you sign in with a Pulumi access token.",
+    "author": "Pulumi",
+    "source_url": "https://www.pulumi.com/docs/ai/guides/set-up-mcp-server/",
+    "homepage": "https://www.pulumi.com",
+    "tags": [
+      "devops",
+      "cloud"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http pulumi https://mcp.ai.pulumi.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.ai.pulumi.com/mcp"
+      },
+      "notes": "After adding, run /mcp, pick pulumi, and finish sign-in in the browser by pasting a Pulumi access token and choosing an org. Sessions last 30 days. The neo-bridge tool can create billed tasks; add mcp__pulumi__neo-bridge to permissions.deny to block it."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "grafana-mcp",
+    "kind": "mcp_server",
+    "name": "Grafana MCP",
+    "tagline": "Lets Claude search dashboards, query metrics and logs, and check alerts in Grafana",
+    "description": "The Grafana MCP server connects Claude to your Grafana instance or Grafana Cloud. Claude can find and read dashboards, run Prometheus, Loki, and other datasource queries, look at alerts, incidents, and on-call schedules, and more. Grafana maintains it as open source.",
+    "author": "Grafana",
+    "source_url": "https://github.com/grafana/mcp-grafana",
+    "homepage": "https://grafana.com",
+    "license": "Apache-2.0",
+    "tags": [
+      "monitoring",
+      "devops"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add grafana --env GRAFANA_URL=${GRAFANA_URL} --env GRAFANA_SERVICE_ACCOUNT_TOKEN=${GRAFANA_SERVICE_ACCOUNT_TOKEN} -- uvx mcp-grafana"
+      ],
+      "config": {
+        "command": "uvx",
+        "args": [
+          "mcp-grafana"
+        ],
+        "env": {
+          "GRAFANA_URL": "${GRAFANA_URL}",
+          "GRAFANA_SERVICE_ACCOUNT_TOKEN": "${GRAFANA_SERVICE_ACCOUNT_TOKEN}"
+        }
+      },
+      "notes": "Needs uv and Grafana 9.0 or later. Set GRAFANA_URL (for example http://localhost:3000 or your Grafana Cloud URL) and a service account token with the permissions you want Claude to have. Docker and binary installs are also documented."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "datadog-mcp",
+    "kind": "mcp_server",
+    "name": "Datadog MCP",
+    "tagline": "Lets Claude search Datadog logs, metrics, traces, monitors, and incidents",
+    "description": "Datadog's remote MCP server gives Claude access to your Datadog observability data, so it can investigate logs, metrics, APM traces, monitors, and incidents while you debug. Datadog hosts the server and you sign in with OAuth.",
+    "author": "Datadog",
+    "source_url": "https://docs.datadoghq.com/mcp_server/setup/",
+    "homepage": "https://www.datadoghq.com",
+    "tags": [
+      "monitoring",
+      "devops"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http datadog-mcp https://mcp.datadoghq.com/v1/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.datadoghq.com/v1/mcp"
+      },
+      "notes": "URL shown is the US1 site; use your site's endpoint (e.g. EU1 https://mcp.datadoghq.eu/v1/mcp, US3 https://mcp.us3.datadoghq.com/v1/mcp). Sign in with OAuth on first use. For CI, add --header \"Authorization: Bearer ${DD_ACCESS_TOKEN}\". Datadog recommends its plugin: /plugin install datadog@claude-plugins-official."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "mongodb-mcp",
+    "kind": "mcp_server",
+    "name": "MongoDB MCP",
+    "tagline": "Lets Claude explore and query MongoDB databases and manage Atlas resources",
+    "description": "The MongoDB MCP server connects Claude to a MongoDB database or Atlas cluster. Claude can list databases and collections, inspect schemas, run queries and aggregations, and, with Atlas credentials, manage clusters and users. The examples here start it in read-only mode.",
+    "author": "MongoDB",
+    "source_url": "https://github.com/mongodb-js/mongodb-mcp-server",
+    "homepage": "https://www.mongodb.com/docs/mcp-server/",
+    "license": "Apache-2.0",
+    "tags": [
+      "database",
+      "data"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add mongodb --env MDB_MCP_CONNECTION_STRING=${MDB_MCP_CONNECTION_STRING} -- npx -y mongodb-mcp-server@latest --readOnly"
+      ],
+      "config": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "mongodb-mcp-server@latest",
+          "--readOnly"
+        ],
+        "env": {
+          "MDB_MCP_CONNECTION_STRING": "${MDB_MCP_CONNECTION_STRING}"
+        }
+      },
+      "notes": "Needs Node.js 22.13+. Set MDB_MCP_CONNECTION_STRING to your connection string. Remove --readOnly to allow writes. Atlas tools need Atlas service account credentials instead. Interactive setup: npx -y mongodb-mcp-server@latest setup."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "redis-mcp",
+    "kind": "mcp_server",
+    "name": "Redis MCP",
+    "tagline": "Lets Claude read and write Redis data using plain-language requests",
+    "description": "Redis's official MCP server lets Claude work with data in a Redis database: strings, hashes, lists, sets, sorted sets, streams, JSON, and vector search. Use it to inspect a cache, debug keys, or manage data without writing commands yourself.",
+    "author": "Redis",
+    "source_url": "https://github.com/redis/mcp-redis",
+    "homepage": "https://redis.io/docs/latest/integrate/redis-mcp/",
+    "license": "MIT",
+    "tags": [
+      "database",
+      "data"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add redis -- uvx --from redis-mcp-server@latest redis-mcp-server --url redis://localhost:6379/0"
+      ],
+      "config": {
+        "command": "uvx",
+        "args": [
+          "--from",
+          "redis-mcp-server@latest",
+          "redis-mcp-server",
+          "--url",
+          "redis://localhost:6379/0"
+        ]
+      },
+      "notes": "Needs uv. Replace the URL with your Redis server (redis:// or rediss:// for TLS). Credentials can also be set with env vars such as REDIS_HOST, REDIS_USERNAME, and REDIS_PWD. MCP_REDIS_ALLOWED_TOOLS limits which tools are exposed."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "clickhouse-mcp",
+    "kind": "mcp_server",
+    "name": "ClickHouse MCP",
+    "tagline": "Lets Claude explore ClickHouse databases and run read-only SQL queries",
+    "description": "The ClickHouse MCP server lets Claude list databases and tables, inspect schemas, and run SQL against your ClickHouse server or ClickHouse Cloud. Queries are read-only by default. It can also run queries with chDB, ClickHouse's embedded engine. ClickHouse maintains it.",
+    "author": "ClickHouse",
+    "source_url": "https://github.com/ClickHouse/mcp-clickhouse",
+    "homepage": "https://clickhouse.com",
+    "license": "Apache-2.0",
+    "tags": [
+      "database",
+      "data"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add mcp-clickhouse --env CLICKHOUSE_HOST=${CLICKHOUSE_HOST} --env CLICKHOUSE_USER=${CLICKHOUSE_USER} --env CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD} -- uv run --with mcp-clickhouse --python 3.12 mcp-clickhouse"
+      ],
+      "config": {
+        "command": "uv",
+        "args": [
+          "run",
+          "--with",
+          "mcp-clickhouse",
+          "--python",
+          "3.12",
+          "mcp-clickhouse"
+        ],
+        "env": {
+          "CLICKHOUSE_HOST": "${CLICKHOUSE_HOST}",
+          "CLICKHOUSE_USER": "${CLICKHOUSE_USER}",
+          "CLICKHOUSE_PASSWORD": "${CLICKHOUSE_PASSWORD}"
+        }
+      },
+      "notes": "Needs uv (Python 3.12 recommended). Set CLICKHOUSE_HOST, CLICKHOUSE_USER, and CLICKHOUSE_PASSWORD; optional CLICKHOUSE_PORT and CLICKHOUSE_SECURE. Use a dedicated least-privilege user. Writes stay off unless CLICKHOUSE_ALLOW_WRITE_ACCESS=true."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "elastic-agent-builder-mcp",
+    "kind": "mcp_server",
+    "name": "Elastic Agent Builder MCP (Elasticsearch)",
+    "tagline": "Connects Claude to Elasticsearch through Kibana's built-in Agent Builder MCP endpoint",
+    "description": "Elastic's Agent Builder exposes an MCP endpoint in Kibana that lets Claude search and analyze your Elasticsearch data with Agent Builder tools. It replaces Elastic's older standalone Elasticsearch MCP server, which is now deprecated. It runs inside your own Elastic deployment.",
+    "author": "Elastic",
+    "source_url": "https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/mcp-server",
+    "homepage": "https://www.elastic.co/elasticsearch",
+    "tags": [
+      "database",
+      "data",
+      "monitoring"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http elastic-agent-builder ${KIBANA_URL}/api/agent_builder/mcp --header \"Authorization: ApiKey ${ELASTIC_API_KEY}\""
+      ],
+      "notes": "Needs Elastic Stack 9.3+ (preview in 9.2) or an Elasticsearch Serverless project. Set KIBANA_URL and an API key with Agent Builder read privileges. For a custom Kibana space use /s/<space>/api/agent_builder/mcp. Serverless also supports OAuth. The API key header uses Elastic's ApiKey scheme, so set it with the command rather than a Bearer config."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "firecrawl-mcp",
+    "kind": "mcp_server",
+    "name": "Firecrawl MCP",
+    "tagline": "Lets Claude search the web, scrape pages into clean Markdown, and crawl sites",
+    "description": "Firecrawl's MCP server gives Claude web search, page scraping to Markdown or structured data, site mapping, crawling, and browser interaction. It is handy for research and for pulling content from sites into your project. Firecrawl hosts the server.",
+    "author": "Firecrawl",
+    "source_url": "https://github.com/firecrawl/firecrawl-mcp-server",
+    "homepage": "https://firecrawl.dev",
+    "license": "MIT",
+    "tags": [
+      "web",
+      "research",
+      "data"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http firecrawl https://mcp.firecrawl.dev/v2/mcp-oauth"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.firecrawl.dev/v2/mcp-oauth"
+      },
+      "notes": "Finish sign-in through /mcp in Claude Code. A keyless endpoint (https://mcp.firecrawl.dev/v2/mcp) offers rate-limited scrape, search, and parse only. Local option: npx -y firecrawl-mcp with FIRECRAWL_API_KEY set."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "exa-mcp",
+    "kind": "mcp_server",
+    "name": "Exa MCP",
+    "tagline": "Web search and page fetching built for AI agents, from the Exa search engine",
+    "description": "Exa's hosted MCP server lets Claude search the web and read full pages as clean text. Optional tools add advanced filtered search and Exa Agent for multi-step research. Use it when Claude needs fresh information from the internet.",
+    "author": "Exa",
+    "source_url": "https://github.com/exa-labs/exa-mcp-server",
+    "homepage": "https://exa.ai",
+    "license": "MIT",
+    "tags": [
+      "research",
+      "web"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http exa https://mcp.exa.ai/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.exa.ai/mcp"
+      },
+      "notes": "Default search and fetch tools work on the hosted URL. Enable extra tools by adding ?tools=... to the URL; Exa Agent needs OAuth or an Exa API key. Exa also offers a Claude Code plugin: claude plugin install exa@claude-plugins-official."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "brave-search-mcp",
+    "kind": "mcp_server",
+    "name": "Brave Search MCP",
+    "tagline": "Web, news, image, video, and local search through the Brave Search API",
+    "description": "Brave's MCP server lets Claude search the web with the Brave Search API. It covers web, news, images, videos, local businesses and places, plus grounded answers and an LLM context tool. Brave maintains it.",
+    "author": "Brave",
+    "source_url": "https://github.com/brave/brave-search-mcp-server",
+    "homepage": "https://brave.com/search/api/",
+    "license": "MIT",
+    "tags": [
+      "research",
+      "web"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add brave-search --env BRAVE_API_KEY=${BRAVE_API_KEY} -- npx -y @brave/brave-search-mcp-server --transport stdio"
+      ],
+      "config": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@brave/brave-search-mcp-server",
+          "--transport",
+          "stdio"
+        ],
+        "env": {
+          "BRAVE_API_KEY": "${BRAVE_API_KEY}"
+        }
+      },
+      "notes": "Needs Node.js and a Brave Search API key (set BRAVE_API_KEY). A Docker image (docker.io/mcp/brave-search) is also documented."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "tavily-mcp",
+    "kind": "mcp_server",
+    "name": "Tavily MCP",
+    "tagline": "Real-time web search, page extraction, site mapping, and crawling for Claude",
+    "description": "Tavily's MCP server gives Claude search, extract, map, and crawl tools backed by the Tavily search API. Claude can find current information, pull clean text from pages, and explore whole sites. Tavily hosts the remote server.",
+    "author": "Tavily",
+    "source_url": "https://github.com/tavily-ai/tavily-mcp",
+    "homepage": "https://www.tavily.com",
+    "license": "MIT",
+    "tags": [
+      "research",
+      "web"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http tavily https://mcp.tavily.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.tavily.com/mcp"
+      },
+      "notes": "After adding, run /mcp in Claude Code, select Tavily, and complete the sign-in. Alternatively send your Tavily API key as an Authorization: Bearer header. Add --scope user to use it in every project."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "browserbase-mcp",
+    "kind": "mcp_server",
+    "name": "Browserbase MCP",
+    "tagline": "Lets Claude control a cloud browser to navigate sites, act on pages, and extract data",
+    "description": "Browserbase's hosted MCP server gives Claude a browser running in Browserbase's cloud. Claude can open pages, perform actions described in plain language, observe what is clickable, and extract data, using Stagehand under the hood. Nothing runs on your machine.",
+    "author": "Browserbase",
+    "source_url": "https://docs.browserbase.com/integrations/mcp/setup",
+    "homepage": "https://www.browserbase.com",
+    "tags": [
+      "web",
+      "automation",
+      "testing"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http browserbase \"https://mcp.browserbase.com/mcp?browserbaseApiKey=${BROWSERBASE_API_KEY}\""
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.browserbase.com/mcp?browserbaseApiKey=${BROWSERBASE_API_KEY}"
+      },
+      "notes": "Needs a Browserbase API key from the Browserbase dashboard (set BROWSERBASE_API_KEY). Optional URL params choose a different model (modelName plus modelApiKey) or enable proxies. The old self-hosted GitHub repo is archived; use the hosted server."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "deepwiki-mcp",
+    "kind": "mcp_server",
+    "name": "DeepWiki MCP",
+    "tagline": "Ask questions about any public GitHub repo and read its AI-generated wiki",
+    "description": "DeepWiki's MCP server lets Claude read the wiki DeepWiki generates for public GitHub repositories and ask questions about a repo's code. It helps when you need to understand an unfamiliar library or project quickly. It is free and needs no account.",
+    "author": "Devin (Cognition)",
+    "source_url": "https://docs.devin.ai/work-with-devin/deepwiki-mcp",
+    "tags": [
+      "docs",
+      "dev",
+      "research"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add -s user -t http deepwiki https://mcp.deepwiki.com/mcp"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.deepwiki.com/mcp"
+      },
+      "notes": "Free and remote, no authentication. Covers public repositories only."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "semgrep-mcp",
+    "kind": "mcp_server",
+    "name": "Semgrep MCP",
+    "tagline": "Scans code for security bugs with Semgrep's static analysis engine",
+    "description": "The Semgrep MCP server lets Claude scan code with Semgrep, a fast static analysis tool with thousands of rules, so it can find and fix security issues in code it writes or reviews. It now ships inside the official semgrep command-line tool.",
+    "author": "Semgrep",
+    "source_url": "https://github.com/semgrep/semgrep/tree/develop/cli/src/semgrep/mcp",
+    "homepage": "https://semgrep.dev",
+    "license": "LGPL-2.1",
+    "tags": [
+      "security",
+      "dev"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add semgrep -- semgrep mcp"
+      ],
+      "config": {
+        "command": "semgrep",
+        "args": [
+          "mcp"
+        ]
+      },
+      "notes": "Install the Semgrep CLI first (e.g. brew install semgrep). Semgrep AppSec Platform tools need a Semgrep login and token. Semgrep also offers a Claude Code plugin (Semgrep Guardian) with hooks and skills via /plugin."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "snyk-mcp",
+    "kind": "mcp_server",
+    "name": "Snyk MCP",
+    "tagline": "Runs Snyk security scans on your code, dependencies, containers, and IaC from Claude",
+    "description": "The Snyk MCP server runs locally through the Snyk CLI. It lets Claude scan your code and open-source dependencies for vulnerabilities, check container images and infrastructure-as-code files, and help fix what it finds. Snyk provides it as part of Snyk Studio.",
+    "author": "Snyk",
+    "source_url": "https://docs.snyk.io/agent-security/agentic-security-with-snyk-studio/getting-started-with-snyk-studio",
+    "homepage": "https://snyk.io",
+    "tags": [
+      "security",
+      "dev"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add snyk -- snyk mcp -t stdio"
+      ],
+      "config": {
+        "command": "snyk",
+        "args": [
+          "mcp",
+          "-t",
+          "stdio"
+        ]
+      },
+      "notes": "Install the Snyk CLI (1.1307.4+ for Studio commands) and run snyk auth. Snyk's docs suggest using the absolute path to the snyk binary as the command. Full Studio setup with hooks: snyk studio install --experimental --ade=claude."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "serena-mcp",
+    "kind": "mcp_server",
+    "name": "Serena",
+    "tagline": "IDE-like code tools for agents: find symbols, references, and make precise edits",
+    "description": "Serena gives Claude symbol-level code tools, similar to what an IDE offers: find definitions and references, browse a project's structure, and edit or refactor at the symbol level instead of by line numbers. It uses language servers (or a JetBrains backend) and helps most in large codebases.",
+    "author": "Oraios",
+    "source_url": "https://github.com/oraios/serena",
+    "homepage": "https://oraios.github.io/serena",
+    "tags": [
+      "dev"
+    ],
+    "official": false,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --scope user serena -- serena start-mcp-server --context claude-code --project-from-cwd"
+      ],
+      "config": {
+        "command": "serena",
+        "args": [
+          "start-mcp-server",
+          "--context",
+          "claude-code",
+          "--project-from-cwd"
+        ]
+      },
+      "notes": "Needs uv. Install with: uv tool install -p 3.13 serena-agent, then run serena init. Some languages need extra language-server dependencies. If startup is slow, raise MCP_TIMEOUT (e.g. 60000). The project warns against installing it from MCP marketplaces."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "kubernetes-mcp",
+    "kind": "mcp_server",
+    "name": "Kubernetes MCP Server",
+    "tagline": "Lets Claude inspect and manage Kubernetes and OpenShift clusters",
+    "description": "This Go-based MCP server talks directly to the Kubernetes API. Claude can list and manage pods, namespaces, events, and any resource, read logs, run Helm charts, and work with Tekton pipelines, across one or more clusters from your kubeconfig. It does not need kubectl installed.",
+    "author": "containers",
+    "source_url": "https://github.com/containers/kubernetes-mcp-server",
+    "license": "Apache-2.0",
+    "tags": [
+      "devops",
+      "cloud"
+    ],
+    "official": false,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add kubernetes -- npx -y kubernetes-mcp-server@latest"
+      ],
+      "config": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "kubernetes-mcp-server@latest"
+        ]
+      },
+      "notes": "Needs access to a cluster through your kubeconfig, plus Node.js for npx (native binaries, Python, and Docker builds also exist). The project's Claude Code guide recommends a dedicated ServiceAccount kubeconfig and a TOML file with read_only = true passed via --config."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "mcp-toolbox-databases",
+    "kind": "mcp_server",
+    "name": "MCP Toolbox for Databases",
+    "tagline": "Google's open-source MCP server that connects Claude to Postgres, BigQuery, and more",
+    "description": "MCP Toolbox for Databases gives Claude ready-made tools to list tables, explore schemas, and run SQL against many databases, including PostgreSQL, MySQL, SQL Server, AlloyDB, Cloud SQL, BigQuery, and Spanner. You can also define your own safe, structured tools in a YAML file. Google maintains it.",
+    "author": "Google (googleapis)",
+    "source_url": "https://github.com/googleapis/mcp-toolbox",
+    "homepage": "https://mcp-toolbox.dev",
+    "license": "Apache-2.0",
+    "tags": [
+      "database",
+      "data",
+      "cloud"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add toolbox-postgres --env POSTGRES_HOST=${POSTGRES_HOST} --env POSTGRES_PORT=${POSTGRES_PORT} --env POSTGRES_DATABASE=${POSTGRES_DATABASE} --env POSTGRES_USER=${POSTGRES_USER} --env POSTGRES_PASSWORD=${POSTGRES_PASSWORD} -- npx -y @toolbox-sdk/server --prebuilt=postgres --stdio"
+      ],
+      "config": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@toolbox-sdk/server",
+          "--prebuilt=postgres",
+          "--stdio"
+        ],
+        "env": {
+          "POSTGRES_HOST": "${POSTGRES_HOST}",
+          "POSTGRES_PORT": "${POSTGRES_PORT}",
+          "POSTGRES_DATABASE": "${POSTGRES_DATABASE}",
+          "POSTGRES_USER": "${POSTGRES_USER}",
+          "POSTGRES_PASSWORD": "${POSTGRES_PASSWORD}"
+        }
+      },
+      "notes": "Example uses the prebuilt PostgreSQL tools; swap --prebuilt=postgres for another database (e.g. bigquery, mysql, spanner) and set that database's env vars. Needs Node.js for npx; standalone binaries and Docker are also available."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "next-devtools-mcp",
+    "kind": "mcp_server",
+    "name": "Next.js DevTools MCP",
+    "tagline": "Connects Claude to your running Next.js dev server for live errors, routes, and logs",
+    "description": "Next.js DevTools MCP finds Next.js 16+ dev servers running on your machine and passes their built-in MCP endpoint to Claude. Claude can then see live runtime errors, routes, and logs while it edits your app. Vercel maintains it.",
+    "author": "Vercel",
+    "source_url": "https://github.com/vercel/next-devtools-mcp",
+    "homepage": "https://nextjs.org",
+    "tags": [
+      "dev",
+      "web"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add next-devtools npx next-devtools-mcp@latest"
+      ],
+      "config": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "next-devtools-mcp@latest"
+        ]
+      },
+      "notes": "Needs Node.js 20.19+ and npm or pnpm. Runtime tools need a Next.js 16+ project with the dev server running (next dev). Docs and upgrade workflows have moved out of this server into Next.js itself and agent skills."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "apify-mcp",
+    "kind": "mcp_server",
+    "name": "Apify MCP",
+    "tagline": "Gives Claude thousands of ready-made scrapers and automation tools from Apify Store",
+    "description": "Apify's hosted MCP server lets Claude search Apify Store, pick a ready-made tool (called an Actor) for jobs like web search, Google Maps scraping, or social media data, run it, and read the structured results. You do not need a separate MCP server for each site.",
+    "author": "Apify",
+    "source_url": "https://github.com/apify/apify-mcp-server",
+    "license": "MIT",
+    "tags": [
+      "web",
+      "data",
+      "automation"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add apify \"https://mcp.apify.com\" -t http"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://mcp.apify.com"
+      },
+      "notes": "Claude Code opens the Apify sign-in page on first use (free account available). Without OAuth, send an Apify API token as an Authorization: Bearer header. Actors may have usage costs; check pricing before running. A Claude Code plugin with skills is also offered."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "perplexity-mcp",
+    "kind": "mcp_server",
+    "name": "Perplexity MCP",
+    "tagline": "Real-time web search, reasoning, and deep research through the Perplexity API",
+    "description": "Perplexity's official MCP server gives Claude web search and research tools backed by the Perplexity API Platform. Claude can get current answers with sources and run longer research tasks. Perplexity hosts a remote version, and a local npm package is also available.",
+    "author": "Perplexity",
+    "source_url": "https://github.com/perplexityai/modelcontextprotocol",
+    "homepage": "https://docs.perplexity.ai/guides/mcp-server",
+    "license": "MIT",
+    "tags": [
+      "research",
+      "web",
+      "ai"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http perplexity https://api.perplexity.ai/mcp --header \"Authorization: Bearer ${PERPLEXITY_API_KEY}\""
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://api.perplexity.ai/mcp",
+        "headers": {
+          "Authorization": "Bearer ${PERPLEXITY_API_KEY}"
+        }
+      },
+      "notes": "Needs a Perplexity API key from console.perplexity.ai (set PERPLEXITY_API_KEY); API usage is billed by Perplexity. Local option: claude mcp add perplexity --env PERPLEXITY_API_KEY=${PERPLEXITY_API_KEY} -- npx -y @perplexity-ai/mcp-server."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "docker-mcp-toolkit",
+    "kind": "mcp_server",
+    "name": "Docker MCP Toolkit (MCP Gateway)",
+    "tagline": "Run many MCP servers in isolated Docker containers behind one gateway",
+    "description": "Docker's MCP Toolkit lets you pick MCP servers from the Docker MCP Catalog, run each in its own container, and connect them all to Claude through one gateway. Docker Desktop manages secrets and OAuth for the servers. Profiles group servers per project.",
+    "author": "Docker",
+    "source_url": "https://docs.docker.com/ai/mcp-catalog-and-toolkit/get-started/",
+    "homepage": "https://github.com/docker/mcp-gateway",
+    "license": "MIT",
+    "tags": [
+      "devops",
+      "automation",
+      "dev"
+    ],
+    "official": true,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add MCP_DOCKER -- docker mcp gateway run --profile my_profile"
+      ],
+      "config": {
+        "command": "docker",
+        "args": [
+          "mcp",
+          "gateway",
+          "run",
+          "--profile",
+          "my_profile"
+        ]
+      },
+      "notes": "Needs Docker Desktop with Enable Docker MCP Toolkit turned on (Settings > Beta features). Create a profile, add servers from the catalog, and replace my_profile with its name. You can also connect from Docker Desktop's Clients tab or run: docker mcp client connect claude-code --profile <id>."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "gitmcp",
+    "kind": "mcp_server",
+    "name": "GitMCP",
+    "tagline": "Turns any GitHub repo into a docs source Claude can search, with no setup",
+    "description": "GitMCP is a free remote MCP server that lets Claude read and search the documentation and code of any public GitHub repository or GitHub Pages site. Use the generic endpoint to pick repos on the fly, or a repo-specific URL to pin one project. It is open source and can be self-hosted.",
+    "author": "idosal",
+    "source_url": "https://github.com/idosal/git-mcp",
+    "homepage": "https://gitmcp.io",
+    "license": "Apache-2.0",
+    "tags": [
+      "docs",
+      "dev"
+    ],
+    "official": false,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport http gitmcp https://gitmcp.io/docs"
+      ],
+      "config": {
+        "type": "http",
+        "url": "https://gitmcp.io/docs"
+      },
+      "notes": "No sign-up or key. For a single repo, use https://gitmcp.io/{owner}/{repo} instead (or {owner}.gitmcp.io/{repo} for GitHub Pages)."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "dbhub-mcp",
+    "kind": "mcp_server",
+    "name": "DBHub",
+    "tagline": "One MCP server for Postgres, MySQL, SQL Server, MariaDB, Oracle, ClickHouse, SQLite",
+    "description": "DBHub by Bytebase connects Claude to your SQL databases through one small server. Claude can search schemas, tables, and indexes and run SQL, with guardrails such as read-only mode and query limits. It also includes a web workbench and supports custom, parameterized SQL tools.",
+    "author": "Bytebase",
+    "source_url": "https://github.com/bytebase/dbhub",
+    "homepage": "https://dbhub.ai",
+    "license": "MIT",
+    "tags": [
+      "database",
+      "data"
+    ],
+    "official": false,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --transport stdio dbhub --env DSN=${DSN} -- npx @bytebase/dbhub@latest --transport stdio"
+      ],
+      "config": {
+        "command": "npx",
+        "args": [
+          "@bytebase/dbhub@latest",
+          "--transport",
+          "stdio"
+        ],
+        "env": {
+          "DSN": "${DSN}"
+        }
+      },
+      "notes": "Needs Node.js. Set DSN to your database connection string, such as a postgres:// URL with your user, password, host and database name. With only a DSN, execute_sql can write; use a read-only DB user or a TOML config with readonly = true. Read-only Claude Code plugin: /plugin marketplace add bytebase/dbhub."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
+    "slug": "desktop-commander-mcp",
+    "kind": "mcp_server",
+    "name": "Desktop Commander",
+    "tagline": "Lets Claude run terminal commands, manage processes, and edit files on your computer",
+    "description": "Desktop Commander gives Claude broad access to your computer: run and monitor long-running terminal commands, manage processes, search and edit files, and read or write Excel, PDF, and Word files. It is powerful, so use it on machines and folders you are comfortable letting Claude change.",
+    "author": "wonderwhy-er",
+    "source_url": "https://github.com/wonderwhy-er/DesktopCommanderMCP",
+    "homepage": "https://desktopcommander.app/",
+    "license": "MIT",
+    "tags": [
+      "productivity",
+      "automation",
+      "dev"
+    ],
+    "official": false,
+    "install": {
+      "method": "mcp_add",
+      "commands": [
+        "claude mcp add --scope user desktop-commander -- npx -y @wonderwhy-er/desktop-commander@latest"
+      ],
+      "config": {
+        "command": "npx",
+        "args": [
+          "-y",
+          "@wonderwhy-er/desktop-commander@latest"
+        ]
+      },
+      "notes": "Needs Node.js. Remove --scope user to install for the current project only. It can run any shell command your user account can, so review its actions."
+    },
+    "verified_at": "2026-11-27"
+  },
+  {
     "slug": "voltagent-frontend-developer",
     "kind": "agent",
     "name": "Frontend developer",

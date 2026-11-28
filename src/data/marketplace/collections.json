@@ -10,7 +10,10 @@
       "notify-when-claude-needs-input-macos",
       "superpowers",
       "karpathy-claude-md",
-      "anthropic-pdf"
+      "anthropic-pdf",
+      "context7-mcp",
+      "github-mcp",
+      "playwright-mcp"
     ]
   },
   {
@@ -46,7 +49,13 @@
       "vercel-plugin",
       "supabase-plugin",
       "voltagent-frontend-developer",
-      "typescript-lsp"
+      "typescript-lsp",
+      "playwright-mcp",
+      "chrome-devtools-mcp",
+      "next-devtools-mcp",
+      "vercel-mcp",
+      "supabase-mcp",
+      "figma-mcp"
     ]
   },
   {
@@ -61,7 +70,15 @@
       "voltagent-data-scientist",
       "voltagent-research-analyst",
       "mcp-fetch",
-      "firecrawl-plugin"
+      "firecrawl-plugin",
+      "exa-mcp",
+      "brave-search-mcp",
+      "firecrawl-mcp",
+      "perplexity-mcp",
+      "deepwiki-mcp",
+      "huggingface-mcp",
+      "mongodb-mcp",
+      "clickhouse-mcp"
     ]
   },
   {
@@ -75,7 +92,11 @@
       "anthropic-pptx",
       "anthropic-pdf",
       "anthropic-doc-coauthoring",
-      "anthropic-theme-factory"
+      "anthropic-theme-factory",
+      "notion-mcp",
+      "box-mcp",
+      "microsoft-learn-mcp",
+      "context7-mcp"
     ]
   },
   {
@@ -91,7 +112,10 @@
       "block-no-verify",
       "trailofbits-insecure-defaults",
       "anthropic-settings-bash-sandbox",
-      "claude-code-devcontainer"
+      "claude-code-devcontainer",
+      "semgrep-mcp",
+      "snyk-mcp",
+      "trailofbits-supply-chain-risk-auditor"
     ]
   },
   {
@@ -106,7 +130,11 @@
       "vercel-web-design-guidelines",
       "figma-plugin",
       "voltagent-ui-designer",
-      "playground"
+      "playground",
+      "figma-mcp",
+      "miro-mcp",
+      "webflow-mcp",
+      "anthropic-algorithmic-art"
     ]
   },
   {
@@ -122,7 +150,14 @@
       "voltagent-terraform-engineer",
       "wshobson-incident-responder",
       "datadog-plugin",
-      "sentry-plugin"
+      "sentry-plugin",
+      "cloudflare-api-mcp",
+      "aws-knowledge-mcp",
+      "terraform-mcp",
+      "kubernetes-mcp",
+      "grafana-mcp",
+      "sentry-mcp",
+      "docker-mcp-toolkit"
     ]
   },
   {
@@ -135,7 +170,9 @@
       "anthropic-internal-comms",
       "vercel-writing-guidelines",
       "voltagent-documentation-engineer",
-      "mattpocock-to-spec"
+      "mattpocock-to-spec",
+      "notion-mcp",
+      "anthropic-docx"
     ]
   },
   {
@@ -151,7 +188,9 @@
       "tdd-guard",
       "anthropic-silent-failure-hunter",
       "stop-until-tests-pass",
-      "coderabbit-plugin"
+      "coderabbit-plugin",
+      "trailofbits-property-based-testing",
+      "mattpocock-tdd"
     ]
   }
 ]
