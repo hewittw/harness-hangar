@@ -20,14 +20,16 @@ export function Walkthrough() {
 
       <Stage n={1} title="Sign in" time="1 min">
         <p>
-          Click <b>Sign in</b> in the top bar. New here? Choose <b>Sign up</b> in the same window and use email or Google. You
-          land on the setup page, and <b>My harnesses</b> already has four basic harnesses.
+          Click <b>Sign in</b> in the top bar. New here? Choose <b>Sign up</b> in the same window and use email or Google. New
+          accounts land on the setup page. If you already have an account, you land on <b>My harnesses</b> instead; the setup
+          page is always at <code>/welcome</code>, and the home page button takes you there until setup is done. Either way, <b>My harnesses</b> already has
+          four basic harnesses.
         </p>
         <p>
           Optional: load a <b>starter pack</b> (for example Parent &amp; home) to add more. The card confirms how many harnesses
           were added.
         </p>
-        <Expect>The setup page, then four harnesses under My harnesses.</Expect>
+        <Expect>The setup page (or My harnesses, for an existing account), and four harnesses under My harnesses.</Expect>
       </Stage>
 
       <Stage n={2} title="Look inside a harness" time="1 min">
