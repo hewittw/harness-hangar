@@ -77,6 +77,26 @@ describe("scoring", () => {
     expect(run([longer, exact], { q: "playwright" }).items[0].slug).toBe("exact");
   });
 
+  it("counts a few everyday words as their synonym (\"faster\" finds \"performance\")", () => {
+    const perf = item("perf", { name: "Profiler", tags: ["performance"] });
+    expect(run([perf, item("other")], { q: "faster" }).items.map((i) => i.slug)).toEqual(["perf"]);
+    // The word itself still ranks above a synonym match.
+    const direct = item("direct", { name: "Faster builds" });
+    expect(run([perf, direct], { q: "faster" }).items.map((i) => i.slug)).toEqual(["direct", "perf"]);
+  });
+
+  it("falls back to close matches for a plain-English query, most words matched first, and says so", () => {
+    const react = item("react", { name: "React helper", tags: ["react", "performance"] });
+    const reactOnly = item("react-only", { name: "React docs" });
+    const unrelated = item("unrelated", { name: "Mail tool" });
+    const page = run([unrelated, reactOnly, react], { q: "make my react app faster" });
+    expect(page.loose).toBe(true);
+    expect(page.items.map((i) => i.slug)).toEqual(["react", "react-only"]);
+    // An exact match never sets loose, and filler words alone find nothing.
+    expect(run([react], { q: "react" }).loose).toBeUndefined();
+    expect(run([react, unrelated], { q: "how do i" }).total).toBe(0);
+  });
+
   it("splits and trims the query", () => {
     expect(terms("  GitHub   MCP  github ")).toEqual(["github", "mcp"]);
     expect(terms("")).toEqual([]);
@@ -195,6 +215,12 @@ describe("the real catalog", () => {
       cursor = r.nextCursor;
     } while (cursor);
     expect(new Set(slugs).size).toBe(catalogProvider().length);
+  });
+
+  it("finds something for \"make my react app faster\"", () => {
+    const page = catalogSearch({ q: "make my react app faster" });
+    expect(page.total).toBeGreaterThan(0);
+    expect(page.loose).toBe(true);
   });
 
   it("finds GitHub's MCP server first for \"github\" with the MCP filter", () => {

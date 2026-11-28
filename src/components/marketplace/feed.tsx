@@ -58,6 +58,7 @@ export function MarketplaceFeed({
   const [total, setTotal] = useState(initial?.total ?? 0);
   const [kindCounts, setKindCounts] = useState<Record<CatalogKind, number> | null>(initial?.kindCounts ?? null);
   const [communityCount, setCommunityCount] = useState<number | null>(initial?.communityCount ?? null);
+  const [loose, setLoose] = useState(initial?.loose ?? false);
   const [status, setStatus] = useState<"idle" | "replacing" | "more" | "error">(initial ? "idle" : "replacing");
   const [seen, setSeen] = useStoredList(SEEN_KEY);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -93,6 +94,7 @@ export function MarketplaceFeed({
       setTotal(page.total);
       setKindCounts(page.kindCounts);
       setCommunityCount(page.communityCount);
+      if (!cursor) setLoose(page.loose ?? false);
       setStatus("idle");
     } catch (e) {
       if ((e as Error).name === "AbortError" || id !== req.current) return;
@@ -253,7 +255,7 @@ export function MarketplaceFeed({
     ? "Searching…"
     : status === "error"
       ? "Something went wrong loading results."
-      : `${total} ${total === 1 ? "add-on" : "add-ons"}${query.q.trim() ? ` for “${query.q.trim()}”` : ""}${
+      : `${loose ? "No exact match. " : ""}${total} ${loose ? (total === 1 ? "close match" : "close matches") : total === 1 ? "add-on" : "add-ons"}${query.q.trim() ? ` for “${query.q.trim()}”` : ""}${
           query.collection ? ` in ${collections.find((c) => c.id === query.collection)?.title ?? "this collection"}` : ""
         }`;
   const activeCollection = collections.find((c) => c.id === query.collection);
