@@ -257,7 +257,7 @@ export function Composer({
                         <span
                           className={`ds-chip font-[family-name:var(--font-code)] !font-medium ${picked ? "ds-chip-accent" : ""}`}
                         >
-                          {picked} of {hp.length} picked
+                          {picked}/{hp.length} picked
                         </span>
                         <span
                           className={`text-ink-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
@@ -626,7 +626,7 @@ function GroupedSection({ ctx, kind, note }: { ctx: TypeCtx; kind: PartKind; not
                 <span className="min-w-0 truncate font-semibold">{h.name}</span>
                 <span className="flex shrink-0 items-center gap-2.5">
                   <span className={`ds-chip font-[family-name:var(--font-code)] !font-medium ${picked ? "ds-chip-accent" : ""}`}>
-                    {picked} of {items.length} picked
+                    {picked}/{items.length} picked
                   </span>
                   <span className={`text-ink-3 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}>
                     <ChevronIcon />
