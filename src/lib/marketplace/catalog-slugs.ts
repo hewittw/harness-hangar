@@ -10,6 +10,9 @@ const SLUGS: ReadonlySet<string> = new Set((catalogData as { slug: string }[]).m
 /** Path segments under /marketplace that are routes of their own, not catalog slugs. */
 export const RESERVED_MARKETPLACE_SEGMENTS: readonly string[] = ["h", "missing"];
 
+/** Catalog slugs are lowercase words joined by hyphens: never a dot, so "x.png" is always junk. */
+const SLUG_SHAPE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 export function isCatalogSlug(slug: string): boolean {
-  return SLUGS.has(slug);
+  return SLUG_SHAPE.test(slug) && SLUGS.has(slug);
 }

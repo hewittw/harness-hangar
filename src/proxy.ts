@@ -28,5 +28,9 @@ export const config = {
     // Skip Next internals, static files and the MCP endpoint (it authenticates with Hangar tokens, not Clerk).
     "/((?!_next|api/mcp$|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     "/api/((?!mcp$).*)",
+    // Marketplace links always run the 404 check, even when they end like a file (/marketplace/x.png); the pattern
+    // above skips those, and they would otherwise render the [slug] page and store a cache entry for it.
+    "/marketplace/:slug",
+    "/marketplace/h/:slug",
   ],
 };
