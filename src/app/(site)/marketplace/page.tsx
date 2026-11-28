@@ -48,7 +48,7 @@ function FeedFallback() {
           </div>
         ))}
       </div>
-      <div className="mt-5 h-9" />
+      <div className="mt-4 h-11" />
       <div className="mt-6 min-h-[28px]" />
       <ul className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => (

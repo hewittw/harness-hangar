@@ -20,7 +20,9 @@ export function NavLinks({ signedIn }: { signedIn: boolean }) {
   const items = NAV.filter((n) => signedIn || !n.signedIn);
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="mr-1 flex items-center gap-0.5 sm:mr-2 sm:gap-1">
+    // Five signed-in items must fit a 390 px phone row: tighter padding below sm, and if a screen is narrower still,
+    // the row scrolls sideways inside itself instead of being cut off on the left.
+    <nav aria-label="Main" className="flex max-w-full items-center gap-0 overflow-x-auto [scrollbar-width:none] sm:mr-2 sm:gap-1">
       {items.map((n) => {
         const active = path === n.href || path.startsWith(`${n.href}/`);
         return (
@@ -28,7 +30,7 @@ export function NavLinks({ signedIn }: { signedIn: boolean }) {
             key={n.href}
             href={n.href}
             aria-current={active ? "page" : undefined}
-            className={`ds-btn ds-btn-ghost ds-btn-sm whitespace-nowrap !px-2 !text-[13px] md:!px-3.5 md:!text-[13.5px] ${active ? "!bg-sunken !text-ink" : ""}`}
+            className={`ds-btn ds-btn-ghost ds-btn-sm shrink-0 whitespace-nowrap !px-1.5 !text-[12.5px] sm:!px-2 sm:!text-[13px] md:!px-2.5 md:!text-[13.5px] lg:!px-3.5 focus-visible:!outline-offset-[-2px] ${active ? "!bg-sunken !text-ink" : ""}`}
           >
             {n.label}
           </Link>

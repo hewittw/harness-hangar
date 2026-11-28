@@ -259,8 +259,8 @@ export function MarketplaceFeed({
               apply({ ...query, q: "" });
             }
           }}
-          placeholder="Search skills, MCP tools, subagents…"
-          className="mk-search h-14 w-full rounded-full border border-hairline-2 bg-raised pl-14 pr-28 text-[16px] font-medium text-ink shadow-[var(--shadow-card)] placeholder:text-ink-3 sm:h-16 sm:pl-16 sm:text-[18px]"
+          placeholder="Search skills, MCP tools…"
+          className="mk-search h-14 w-full rounded-full border border-hairline-2 bg-raised pl-14 pr-14 text-[16px] font-medium text-ink shadow-[var(--shadow-card)] placeholder:text-ink-3 sm:h-16 sm:pl-16 sm:text-[18px] md:pr-28"
         />
         <span className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2">
           {input ? (
@@ -315,7 +315,7 @@ export function MarketplaceFeed({
       </section>
 
       {/* Kind chips */}
-      <div className="mk-chips -mx-5 mt-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Show only">
+      <div className="mk-chips -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="group" aria-label="Show only">
         {chips.map((c) => {
           const active = query.kind === c.filter;
           return (
