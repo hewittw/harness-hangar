@@ -1,5 +1,6 @@
 import { userDb } from "@/lib/server/user-db";
 import { listHarnesses } from "@/lib/server/store";
+import { guideConfigured } from "@/lib/server/guide";
 import { MY_SKILLS } from "../constants";
 import { SkillEditor } from "../skill-editor";
 import { NEW_LEAD, SkillsShell } from "../shell";
@@ -16,7 +17,7 @@ export default async function NewSkillPage({ searchParams }: PageProps<"/skills/
 
   return (
     <SkillsShell title="Write a skill" lead={NEW_LEAD} back={fromLink ? { href: `/library/${fromLink.id}`, label: fromLink.name } : undefined}>
-      <SkillEditor harnesses={harnesses} defaultSaveTo={defaultSaveTo} />
+      <SkillEditor harnesses={harnesses} defaultSaveTo={defaultSaveTo} guideReady={guideConfigured()} />
     </SkillsShell>
   );
 }

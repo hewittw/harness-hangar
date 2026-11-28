@@ -2,7 +2,9 @@ import Link from "next/link";
 import { userDb } from "@/lib/server/user-db";
 import { ensureSeeded } from "@/lib/server/seed";
 import { listHarnesses, loadParts } from "@/lib/server/store";
+import { guideConfigured } from "@/lib/server/guide";
 import { Composer } from "./composer";
+import { GuideBox } from "./guide-box";
 import { MakeShell } from "./shell";
 
 export const metadata = { title: "Combine harnesses · Hangar" };
@@ -15,6 +17,12 @@ export default async function MakePage() {
 
   return (
     <MakeShell>
+      <GuideBox ready={guideConfigured()} />
+      <div className="my-10 flex items-center gap-4 sm:my-12">
+        <span className="h-px flex-1 bg-hairline" aria-hidden />
+        <h2 className="ds-label">Or pick parts yourself</h2>
+        <span className="h-px flex-1 bg-hairline" aria-hidden />
+      </div>
       {harnesses.length === 0 ? (
         <div className="ds-glow ds-noise relative overflow-hidden !rounded-ds-xl px-6 py-14 text-center sm:px-12 sm:py-16">
           <div

@@ -16,6 +16,7 @@ describe("rate limit constants", () => {
   it("match the SQL function hangar_rate_check", () => {
     expect(RATE_LIMITS.mcp_request).toEqual({ limit: 120, windowSeconds: 60 });
     expect(RATE_LIMITS.save).toEqual({ limit: 60, windowSeconds: 3600 });
+    expect(RATE_LIMITS.guide).toEqual({ limit: 30, windowSeconds: 86_400 });
     expect(MAX_STORAGE_BYTES_PER_USER).toBe(20_000_000);
   });
   it("uses an implementation-defined JSON-RPC server error code", () => {

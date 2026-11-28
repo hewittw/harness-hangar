@@ -5,11 +5,12 @@
  * messages and the Retry-After header.
  */
 
-export type RateKind = "mcp_request" | "save";
+export type RateKind = "mcp_request" | "save" | "guide";
 
 export const RATE_LIMITS: Record<RateKind, { limit: number; windowSeconds: number }> = {
   mcp_request: { limit: 120, windowSeconds: 60 }, // per token
   save: { limit: 60, windowSeconds: 3600 }, // per user, saves and composes together
+  guide: { limit: 30, windowSeconds: 86_400 }, // per user, AI guide requests (each one calls the Claude API)
 };
 
 /** Total stored size of one user's harness parts. */
@@ -27,7 +28,9 @@ export function secondsUntilReset(kind: RateKind, nowMs: number = Date.now()): n
 function waitPhrase(seconds: number): string {
   if (seconds === 1) return "1 second";
   if (seconds < 90) return `${seconds} seconds`;
-  return `${Math.ceil(seconds / 60)} minutes`;
+  if (seconds < 5400) return `${Math.ceil(seconds / 60)} minutes`;
+  const hours = Math.ceil(seconds / 3600);
+  return hours === 1 ? "1 hour" : `${hours} hours`;
 }
 
 /** Body of the HTTP 429 the MCP route returns. Written for the model reading it. */
@@ -71,6 +74,12 @@ export function saveLimitMessage(retryAfterSeconds: number): string {
     `Hangar limit: ${limit} saves per hour (combining harnesses counts as a save), and this account has reached it. Nothing was saved. ` +
     `Wait ${waitPhrase(retryAfterSeconds)}, then try again.`
   );
+}
+
+/** Message for the website when a user has used up today's AI guide requests. Plain words, for a person. */
+export function guideLimitMessage(retryAfterSeconds: number): string {
+  const { limit } = RATE_LIMITS.guide;
+  return `You've used all ${limit} AI guide requests for today. They reset in ${waitPhrase(retryAfterSeconds)}. Everything else on Hangar keeps working.`;
 }
 
 export function formatMB(bytes: number): string {

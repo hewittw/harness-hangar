@@ -4,6 +4,9 @@ import { MakeShell } from "./shell";
 export default function Loading() {
   return (
     <MakeShell>
+      {/* The AI guide box, then the "Or pick parts yourself" divider. */}
+      <div className="ds-glow h-[260px] animate-pulse !rounded-ds-xl sm:h-[280px]" aria-hidden />
+      <div className="my-10 h-px bg-hairline sm:my-12" aria-hidden />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" aria-busy="true" aria-label="Loading your harnesses">
         <div className="flex flex-col gap-3">
           {[0, 1, 2].map((i) => (
