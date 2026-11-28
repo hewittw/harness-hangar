@@ -3,34 +3,41 @@
  * The server half that reads the facts lives in src/lib/server/setup.ts.
  *
  * Steps run in order; the current step is the first one that isn't done yet:
- *   1. Connect Claude Code: the user has an active (not revoked) token.
- *   2. Run the command: one of those active tokens has been used for an MCP call.
+ *   1. Connect Claude Code: the user has an active (not revoked) token, or has already signed in over OAuth.
+ *      (With OAuth there is nothing to make first, so the guide moves on when the user says they ran the command.)
+ *   2. Sign in from Claude Code: an active token was used for an MCP call, or Claude Code called over OAuth.
  *   3. Install your first harness: Claude installed one of the user's harnesses (record_install).
  */
 
 export type SetupStep = 1 | 2 | 3 | "done";
 
-export type SetupFacts = { hasToken: boolean; tokenUsed: boolean; installed: boolean };
+/** `oauthUsed`: Claude Code has called Hangar with an OAuth sign-in (an oauth_connections row exists). */
+export type SetupFacts = { hasToken: boolean; tokenUsed: boolean; oauthUsed?: boolean; installed: boolean };
 
 export type SetupState = SetupFacts & { step: SetupStep };
 
 export const SETUP_STEP_COUNT = 3;
 
-export function setupStep({ hasToken, tokenUsed, installed }: SetupFacts): SetupStep {
-  if (!hasToken) return 1;
-  if (!tokenUsed) return 2;
+export function setupStep({ hasToken, tokenUsed, oauthUsed = false, installed }: SetupFacts): SetupStep {
+  if (!hasToken && !oauthUsed) return 1;
+  if (!tokenUsed && !oauthUsed) return 2;
   if (!installed) return 3;
   return "done";
 }
 
-/** Facts from the raw rows: active tokens (with last_used_at) and whether any harness has last_installed_at. */
+/**
+ * Facts from the raw rows: active tokens (with last_used_at), how many harnesses have last_installed_at,
+ * and how many OAuth connections (oauth_connections rows) the user has.
+ */
 export function setupState(
   activeTokens: { last_used_at: string | null }[],
   installedCount: number,
+  oauthCount = 0,
 ): SetupState {
   const facts: SetupFacts = {
     hasToken: activeTokens.length > 0,
     tokenUsed: activeTokens.some((t) => t.last_used_at !== null),
+    oauthUsed: oauthCount > 0,
     installed: installedCount > 0,
   };
   return { ...facts, step: setupStep(facts) };

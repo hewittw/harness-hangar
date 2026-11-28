@@ -3,6 +3,7 @@ import { userDb } from "@/lib/server/user-db";
 import { siteUrl } from "@/lib/site";
 import { revokeToken } from "@/app/actions";
 import { TokenMaker } from "./token-maker";
+import { ConnectCommand, SignInSteps, TokenDisclosure } from "./connect-command";
 import { ensureSeeded } from "@/lib/server/seed";
 import { listHarnesses } from "@/lib/server/store";
 import { SAVE_PROMPT, installCommand, pickTryName } from "@/lib/install-command";
@@ -19,7 +20,6 @@ const when = (iso: string) => {
 };
 
 const nextSteps = (tryName: string | null): { cmd: string; text: ReactNode }[] => [
-  { cmd: "/mcp", text: <>Check that <span className="font-semibold text-ink">hangar</span> says connected.</> },
   {
     cmd: installCommand(tryName),
     text: tryName
@@ -63,6 +63,14 @@ export default async function ConnectPage() {
     .order("created_at", { ascending: false });
   if (error) console.error("connect: tokens query failed", error);
   const active = ((data ?? []) as TokenRow[]).filter((t) => !t.revoked_at);
+  // Claude Code signed in over OAuth (one row per OAuth client; see src/lib/server/oauth.ts).
+  const { data: oauthRows, error: oauthError } = await db
+    .from("oauth_connections")
+    .select("last_used_at")
+    .order("last_used_at", { ascending: false })
+    .limit(1);
+  if (oauthError) console.error("connect: oauth query failed", oauthError);
+  const lastSignIn = (oauthRows?.[0] as { last_used_at: string } | undefined)?.last_used_at ?? null;
 
   return (
     <main className="mx-auto max-w-[1240px] px-5 pb-24 pt-32 sm:px-8 sm:pt-32">
@@ -75,30 +83,53 @@ export default async function ConnectPage() {
       <p className="ds-lead mt-5 max-w-[60ch] !text-[clamp(17px,1.8vw,21px)]">
         One command adds Hangar as an MCP server for every folder on this computer (
         <code className="ds-mono whitespace-nowrap rounded-ds-sm border border-hairline bg-sunken px-1.5 py-0.5 !text-[0.8em] text-ink">--scope user</code>), so you can
-        save from one project and install into another.
+        save from one project and install into another. You sign in to Hangar in your browser, so there is nothing secret to
+        copy.
       </p>
 
       {/* ================= setup ================= */}
       <Section n="01" kicker="Setup">
         <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_1fr] lg:gap-6">
-          <TokenMaker
-            mcpUrl={`${siteUrl()}/api/mcp`}
-            tryCmd={installCommand(tryName)}
-            connected={
-              active.length
-                ? {
-                    count: active.length,
-                    latestLabel: active[0].label,
-                    latestUsed: active[0].last_used_at ? ago(active[0].last_used_at) : null,
-                  }
-                : null
-            }
-          />
+          <div>
+            <ConnectCommand
+              mcpUrl={`${siteUrl()}/api/mcp`}
+              status={
+                lastSignIn ? (
+                  <span className="ds-chip ds-chip-ok">
+                    <span className="ds-dot" /> Signed in, last used {ago(lastSignIn)}
+                  </span>
+                ) : undefined
+              }
+            />
+            <TokenDisclosure activeTokens={active.length}>
+              <TokenMaker
+                mcpUrl={`${siteUrl()}/api/mcp`}
+                tryCmd={installCommand(tryName)}
+                connected={
+                  active.length
+                    ? {
+                        count: active.length,
+                        latestLabel: active[0].label,
+                        latestUsed: active[0].last_used_at ? ago(active[0].last_used_at) : null,
+                      }
+                    : null
+                }
+              />
+            </TokenDisclosure>
+          </div>
 
           <div className="ds-card p-6 sm:p-7">
             <span className="ds-label">After you paste it</span>
-            <h2 className="ds-h3 mt-4">Then in Claude Code</h2>
-            <ol className="mt-5 space-y-4">
+            <h2 className="ds-h3 mt-4">Then sign in from Claude Code</h2>
+            <div className="mt-5">
+              <SignInSteps />
+            </div>
+            <p className="ds-small mt-4">
+              Check it worked: <kbd className="ds-kbd">/mcp</kbd> shows <span className="font-semibold text-ink">hangar</span> as
+              connected. Used a token? Skip the sign-in: Claude Code connects on its own.
+            </p>
+            <h3 className="ds-label mt-7 border-t border-hairline pt-5">Then try it</h3>
+            <ol className="mt-4 space-y-4">
               {nextSteps(tryName).map((s, i) => (
                 <li key={s.cmd} className="flex gap-3.5">
                   <span
@@ -152,8 +183,11 @@ export default async function ConnectPage() {
           </div>
         ) : active.length === 0 ? (
           <div className="rounded-ds-lg border border-dashed border-hairline-2 px-6 py-10 text-center">
-            <p className="font-semibold">No active tokens yet</p>
-            <p className="ds-small mt-1">Make one above. It appears here with when it was last used.</p>
+            <p className="font-semibold">No active tokens</p>
+            <p className="ds-small mt-1">
+              You don&apos;t need one if Claude Code signs in through the browser. Made one under &ldquo;Advanced&rdquo;? It appears here
+              with when it was last used.
+            </p>
           </div>
         ) : (
           <ul className="ds-card ds-divide overflow-hidden">

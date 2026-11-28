@@ -38,9 +38,9 @@ test.describe("signed out", () => {
     await expect(page.getByRole("heading", { name: "The point, in 30 seconds" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Sign in to try it/ })).toBeVisible();
     // The long walkthrough starts collapsed.
-    await expect(page.getByText("Make token and show command")).toBeHidden();
+    await expect(page.getByText("Advanced: use a token instead")).toBeHidden();
     await page.getByText("Full walkthrough for testers").click();
-    await expect(page.getByText("Make token and show command")).toBeVisible();
+    await expect(page.getByText("Advanced: use a token instead")).toBeVisible();
   });
 
   test("MCP rejects a missing or unknown token with 401", async ({ request }) => {
@@ -57,5 +57,31 @@ test.describe("signed out", () => {
     });
     expect(unknown.status()).toBe(401);
     expect((await unknown.json()).error.code).toBe(-32001);
+
+    // A forged OAuth-looking token is rejected by Clerk (bad signature), not accepted.
+    const forged = await request.post("/api/mcp", {
+      headers: { ...headers, Authorization: "Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ1c2VyXzEifQ.c2ln" },
+      data: body,
+    });
+    expect(forged.status()).toBe(401);
+  });
+
+  test("MCP 401 tells Claude Code where to sign in (OAuth discovery)", async ({ request, baseURL }) => {
+    const res = await request.post("/api/mcp", {
+      headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+      data: { jsonrpc: "2.0", id: 1, method: "tools/list" },
+    });
+    expect(res.status()).toBe(401);
+    const challenge = res.headers()["www-authenticate"] ?? "";
+    const metadataUrl = /resource_metadata="([^"]+)"/.exec(challenge)?.[1];
+    expect(metadataUrl, challenge).toBe(`${new URL(baseURL!).origin}/.well-known/oauth-protected-resource/api/mcp`);
+
+    for (const path of ["/.well-known/oauth-protected-resource/api/mcp", "/.well-known/oauth-protected-resource"]) {
+      const meta = await request.get(path);
+      expect(meta.status()).toBe(200);
+      const json = await meta.json();
+      expect(json.resource).toBe(`${new URL(baseURL!).origin}/api/mcp`);
+      expect(json.authorization_servers[0]).toMatch(/^https:\/\//);
+    }
   });
 });

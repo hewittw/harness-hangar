@@ -59,12 +59,16 @@ export function Walkthrough() {
 
       <Stage n={4} title="Connect Claude Code" time="1 min">
         <p>
-          Open <b>Connect</b> and click <b>Make token and show command</b>. Copy the command and run it in your terminal. It adds
-          Hangar to Claude Code for every folder on your computer.
+          Open <b>Connect</b> and copy the command at the top. Run it in your terminal. It adds Hangar to Claude Code for every
+          folder on your computer, and it has nothing secret in it.
         </p>
-        <Cmd text={'claude mcp add --transport http --scope user hangar https://harness-hangar.vercel.app/api/mcp --header "Authorization: Bearer hk_…"'} />
+        <Cmd text="claude mcp add --transport http --scope user hangar https://harness-hangar.vercel.app/api/mcp" />
+        <p>
+          Start Claude Code, type <code>/mcp</code>, pick <b>hangar</b> and choose <b>Authenticate</b>. Your browser opens: sign in
+          to Hangar and click <b>Allow</b>. (No browser on that computer? Use <b>Advanced: use a token instead</b> on Connect.)
+        </p>
         <Expect>
-          <code>✔ Added HTTP MCP server hangar</code>. The token is shown only once; Hangar stores just a hash of it.
+          <code>/mcp</code> shows <b>hangar</b> as connected.
         </Expect>
       </Stage>
 

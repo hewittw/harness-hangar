@@ -38,16 +38,29 @@ test.describe.serial("signed in as test user A", () => {
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["My harnesses", "Write a skill", "Combine", "Marketplace", "Demo"]);
   });
 
+  test("/connect shows the sign-in command first, with no secret in it", async () => {
+    await page.goto("/connect");
+    const main = page.locator("pre", { hasText: "claude mcp add" }).first();
+    await expect(main).toBeVisible();
+    const text = await main.innerText();
+    expect(text).toMatch(/claude mcp add --transport http --scope user hangar https?:\/\/\S+\/api\/mcp$/);
+    expect(text).not.toContain("Bearer");
+    await expect(page.getByText("Advanced: use a token instead")).toBeVisible();
+    await expect(page.getByLabel(/Name it after the computer/)).toBeHidden();
+  });
+
   test("/connect makes a token and shows the claude mcp add command", async () => {
     await page.goto("/connect");
     await expect(page.getByRole("heading", { name: "Connect Claude Code" })).toBeVisible();
+    // The token flow is folded away under "Advanced".
+    await page.getByText("Advanced: use a token instead").click();
     // With an existing token the page shows "Connected"; adding a computer opens the same form.
     const addAnother = page.getByRole("button", { name: /Add another computer/ });
     if (await addAnother.isVisible().catch(() => false)) await addAnother.click();
     await page.getByLabel(/Name it after the computer/).fill(tokenLabel);
     await page.getByRole("button", { name: /Make token and show command/ }).click();
 
-    const command = page.locator("pre", { hasText: "claude mcp add" });
+    const command = page.locator("pre", { hasText: "Authorization: Bearer" });
     // If the server action fails, the form shows an error instead; fail with that message.
     const formError = page.getByText(/Could not create a token|active tokens\. Revoke one|Something went wrong/);
     await expect(command.or(formError)).toBeVisible();
