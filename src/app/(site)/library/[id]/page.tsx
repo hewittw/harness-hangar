@@ -237,6 +237,7 @@ export default async function HarnessPage({ params, searchParams }: PageProps<"/
           <div className="relative">
             <ShareZone
               harnessId={h.id}
+              version={h.updated_at}
               origin={siteUrl()}
               shared={sharing?.public && sharing.slug ? { slug: sharing.slug, publisherName: sharing.publisherName ?? "Anonymous" } : null}
               changed={sharing?.public ? newSinceShared(h.parts, sharing.sharedRisky) : null}

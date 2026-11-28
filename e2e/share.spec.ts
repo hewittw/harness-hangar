@@ -236,6 +236,20 @@ test.describe.serial("share to the Marketplace (user A + signed out)", () => {
     await expect(page.getByText("2 hooks run commands on their own")).toBeVisible();
     await page.getByLabel("Name to show as the publisher").fill("E2E Sharer");
     await page.getByLabel(/I checked the list above/).check();
+
+    // The harness changes while the owner is looking at the review: sharing is refused and the review reloads.
+    const third = { kind: "rule", name: "late-rule", content: { text: "Added while the review was open." } };
+    const late = await svc.rpc("save_harness", {
+      p_user_id: userA, p_name: name, p_description: "A small test-first setup, now with notes.", p_source: "upload",
+      p_composed_from: [], p_parts: [...parts, added, third], p_replace: true,
+    });
+    if (late.error) throw late.error;
+    await page.getByRole("button", { name: "Share publicly" }).click();
+    await expect(page.getByText("This harness changed while you were reviewing it. Check it again.")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Parts that become public" }).getByRole("listitem")).toHaveCount(parts.length + 2);
+    expect((await visibility())?.visibility).toBe("private");
+
+    await page.getByLabel(/I checked the list above/).check();
     await page.getByRole("button", { name: "Share publicly" }).click();
     await expect(page.locator("#share code", { hasText: `/marketplace/h/${slug}` })).toBeVisible();
     expect((await visibility())?.visibility).toBe("public");

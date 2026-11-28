@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { KIND_LABEL } from "@/lib/labels";
 import { PUBLISHER_MAX, type NewRisky } from "@/lib/marketplace/community";
@@ -23,8 +24,11 @@ export function ShareZone({
   origin,
   shared: initial,
   changed: initialChanged,
+  version,
 }: {
   harnessId: string;
+  /** The harness's updated_at when this page was rendered (for "I checked them, keep sharing"). */
+  version: string;
   origin: string;
   shared: Shared;
   /** Hooks and allow rules a save added since it was shared (or last checked). */
@@ -40,6 +44,7 @@ export function ShareZone({
   const [stopError, setStopError] = useState<string | null>(null);
   const [confirmStop, setConfirmStop] = useState(false);
   const [pending, start] = useTransition();
+  const router = useRouter();
   const nameId = useId();
   const listId = useId();
 
@@ -65,9 +70,11 @@ export function ShareZone({
                 onClick={() =>
                   start(async () => {
                     setKeepResult(null);
-                    const r = await keepSharedChanges(harnessId).catch((): ShareState => ({ ok: false, message: "Couldn't reach Hangar. Try again." }));
+                    const r = await keepSharedChanges(harnessId, version).catch((): ShareState => ({ ok: false, message: "Couldn't reach Hangar. Try again." }));
                     setKeepResult(r);
                     if (r.ok) setChanged(null);
+                    // Changed since this page loaded: reload it to show what's there now.
+                    else if (r.changed) router.refresh();
                   })
                 }
               >
@@ -90,7 +97,7 @@ export function ShareZone({
         )}
         <p className="ds-small">
           Anyone with the link can see it and copy it, and it shows up under Community in the Marketplace, shared by{" "}
-          <span className="font-semibold text-ink">{shared.publisherName}</span>. Changes you save to this harness show up there too.
+          <span className="font-semibold text-ink">{shared.publisherName}</span>. If you change this harness later, it becomes private again until you check it and share it again.
         </p>
         <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
           <code className="ds-code w-full min-w-0 flex-1 !px-3 !py-2 !text-[12.5px] ![word-break:normal] [overflow-wrap:anywhere]">{link}</code>
@@ -207,10 +214,17 @@ export function ShareZone({
 
   const submit = () =>
     start(async () => {
-      const s = await shareToMarketplace(harnessId, displayName).catch(
+      const s = await shareToMarketplace(harnessId, displayName, r.version).catch(
         (): ShareState => ({ ok: false, message: "Couldn't reach Hangar. Check your connection and try again." }),
       );
       setResult(s);
+      // The harness changed while the owner was reviewing it: load the review again, keeping the message on screen.
+      if (!s.ok && s.changed) {
+        const fresh = await getShareReview(harnessId).catch((): ReviewState => ({ ok: false, message: "Couldn't reach Hangar. Check your connection and try again." }));
+        setReview(fresh);
+        setAgreed(false);
+        return;
+      }
       if (s.ok) {
         setShared({ slug: s.slug, publisherName: s.publisherName });
         setChanged(null);
