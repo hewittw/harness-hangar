@@ -111,3 +111,29 @@ function inKindOrder(keys: string[]): string[] {
   };
   return [...keys].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
+
+/**
+ * Backstop for a missed record_install. When get_harness is given a folder's .claude/hangar.json (written last,
+ * so it only exists after an install finished) for this same harness, and its version is newer than the latest
+ * install Hangar recorded (or there is none), returns that version so the route can record the install then.
+ * Returns null otherwise, including for unreadable files, another harness's file, or a version that isn't a date
+ * or is newer than the harness itself.
+ */
+export function missedInstallVersion(
+  installedText: string,
+  h: { id: string; updated_at: string },
+  latestRecorded: string | null | undefined,
+): string | null {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(installedText);
+  } catch {
+    return null;
+  }
+  const parsed = installedRecord.safeParse(raw);
+  if (!parsed.success || parsed.data.harness_id !== h.id || !parsed.data.version) return null;
+  const v = Date.parse(parsed.data.version);
+  if (!Number.isFinite(v) || v > Date.parse(h.updated_at)) return null;
+  if (latestRecorded && v <= Date.parse(latestRecorded)) return null;
+  return new Date(v).getTime() === Date.parse(h.updated_at) ? h.updated_at : new Date(v).toISOString();
+}

@@ -45,3 +45,16 @@ export async function harnessNotices(userId: string, db: SupabaseClient, ids?: s
     return new Map();
   }
 }
+
+/** The newest install version Hangar recorded for this harness, or null. Throws on a database error. */
+export async function latestInstallVersion(userId: string, harnessId: string): Promise<string | null> {
+  const { data, error } = await admin()
+    .from("harness_installs")
+    .select("harness_version")
+    .eq("user_id", userId)
+    .eq("harness_id", harnessId)
+    .order("harness_version", { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  return (data?.[0]?.harness_version as string | undefined) ?? null;
+}

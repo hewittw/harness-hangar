@@ -6,7 +6,7 @@ import { harnessInput } from "@/lib/harness";
 // Same plain words as the website ("12 rules · 1 MCP tool · 4 safety rules"), so Claude's replies match it.
 import { partsSummary } from "@/lib/labels";
 import { buildInstallTree } from "@/lib/install";
-import { diffInstalled } from "@/lib/install-update";
+import { diffInstalled, missedInstallVersion } from "@/lib/install-update";
 import { installInstructions } from "@/lib/install-safety";
 import { strangerReview } from "@/lib/stranger-review";
 import { installedVersion } from "@/lib/notices";
@@ -25,7 +25,7 @@ import {
   updateHarness,
 } from "@/lib/server/store";
 import { underRateLimit } from "@/lib/server/usage";
-import { recordInstall } from "@/lib/server/installs";
+import { latestInstallVersion, recordInstall } from "@/lib/server/installs";
 import { markUnreviewed } from "@/lib/server/review";
 import { ensureSeeded } from "@/lib/server/seed";
 import { rateLimitedBody, secondsUntilReset } from "@/lib/limits";
@@ -123,7 +123,7 @@ const buildHandler = (userId: string) =>
           "and the safety steps to follow: check the folder, preview every file, back up anything it would overwrite, and print an undo command. " +
           "If the folder has .claude/hangar.json, pass its text as installed: the response then lists the parts added, changed and removed since that install. " +
           "A harness copied from another person (Marketplace) also returns stranger_review: ask about each hook and allow rule on its own before writing it. " +
-          "This call only reads: after writing the files, call record_install. " +
+          "It doesn't record an install: once every file is written, call record_install as a separate step. " +
           "view 'parts' lists its parts as kind:name keys, for choosing parts in compose_harness.",
         inputSchema: z.object({
           name: z.string().optional().describe("Harness name, as shown by list_harnesses."),
@@ -157,7 +157,20 @@ const buildHandler = (userId: string) =>
             })].join("\n"),
           );
         }
-        // Nothing is recorded here: this may be a preview the user declines. Claude calls record_install after writing.
+        // Nothing new is recorded here: this may be a preview the user declines. Claude calls record_install after writing.
+        // Backstop: a hangar.json on disk for this harness, newer than any recorded install, means an earlier install
+        // finished without record_install (for example a blocked write in the same batch). Record that one now.
+        const userId = userOf(ctx);
+        if (installed !== undefined) {
+          after(async () => {
+            try {
+              const missed = missedInstallVersion(installed, h, await latestInstallVersion(userId, h.id));
+              if (missed) await Promise.all([markHarnessInstalled(userId, h.id), recordInstall(userId, h.id, missed)]);
+            } catch (e) {
+              console.error("record missed install", e);
+            }
+          });
+        }
         const stranger = h.source === "marketplace" ? strangerReview(h.parts) : undefined;
         const tree = buildInstallTree(h, { installedAt: new Date().toISOString() });
         const update = installed === undefined ? undefined : diffInstalled(installed, { id: h.id, parts: h.parts, files: tree.files });
@@ -190,8 +203,9 @@ const buildHandler = (userId: string) =>
       {
         title: "Record install",
         description:
-          "Tell Hangar that a harness was installed into this folder. Call it once, right after writing the files from get_harness (including .claude/hangar.json), " +
-          "with the harness_id and version get_harness returned. Don't call it for a preview, or when the user stopped or nothing was written.",
+          "Tell Hangar that a harness was installed into this folder. Call it once, only after every file from get_harness has been written successfully (.claude/hangar.json last), " +
+          "as its own step: never in the same batch of tool calls as the writes. Pass the harness_id and version get_harness returned. " +
+          "Don't call it for a preview, when the user stopped, or when a write failed.",
         inputSchema: z.object({
           harness_id: z.string().describe("harness_id from get_harness."),
           version: z.string().max(64).optional().describe("version from get_harness: the harness version that was written."),
