@@ -8,6 +8,8 @@ import { partsSummary } from "@/lib/labels";
 import { buildInstallTree } from "@/lib/install";
 import { diffInstalled } from "@/lib/install-update";
 import { installInstructions } from "@/lib/install-safety";
+import { strangerReview } from "@/lib/stranger-review";
+import { installedVersion } from "@/lib/notices";
 import { installHarnessPrompt, saveHarnessPrompt } from "@/lib/prompts";
 import { siteUrl } from "@/lib/site";
 import { deleteHarnessInput, updateHarnessInput } from "@/lib/manage";
@@ -120,6 +122,8 @@ const buildHandler = (userId: string) =>
           "Get one harness by name (or id). view 'install' (default) returns the exact files to write into a project folder, each with its size, the env vars the user must set, " +
           "and the safety steps to follow: check the folder, preview every file, back up anything it would overwrite, and print an undo command. " +
           "If the folder has .claude/hangar.json, pass its text as installed: the response then lists the parts added, changed and removed since that install. " +
+          "A harness copied from another person (Marketplace) also returns stranger_review: ask about each hook and allow rule on its own before writing it. " +
+          "This call only reads: after writing the files, call record_install. " +
           "view 'parts' lists its parts as kind:name keys, for choosing parts in compose_harness.",
         inputSchema: z.object({
           name: z.string().optional().describe("Harness name, as shown by list_harnesses."),
@@ -153,10 +157,8 @@ const buildHandler = (userId: string) =>
             })].join("\n"),
           );
         }
-        // Runs after the response is sent; after() keeps the function alive until the writes finish.
-        // The install row records the version sent, for "Updated since you installed it" on the website.
-        const userId = userOf(ctx);
-        after(() => Promise.all([markHarnessInstalled(userId, h.id), recordInstall(userId, h.id, h.updated_at)]));
+        // Nothing is recorded here: this may be a preview the user declines. Claude calls record_install after writing.
+        const stranger = h.source === "marketplace" ? strangerReview(h.parts) : undefined;
         const tree = buildInstallTree(h, { installedAt: new Date().toISOString() });
         const update = installed === undefined ? undefined : diffInstalled(installed, { id: h.id, parts: h.parts, files: tree.files });
         return text(
@@ -169,13 +171,40 @@ const buildHandler = (userId: string) =>
               contains: tree.summary,
               envVars: tree.envVars,
               ...(update ? { update } : {}),
-              instructions: installInstructions({ update: Boolean(update?.readable) }),
+              ...(stranger ? { from_another_person: true, stranger_review: stranger } : {}),
+              instructions: installInstructions({
+                update: Boolean(update?.readable),
+                ...(stranger ? { stranger: { count: stranger.items.length } } : {}),
+              }),
               files: tree.files.map(({ path, size, content }) => ({ path, size, content })),
             },
             null,
             2,
           ),
         );
+      }),
+    );
+
+    server.registerTool(
+      "record_install",
+      {
+        title: "Record install",
+        description:
+          "Tell Hangar that a harness was installed into this folder. Call it once, right after writing the files from get_harness (including .claude/hangar.json), " +
+          "with the harness_id and version get_harness returned. Don't call it for a preview, or when the user stopped or nothing was written.",
+        inputSchema: z.object({
+          harness_id: z.string().describe("harness_id from get_harness."),
+          version: z.string().max(64).optional().describe("version from get_harness: the harness version that was written."),
+        }),
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+      },
+      safe(async ({ harness_id, version }, ctx) => {
+        const userId = userOf(ctx);
+        const h = UUID.test(harness_id) ? await getHarness(userId, { id: harness_id }) : null;
+        if (!h) return fail("No harness with that harness_id in the user's Hangar account. Use the harness_id that get_harness returned.");
+        // The install row's version drives "Updated since you installed it"; last_installed_at drives Get set up step 3.
+        await Promise.all([markHarnessInstalled(userId, h.id), recordInstall(userId, h.id, installedVersion(version, h.updated_at))]);
+        return text(`Recorded the install of "${h.name}". Its page shows it: ${harnessUrl(h.id)}`);
       }),
     );
 

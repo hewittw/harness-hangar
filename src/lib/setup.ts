@@ -5,7 +5,7 @@
  * Steps run in order; the current step is the first one that isn't done yet:
  *   1. Connect Claude Code: the user has an active (not revoked) token.
  *   2. Run the command: one of those active tokens has been used for an MCP call.
- *   3. Install your first harness: one of the user's harnesses has been fetched for install.
+ *   3. Install your first harness: Claude installed one of the user's harnesses (record_install).
  */
 
 export type SetupStep = 1 | 2 | 3 | "done";

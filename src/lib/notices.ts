@@ -24,3 +24,16 @@ export function latestVersions(rows: { harness_id: string; harness_version: stri
   }
   return out;
 }
+
+/**
+ * The version to record for an install (record_install): the version get_harness sent (Claude passes it back),
+ * so an edit made while Claude was writing still shows "Updated since you installed it". Falls back to the
+ * harness's current updated_at when the sent value is missing or not a date, and never records a version newer
+ * than the harness itself.
+ */
+export function installedVersion(sent: string | undefined, current: string): string {
+  const t = sent ? Date.parse(sent) : NaN;
+  // Same millisecond (or newer, or not a date): keep the database's own value, which may have microseconds.
+  if (!Number.isFinite(t) || t >= Date.parse(current)) return current;
+  return new Date(t).toISOString();
+}

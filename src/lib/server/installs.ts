@@ -9,8 +9,8 @@ import { latestVersions, noticeFor, type HarnessNotice } from "../notices";
  */
 
 /**
- * Records that a harness was fetched for install, with the version (updated_at) that was sent.
- * Best effort, like markHarnessInstalled: it never throws, and the MCP route runs it in after().
+ * Records that a harness was installed (the MCP record_install tool), with the version (updated_at) that was written.
+ * Best effort, like markHarnessInstalled: it never throws.
  */
 export async function recordInstall(userId: string, harnessId: string, version: string): Promise<void> {
   try {
