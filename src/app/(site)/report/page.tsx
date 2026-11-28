@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Project report · Hangar" };
 const REPO = "https://github.com/hewittw/harness-hangar";
 const MILESTONE = `${REPO}/milestone/1?closed=1`;
 
-// Counted with gh on 2026-11-28 (see the PR for #39). PRs into prod include the two still in review.
+// Counted with gh on 2026-11-28 (see the PR for #39). PR_COUNT includes PRs still in review (see IN_REVIEW_PRS in ./changes.ts).
 const ISSUE_COUNT = 28;
 const PR_COUNT = 21;
 const CHANGES_ROUNDS = 13;
@@ -62,6 +62,13 @@ function ChangeLinks({ c }: { c: Change }) {
     links.push(
       <Ext key={`p${n}`} href={`${REPO}/pull/${n}`}>
         PR #{n}
+        {IN_REVIEW_PRS.has(n) ? " (open)" : ""}
+      </Ext>,
+    );
+  for (const n of c.fixesIn ?? [])
+    links.push(
+      <Ext key={`f${n}`} href={`${REPO}/pull/${n}`}>
+        Fixes in PR #{n}
         {IN_REVIEW_PRS.has(n) ? " (open)" : ""}
       </Ext>,
     );
@@ -248,8 +255,8 @@ export default function ReportPage() {
         <p>All four were fixed for the final.</p>
         <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-accent">
           <li>
-            <b>The first install step still asks too much.</b> Testers didn&apos;t know what to type after{" "}
-            <code>/mcp__hangar__install-harness</code>. Suggestions help, but a new person shouldn&apos;t have to choose
+            <b>The first install step asked too much.</b> Testers didn&apos;t know what to type after{" "}
+            <code>/mcp__hangar__install-harness</code>. Suggestions helped, but a new person shouldn&apos;t have had to choose
             anything to see it work.
             <Shipped issues={[25]} />
           </li>
@@ -259,13 +266,13 @@ export default function ReportPage() {
             <Shipped issues={[32]} />
           </li>
           <li>
-            <b>Saving can&apos;t be reviewed on the website.</b> Claude now finds more skills and asks about missing ones, but
-            the user can&apos;t see or edit the list of parts before it uploads.
+            <b>Saving couldn&apos;t be reviewed on the website.</b> Claude found more skills and asked about missing ones, but
+            the user couldn&apos;t see or edit the list of parts before it uploads.
             <Shipped issues={[32]} />
           </li>
           <li>
-            <b>The setup command shows the full secret token on screen</b>, so testers shared it by accident in screenshots.
-            Copying a secret into a terminal is also the most confusing step of setup.
+            <b>The setup command showed the full secret token on screen</b>, so testers shared it by accident in screenshots.
+            Copying a secret into a terminal was also the most confusing step of setup.
             <Shipped issues={[35]} />
           </li>
         </ul>
@@ -390,8 +397,8 @@ export default function ReportPage() {
         <p>
           One item per issue in the{" "}
           <Ext href={MILESTONE}>Final (Dec 1) milestone</Ext>. Each says what you saw before and what is different now, and
-          links to its GitHub issue and pull request. &ldquo;In review&rdquo; means the change is built and checked but not
-          merged yet.
+          links to its GitHub issue and pull request. &ldquo;In review&rdquo; means the change is built; it is being
+          reviewed and is not merged yet.
         </p>
         {CHANGE_GROUPS.map((g) => (
           <div key={g.id} id={g.id} className="flex scroll-mt-32 flex-col gap-4">
@@ -432,7 +439,7 @@ export default function ReportPage() {
           <li>
             <b>Separate verifiers reviewed every pull request.</b> A read-only verifier agent that never saw the
             worker&apos;s notes checked each one in a real browser on phone and desktop. It posted APPROVE or CHANGES with a
-            numbered list of problems, and swapped the label. The worker fixed the list and the verifier checked again.
+            numbered list of problems, and swapped the label. The worker fixed the list, and the fix was checked again before merging.
           </li>
           <li>
             <b>Merged only when green.</b> Pull requests were squash-merged into <code>prod</code> after CI passed (lint,
@@ -448,9 +455,12 @@ export default function ReportPage() {
         </ol>
         <p>
           <b>In numbers</b> (as of Nov 28): {ISSUE_COUNT} issues and {PR_COUNT} pull requests into <code>prod</code>, of
-          which {PR_COUNT - IN_REVIEW_PRS.size} are merged and {IN_REVIEW_PRS.size} are in review. Verifiers asked for
+          which {PR_COUNT - IN_REVIEW_PRS.size} are merged and {IN_REVIEW_PRS.size} {IN_REVIEW_PRS.size === 1 ? "is" : "are"} in review. Verifiers asked for
           changes {CHANGES_ROUNDS} times, on {PRS_WITH_CHANGES} of the pull requests. Every pull request was marked verified
           before it merged, except <Ext href={`${REPO}/pull/21`}>#21</Ext>, the first header fix, which came before this process started.
+          Most fixes were re-checked by an independent verifier, with two exceptions. On{" "}
+          <Ext href={`${REPO}/pull/45`}>#45</Ext>, the fix was merged without a posted re-check after its CHANGES round. On{" "}
+          <Ext href={`${REPO}/pull/59`}>#59</Ext>, the dev lead re-checked the small fix instead of a fresh verifier.
         </p>
       </ProseSection>
 

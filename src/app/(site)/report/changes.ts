@@ -2,7 +2,7 @@
 // written for the TA. Each item says what you saw before and what is different now, and links its issue and PR.
 
 /**
- * PRs that are still open (verified but not merged into prod yet). Every item that links one of these shows
+ * PRs that are still open (built; being reviewed, not merged into prod yet). Every item that links one of these shows
  * "In review" instead of "Done". When a PR merges, delete its number here; nothing else needs to change.
  */
 export const IN_REVIEW_PRS: ReadonlySet<number> = new Set([67]);
@@ -17,6 +17,8 @@ export type Change = {
   prs: number[];
   /** Issues opened from this one's findings, shown as "Led to". */
   ledTo?: number[];
+  /** PRs that hold fixes for this item's findings, shown as "Fixes in". They don't change the item's own status. */
+  fixesIn?: number[];
 };
 
 export type ChangeGroup = { id: string; title: string; lede: string; items: Change[] };
@@ -99,7 +101,7 @@ export const CHANGE_GROUPS: ChangeGroup[] = [
       {
         title: "Demo opens on a walkthrough, not an empty box",
         before: "The Demo page opened on a box that said “Demo video coming soon”.",
-        now: "Until the real video is in, the box plays a 10-second animated walkthrough: pick a harness, paste one line into Claude Code, and the project gets your setup. It has Pause and step buttons, and still frames for reduced motion.",
+        now: "Until the real video is in, the box plays a short (about 11-second) animated walkthrough: pick a harness, paste one line into Claude Code, and the project gets your setup. It has Pause and step buttons, and still frames for reduced motion.",
         issues: [61],
         prs: [68],
       },
@@ -196,7 +198,7 @@ export const CHANGE_GROUPS: ChangeGroup[] = [
       },
       {
         title: "Clean-up after the first wave",
-        before: "After the first five changes, some pages still said “library” or “compose”, and the install command was built in two different ways.",
+        before: "After the first wave of changes (PRs #40 to #45), some pages still said “library” or “compose”, and the install command was built in two different ways.",
         now: "One shared helper builds every install command. The old words are gone. My harnesses knows how far you got in setup.",
         issues: [],
         prs: [46],
@@ -211,10 +213,11 @@ export const CHANGE_GROUPS: ChangeGroup[] = [
       {
         title: "Security review",
         before: "Everything new for the final (sharing, copying, the AI guide, OAuth) had not been reviewed yet.",
-        now: "A read-only review checked the code and the live database rules. It found no high-risk problems, two medium ones and four small ones. Each one is fixed in the items below.",
+        now: "A read-only review checked the code and the live database rules. It found no high-risk problems, two medium ones and seven small ones. The two medium ones (the two items below) and four of the small ones are fixed in PR #67, which is being reviewed. The other three small ones were judged not exploitable, or inherent to how Hangar works, so they were left as is.",
         issues: [38],
         prs: [],
         ledTo: [56, 57],
+        fixesIn: [67],
       },
       {
         title: "Stranger review survives Combine and re-saves",
