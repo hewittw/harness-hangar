@@ -129,7 +129,7 @@ export function Cmd({ text }: { text: string }) {
         </span>
       </div>
       <pre className="!break-normal !whitespace-pre-wrap !py-3.5 [overflow-wrap:anywhere]">
-        <span className="text-white/40">$ </span>
+        <span className="text-white/55">$ </span>
         {text}
       </pre>
     </div>

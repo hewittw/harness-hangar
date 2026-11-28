@@ -16,7 +16,7 @@ export function Terminal({ title, label, tone, children }: { title: string; labe
         <i style={{ background: "#ff5f57" }} />
         <i style={{ background: "#febc2e" }} />
         <i style={{ background: "#28c840" }} />
-        <span className="ml-3 min-w-0 flex-1 truncate font-[family-name:var(--font-code)] text-[12px] text-white/40">{title}</span>
+        <span className="ml-3 min-w-0 flex-1 truncate font-[family-name:var(--font-code)] text-[12px] text-white/55">{title}</span>
         {label && (
           <span
             className="shrink-0 rounded-full border px-2.5 py-0.5 font-[family-name:var(--font-code)] text-[11px]"
@@ -35,7 +35,7 @@ export function Terminal({ title, label, tone, children }: { title: string; labe
 export function Prompt({ children }: { children: ReactNode }) {
   return (
     <>
-      <span className="text-white/40">{"> "}</span>
+      <span className="text-white/55">{"> "}</span>
       <span className="text-white">{children}</span>
       {"\n"}
     </>

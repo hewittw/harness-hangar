@@ -74,7 +74,7 @@ export default function DemoPage() {
                 <Reply>Sure. A few questions first:</Reply>
                 {"  "}Which framework? Tests? What style?{"\n"}
                 {"  "}
-                <span className="text-white/40">(same questions as your last project)</span>
+                <span className="text-white/55">(same questions as your last project)</span>
                 {"\n"}
                 <Reply>No skills or MCP tools in this folder.</Reply>
                 {"\n"}
@@ -100,7 +100,7 @@ export default function DemoPage() {
                 </Reply>
                 <Reply>
                   MCP{"    "}
-                  <span style={{ color: "var(--g1)" }}>supabase</span> <span className="text-white/40">· list_tables</span>
+                  <span style={{ color: "var(--g1)" }}>supabase</span> <span className="text-white/55">· list_tables</span>
                 </Reply>
                 {"\n"}
                 <Prompt>check the database settings</Prompt>

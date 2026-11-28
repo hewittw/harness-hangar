@@ -119,30 +119,30 @@ export default function Home() {
           <div className="relative grid items-center gap-6 lg:grid-cols-2 lg:gap-8">
             <div className="pointer-events-none absolute -left-24 top-1/2 h-[380px] w-[560px] -translate-y-1/2 rounded-full opacity-35 blur-[90px]" style={{ background: "var(--brand)" }} aria-hidden />
             <Terminal title="~/web-class — claude">
-              <span className="text-white/40">{"> "}</span>
+              <span className="text-white/55">{"> "}</span>
               <span className="text-white">/mcp__hangar__save-harness</span>
               {"\n\n"}
               <span className="text-white/50">{"⏺ "}</span>Collected AGENTS.md, 2 skills, 1 MCP server, settings.{"\n"}
               <span className="text-white/50">{"⏺ "}</span>Distilled 32 rules. Dropped 4 project paths.{"\n"}
               {"  "}
-              <span style={{ color: "var(--g1)" }}>Save as &quot;Web app&quot;?</span> <span className="text-white/40">(y/n)</span> y{"\n\n"}
+              <span style={{ color: "var(--g1)" }}>Save as &quot;Web app&quot;?</span> <span className="text-white/55">(y/n)</span> y{"\n\n"}
               <span className="text-white/50">{"⏺ "}</span>Leak scan: <span style={{ color: "#3dd68c" }}>0 secrets · 0 emails · 0 home paths</span>
               {"\n"}
               <span style={{ color: "var(--g3)" }}>Saved.</span> <span className="text-white/50">View it in My harnesses.</span>
             </Terminal>
             <Terminal title="~/new-project — claude">
-              <span className="text-white/40">{"> "}</span>
+              <span className="text-white/55">{"> "}</span>
               <span className="text-white">/mcp__hangar__install-harness</span> <span style={{ color: "var(--g1)" }}>&quot;Web app&quot;</span>
               {"\n\n"}
               <span className="text-white/50">{"⏺ "}</span>What is this folder for?{"\n"}
-              <span className="text-white/40">{"> "}</span>a dashboard for my lab&apos;s experiments{"\n\n"}
+              <span className="text-white/55">{"> "}</span>a dashboard for my lab&apos;s experiments{"\n\n"}
               <span className="text-white/50">{"⏺ "}</span>Writing 7 files…{"\n"}
               {"  "}
-              <span style={{ color: "var(--g2)" }}>✓</span> AGENTS.md <span className="text-white/35">32 rules</span>
+              <span style={{ color: "var(--g2)" }}>✓</span> AGENTS.md <span className="text-white/55">32 rules</span>
               {"\n  "}
-              <span style={{ color: "var(--g2)" }}>✓</span> .claude/settings.json <span className="text-white/35">4 deny</span>
+              <span style={{ color: "var(--g2)" }}>✓</span> .claude/settings.json <span className="text-white/55">4 deny</span>
               {"\n  "}
-              <span style={{ color: "var(--g2)" }}>✓</span> .mcp.json <span className="text-white/35">needs SUPABASE_PROJECT_REF</span>
+              <span style={{ color: "var(--g2)" }}>✓</span> .mcp.json <span className="text-white/55">needs SUPABASE_PROJECT_REF</span>
               {"\n\n"}
               <span style={{ color: "var(--g3)" }}>Launch complete.</span> <span className="text-white/50">Restart Claude Code to load it.</span>
             </Terminal>
@@ -245,7 +245,7 @@ function Terminal({ title, children }: { title: string; children: ReactNode }) {
         <i style={{ background: "#ff5f57" }} />
         <i style={{ background: "#febc2e" }} />
         <i style={{ background: "#28c840" }} />
-        <span className="ml-3 truncate font-[family-name:var(--font-code)] text-[12px] text-white/40">{title}</span>
+        <span className="ml-3 truncate font-[family-name:var(--font-code)] text-[12px] text-white/55">{title}</span>
       </div>
       <pre className="overflow-x-auto">{children}</pre>
     </div>
