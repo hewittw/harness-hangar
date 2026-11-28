@@ -4,8 +4,10 @@ import { auth } from "@clerk/nextjs/server";
 import { userDb } from "@/lib/server/user-db";
 import { listHarnesses } from "@/lib/server/store";
 import { addPartToHarness } from "@/lib/server/parts";
-import { getMarketplaceItem } from "@/lib/marketplace/providers";
+import { findMarketplaceItem, getMarketplaceItem } from "@/lib/marketplace/providers";
 import { MARKETPLACE_PICKS, MARKETPLACE_PICKS_DESCRIPTION, itemToPart } from "@/lib/marketplace/to-part";
+import { copyCommunityHarness } from "@/lib/server/community";
+import { plainSaveMessage } from "@/lib/parts";
 
 /**
  * Marketplace server actions. Hearts are written with the visitor's own Clerk session (RLS on
@@ -13,7 +15,9 @@ import { MARKETPLACE_PICKS, MARKETPLACE_PICKS_DESCRIPTION, itemToPart } from "@/
  */
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const known = (slug: unknown): slug is string => typeof slug === "string" && slug.length <= 100 && SLUG.test(slug) && !!getMarketplaceItem(slug);
+const wellFormed = (slug: unknown): slug is string => typeof slug === "string" && slug.length <= 100 && SLUG.test(slug);
+/** A catalog entry or a shared (community) harness. */
+const known = async (slug: unknown): Promise<boolean> => wellFormed(slug) && !!(await findMarketplaceItem(slug));
 
 /** The signed-in user's saved slugs, newest first. Signed out: an empty list (the page uses localStorage). */
 export async function getMarketplaceSaves(): Promise<string[]> {
@@ -33,7 +37,7 @@ export type SaveResult = { ok: true } | { ok: false; message: string };
 export async function setMarketplaceSave(slug: string, saved: boolean): Promise<SaveResult> {
   const { userId } = await auth();
   if (!userId) return { ok: false, message: "Sign in to keep your saves." };
-  if (!known(slug)) return { ok: false, message: "That item isn't in the Marketplace." };
+  if (!(await known(slug))) return { ok: false, message: "That item isn't in the Marketplace." };
   const { db } = await userDb();
   const { error } = saved
     ? await db.from("marketplace_saves").upsert({ item_slug: slug }, { onConflict: "user_id,item_slug", ignoreDuplicates: true })
@@ -50,7 +54,8 @@ export async function setMarketplaceSave(slug: string, saved: boolean): Promise<
 export async function importMarketplaceSaves(slugs: string[]): Promise<string[]> {
   const { userId } = await auth();
   if (!userId) return [];
-  const clean = [...new Set(Array.isArray(slugs) ? slugs : [])].filter(known).slice(0, 300);
+  const candidates = [...new Set(Array.isArray(slugs) ? slugs : [])].filter(wellFormed).slice(0, 300);
+  const clean = (await Promise.all(candidates.map(async (s) => ((await known(s)) ? s : null)))).filter((s): s is string => s !== null);
   if (clean.length) {
     const { db } = await userDb();
     const { error } = await db
@@ -100,4 +105,28 @@ export async function addMarketplaceItem(slug: string, target: { harnessId: stri
   // No revalidatePath: My harnesses renders per request anyway, and revalidating here would refresh the current
   // URL, which is /marketplace/<slug> while the item dialog is open, and swap the feed for the item's page.
   return { ok: true, ...r.value };
+}
+
+export type CopyResult = { ok: true; harnessId: string; harnessName: string } | { ok: false; message: string };
+
+/** "Copy to my harnesses": clone a shared harness into the signed-in user's account (scan, caps and rename apply). */
+export async function copySharedHarness(slug: string): Promise<CopyResult> {
+  const { userId } = await auth();
+  if (!userId) return { ok: false, message: "Sign in to copy this harness." };
+  if (!wellFormed(slug)) return { ok: false, message: "That harness isn't in the Marketplace." };
+  try {
+    const r = await copyCommunityHarness(userId, slug);
+    if (!r.ok) {
+      if (r.notFound) return { ok: false, message: "That harness isn't shared any more." };
+      // You can't fix someone else's harness, so don't ask you to (the scan may have got stricter since it was shared).
+      if (r.message.startsWith("Upload rejected: the leak scan")) {
+        return { ok: false, message: "This harness doesn't pass Hangar's leak scan any more, so it wasn't copied. Nothing was saved." };
+      }
+      return { ok: false, message: plainSaveMessage(r.message) };
+    }
+    return { ok: true, harnessId: r.id, harnessName: r.name };
+  } catch (e) {
+    console.error("copySharedHarness", e);
+    return { ok: false, message: "Hangar hit a database error. Nothing was saved. Try again in a minute." };
+  }
 }

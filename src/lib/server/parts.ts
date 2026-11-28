@@ -1,6 +1,6 @@
 import "server-only";
 import { admin } from "./admin";
-import { loadParts, saveHarness, type Result } from "./store";
+import { loadParts, saveHarness, type HarnessSource, type Result } from "./store";
 import { harnessInput, partInput, type PartInput, type PartKind } from "../harness";
 import { scanHarnessMeta, scanParts } from "../scan";
 import { planPartChange, plainFindings, plainSaveMessage, SCAN_FAILED_MESSAGE } from "../parts";
@@ -22,7 +22,7 @@ type HarnessRow = {
   id: string;
   name: string;
   description: string | null;
-  source: "upload" | "compose";
+  source: HarnessSource;
   composed_from: string[] | null;
 };
 
@@ -86,7 +86,7 @@ export async function addPartToHarness(
 async function save(
   userId: string,
   input: { name: string; description?: string; parts: PartInput[] },
-  opts: { replace: boolean; source: "upload" | "compose"; composedFrom: string[] },
+  opts: { replace: boolean; source: HarnessSource; composedFrom: string[] },
   created: boolean,
 ): Promise<AddPartResult> {
   // saveHarness runs the same scan; running it here first gives structured findings to show in plain words.

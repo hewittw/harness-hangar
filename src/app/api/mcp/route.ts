@@ -27,6 +27,7 @@ import { recordInstall } from "@/lib/server/installs";
 import { markUnreviewed } from "@/lib/server/review";
 import { ensureSeeded } from "@/lib/server/seed";
 import { rateLimitedBody, secondsUntilReset } from "@/lib/limits";
+import { registerMarketplaceTools } from "@/lib/server/marketplace-mcp";
 
 export const maxDuration = 60;
 
@@ -288,6 +289,9 @@ const buildHandler = (userId: string) =>
         return text(`Deleted harness "${name}" and all its parts.`);
       }),
     );
+
+    // search_marketplace and add_from_marketplace (#33).
+    registerMarketplaceTools(server, userId);
 
     server.registerPrompt(
       "save-harness",
