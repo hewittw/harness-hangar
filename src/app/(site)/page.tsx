@@ -34,10 +34,10 @@ export default function Home() {
             <span className="ds-pulse" aria-hidden />
             <span className="ds-label !text-ink-2">Your setup manager for Claude Code</span>
           </div>
-          <h1 className="ds-display mt-7 max-w-[12ch] !text-[clamp(44px,8.4vw,124px)]">
-            Your Claude setup,
+          <h1 className="ds-display mt-7 max-w-[16ch] !text-[clamp(30px,8.4vw,96px)]">
+            Your AI coding environment,
             <br />
-            <span className="ds-brand-text">in every project.</span>
+            <span className="ds-brand-text">everywhere.</span>
           </h1>
           <p className="ds-lead mt-7 max-w-[56ch] !text-[clamp(17px,1.8vw,21px)] !text-ink-2">
             Your whole Claude setup (rules, skills, MCP tools, permissions and hooks), saved once and installed into any new
@@ -52,7 +52,7 @@ export default function Home() {
                     Get started <Arrow />
                   </button>
                 </SignUpButton>
-                <a href="#how" className="ds-btn ds-btn-glass ds-btn-lg">
+                <a href="#plain-words" className="ds-btn ds-btn-glass ds-btn-lg">
                   How it works
                 </a>
                 <p className="mt-1 basis-full">
@@ -68,23 +68,6 @@ export default function Home() {
           </Suspense>
         </div>
 
-        <div className="relative z-10 border-t border-hairline">
-          <div className="ds-glass">
-            <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-6 px-5 sm:px-8 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-hairline">
-              {[
-                ["Commands per new project", "01"],
-                ["Passwords or keys stored", "00"],
-                ["Safety rules lost", "00"],
-                ["Price", "$0"],
-              ].map(([k, v]) => (
-                <div key={k} className="flex items-baseline justify-between gap-4 py-4 lg:px-6 lg:py-5 lg:first:pl-0 lg:last:pr-0">
-                  <span className="ds-label">{k}</span>
-                  <span className="ds-mono text-[14px] text-ink">{v}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
       </section>
 
       <main className="mx-auto max-w-[1240px] px-5 sm:px-8">

@@ -73,7 +73,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
             <Wordmark size="sm" />
             <div className="flex items-center gap-3">
               <span className="ds-pulse" aria-hidden />
-              <span className="ds-label">Hangar · your Claude setup, in every project</span>
+              <span className="ds-label">Hangar · your AI coding environment, everywhere</span>
             </div>
           </div>
           <nav aria-label="Footer">
