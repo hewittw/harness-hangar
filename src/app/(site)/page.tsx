@@ -52,7 +52,7 @@ export default function Home() {
                     Get started <Arrow />
                   </button>
                 </SignUpButton>
-                <a href="#how" className="ds-btn ds-btn-glass ds-btn-lg">
+                <a href="#plain-words" className="ds-btn ds-btn-glass ds-btn-lg">
                   How it works
                 </a>
                 <p className="mt-1 basis-full">
@@ -68,23 +68,6 @@ export default function Home() {
           </Suspense>
         </div>
 
-        <div className="relative z-10 border-t border-hairline">
-          <div className="ds-glass">
-            <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-6 px-5 sm:px-8 lg:grid-cols-4 lg:gap-x-0 lg:divide-x lg:divide-hairline">
-              {[
-                ["Commands per new project", "01"],
-                ["Passwords or keys stored", "00"],
-                ["Safety rules lost", "00"],
-                ["Price", "$0"],
-              ].map(([k, v]) => (
-                <div key={k} className="flex items-baseline justify-between gap-4 py-4 lg:px-6 lg:py-5 lg:first:pl-0 lg:last:pr-0">
-                  <span className="ds-label">{k}</span>
-                  <span className="ds-mono text-[14px] text-ink">{v}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
       </section>
 
       <main className="mx-auto max-w-[1240px] px-5 sm:px-8">

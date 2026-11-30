@@ -34,9 +34,11 @@ test.describe("signed out", () => {
     await expect(page.locator("header").getByRole("link", { name: /sign up|get started/i })).toHaveCount(0);
   });
 
-  test("home page: the stats strip and launch sequence use plain words", async ({ page }) => {
+  test("home page: no stats strip, and the launch sequence uses plain words", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("Safety rules lost")).toBeVisible();
+    await expect(page.getByText("Safety rules lost")).toHaveCount(0);
+    // "How it works" jumps to the plain-words section.
+    await expect(page.getByRole("link", { name: "How it works" })).toHaveAttribute("href", "#plain-words");
     await expect(page.getByText(/deny rules lost/i)).toHaveCount(0);
     // Slash commands stay in the terminal mockups, not the first sections.
     await expect(page.locator("section#how").getByText(/mcp__hangar/)).toHaveCount(0);
