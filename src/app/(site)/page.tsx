@@ -49,7 +49,7 @@ export default function Home() {
               <Show when="signed-out">
                 <SignUpButton mode="modal">
                   <button className="ds-btn ds-btn-brand ds-btn-lg">
-                    Get started free <Arrow />
+                    Get started <Arrow />
                   </button>
                 </SignUpButton>
                 <a href="#how" className="ds-btn ds-btn-glass ds-btn-lg">
@@ -206,7 +206,7 @@ export default function Home() {
                   <Show when="signed-out">
                     <SignUpButton mode="modal">
                       <button className="ds-btn ds-btn-brand ds-btn-lg">
-                        Get started free <Arrow />
+                        Get started <Arrow />
                       </button>
                     </SignUpButton>
                   </Show>
