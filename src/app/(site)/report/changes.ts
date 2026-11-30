@@ -59,7 +59,7 @@ export const CHANGE_GROUPS: ChangeGroup[] = [
       {
         title: "Demo is a short page, not a manual",
         before: "The Demo guide was a long manual written for graders.",
-        now: "Demo has a video slot at the top, then the point in 30 seconds (plain Claude next to Claude with your harness), three cards for Save, Combine and Install, one button to try it, and a short FAQ.",
+        now: "Demo has a video slot at the top, then “Stop rebuilding your agent’s environment” (plain Claude next to Claude with your harness), three cards for Save, Combine and Install, one button to try it, and a short FAQ.",
         issues: [24],
         prs: [42],
       },

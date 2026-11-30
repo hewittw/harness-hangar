@@ -80,7 +80,7 @@ test.describe("signed out", () => {
     const slot = page.getByRole("button", { name: /^Step 1:/ }).or(page.locator('iframe[src*="youtube-nocookie.com"], video'));
     await expect(slot.first()).toBeVisible();
     await expect(page.getByText(/coming soon/i)).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "The point, in 30 seconds" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Stop rebuilding your agent's environment" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Sign in to try it/ })).toBeVisible();
     // The long walkthrough starts collapsed.
     await expect(page.getByText("Advanced: use a token instead")).toBeHidden();

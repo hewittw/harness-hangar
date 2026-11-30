@@ -58,7 +58,7 @@ export default function DemoPage() {
           id="point"
           n="01"
           kicker="Why it exists"
-          title="The point, in 30 seconds"
+          title="Stop rebuilding your agent's environment"
           lede="Every new folder starts Claude Code from zero. Here is the same request in two brand-new folders."
         >
           <div className="relative grid gap-10 lg:grid-cols-2 lg:gap-8">
@@ -115,9 +115,9 @@ export default function DemoPage() {
               </Terminal>
             </Side>
           </div>
-          <p className="ds-h3 mt-12 text-center !text-[clamp(19px,2.2vw,26px)]">
-            Hangar is how you get from the <span className="hidden lg:inline">left to the right</span>
-            <span className="lg:hidden">first terminal to the second</span> in <span className="ds-brand-text font-bold">one command.</span>
+          <p className="ds-h3 mx-auto mt-12 max-w-[40ch] text-center !text-[clamp(19px,2.2vw,26px)]">
+            Build, share, and install <span className="ds-brand-text font-bold">complete agent environments</span> without manually
+            recreating their configurations.
           </p>
           <div className="mt-4 flex justify-center">
             <code className="ds-chip ds-mono max-w-full !whitespace-normal [overflow-wrap:anywhere]">{INSTALL}</code>
