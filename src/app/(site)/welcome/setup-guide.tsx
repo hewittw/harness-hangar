@@ -322,7 +322,7 @@ function Waiting({ what }: { what: string }) {
         <p className="flex items-center gap-3 text-[14.5px] text-ink-2">
           <span className="ds-pulse ml-1 shrink-0" aria-hidden />
           <span>
-            {what} <span className="text-ink-3">This turns green on its own.</span>
+            {what}
           </span>
         </p>
       )}
