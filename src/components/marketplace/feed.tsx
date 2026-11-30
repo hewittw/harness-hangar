@@ -80,9 +80,16 @@ export function MarketplaceFeed({
     abort.current = ctrl;
     setStatus(cursor ? "more" : "replacing");
     try {
-      const res = await fetch(apiUrl(q, cursor, savedRef.current), { signal: ctrl.signal });
+      // The Saved view's own counts only cover saved items, so the other chips get theirs from the same search
+      // without the Saved filter. Otherwise they'd all drop to the saved numbers (Skills 0, Harnesses 1, …).
+      const savedView = q.kind === "saved";
+      const [res, countsRes] = await Promise.all([
+        fetch(apiUrl(q, cursor, savedRef.current), { signal: ctrl.signal }),
+        savedView && !cursor ? fetch(apiUrl({ ...q, kind: null }, null, savedRef.current), { signal: ctrl.signal }) : null,
+      ]);
       if (!res.ok) throw new Error(String(res.status));
       const page = (await res.json()) as SearchPage;
+      const counts = countsRes?.ok ? ((await countsRes.json()) as SearchPage) : savedView ? null : page;
       if (id !== req.current) return;
       setItems((cur) => {
         if (!cursor) return page.items;
@@ -92,8 +99,10 @@ export function MarketplaceFeed({
       setPageStarts((cur) => (cursor ? [...cur, Number(cursor)] : [0]));
       setNextCursor(page.nextCursor);
       setTotal(page.total);
-      setKindCounts(page.kindCounts);
-      setCommunityCount(page.communityCount);
+      if (counts) {
+        setKindCounts(counts.kindCounts);
+        setCommunityCount(counts.communityCount);
+      }
       if (!cursor) setLoose(page.loose ?? false);
       setStatus("idle");
     } catch (e) {
