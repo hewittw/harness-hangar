@@ -34,10 +34,10 @@ export default function Home() {
             <span className="ds-pulse" aria-hidden />
             <span className="ds-label !text-ink-2">Your setup manager for Claude Code</span>
           </div>
-          <h1 className="ds-display mt-7 max-w-[12ch] !text-[clamp(44px,8.4vw,124px)]">
-            Your Claude setup,
+          <h1 className="ds-display mt-7 max-w-[16ch] !text-[clamp(30px,8.4vw,96px)]">
+            Your AI coding environment,
             <br />
-            <span className="ds-brand-text">in every project.</span>
+            <span className="ds-brand-text">everywhere.</span>
           </h1>
           <p className="ds-lead mt-7 max-w-[56ch] !text-[clamp(17px,1.8vw,21px)] !text-ink-2">
             Your whole Claude setup (rules, skills, MCP tools, permissions and hooks), saved once and installed into any new

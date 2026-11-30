@@ -38,7 +38,7 @@ export const CHANGE_GROUPS: ChangeGroup[] = [
       {
         title: "One Sign in button and a plain headline",
         before: "The top bar had “Get started” and “Sign in”, and they looked like the same button. The headline read “Launch your whole Claude.”",
-        now: "There is one Sign in button. New users find Sign up inside the sign-in window. The headline says what Hangar does: “Your Claude setup, in every project.”",
+        now: "There is one Sign in button. New users find Sign up inside the sign-in window. The headline says what Hangar does: “Your AI coding environment, everywhere.”",
         issues: [],
         prs: [21],
       },
@@ -101,7 +101,7 @@ export const CHANGE_GROUPS: ChangeGroup[] = [
       {
         title: "Demo opens on a walkthrough, not an empty box",
         before: "The Demo page opened on a box that said “Demo video coming soon”.",
-        now: "Until the real video is in, the box plays a short (about 11-second) animated walkthrough: pick a harness, paste one line into Claude Code, and the project gets your setup. It has Pause and step buttons, and still frames for reduced motion.",
+        now: "Until the real video is in, the box plays a short (about 16-second) animated walkthrough: pick a harness, paste one line into Claude Code, and the project gets your setup. It has Pause and step buttons, and still frames for reduced motion.",
         issues: [61],
         prs: [68],
       },

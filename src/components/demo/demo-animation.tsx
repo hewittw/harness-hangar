@@ -5,7 +5,7 @@ import { installCommand } from "@/lib/install-command";
 import "./demo-animation.css";
 
 /**
- * The top of /demo until a real video is set in src/lib/demo-video.ts: a ~11-second looping walkthrough
+ * The top of /demo until a real video is set in src/lib/demo-video.ts: a ~16-second looping walkthrough
  * drawn in the design system. Pick a harness on the site, paste one line into Claude Code, and the
  * project gets its rules, skills and tools.
  *
@@ -18,9 +18,9 @@ const HARNESS = "Product engineer";
 const COMMAND = installCommand(HARNESS);
 
 const STEPS = [
-  { short: "Pick", title: "Pick a harness on Hangar", text: "Your saved setups are under My harnesses. Copy the install line.", ms: 3600 },
-  { short: "Paste", title: "Paste one line into Claude Code", text: "Open Claude Code in a new, empty folder and paste it.", ms: 3200 },
-  { short: "Done", title: "The project gets your rules, skills and tools", text: "Plus your safety settings. Nothing to set up by hand.", ms: 4400 },
+  { short: "Pick", title: "Pick a harness on Hangar", text: "Your saved setups are under My harnesses. Copy the install line.", ms: 5200 },
+  { short: "Paste", title: "Paste one line into Claude Code", text: "Open Claude Code in a new, empty folder and paste it.", ms: 4800 },
+  { short: "Done", title: "The project gets your rules, skills and tools", text: "Plus your safety settings. Nothing to set up by hand.", ms: 6200 },
 ] as const;
 
 const FILES = [
