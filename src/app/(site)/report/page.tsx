@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ProsePage, ProseSection } from "@/components/prose/prose";
 import { CHANGE_GROUPS, IN_REVIEW_PRS, NOT_DONE, changeStatus, type Change } from "./changes";
+import { FocusSection, SecuritySection } from "./focus-and-security";
+import { FRESH_REVIEW } from "./fresh-review";
 
 // One report for everyone curious how Hangar was made (it replaces the old About and Process pages, which redirect
 // here). Linked from the footer, not the top nav. The "What changed" list lives in ./changes.ts.
@@ -119,11 +121,14 @@ export default function ReportPage() {
           Project <span className="ds-brand-text">report</span>
         </>
       }
-      lede="What Hangar is, how it was built, what testing and grading showed us, our plan for what comes next, and what changed for the final version."
+      lede="How Hangar meets each area of focus, its security pass, what Hangar is, how it was built, what testing and grading showed us, our plan for what comes next, and what changed for the final version."
       actions={
         <>
           <a href="#what-changed" className="ds-btn ds-btn-brand ds-btn-lg">
             What changed for the final ↓
+          </a>
+          <a href="#security" className="ds-btn ds-btn-glass ds-btn-lg">
+            Security pass ↓
           </a>
           <a href={REPO} className="ds-btn ds-btn-glass ds-btn-lg" target="_blank" rel="noreferrer">
             GitHub repo <span aria-hidden>↗</span>
@@ -132,7 +137,9 @@ export default function ReportPage() {
         </>
       }
     >
-      <ProseSection n="01" title="What Hangar is">
+      <FocusSection n="01" />
+
+      <ProseSection n="02" title="What Hangar is">
         <p>
           A <b>harness</b> is your whole Claude Code setup: the rules, skills, tools and safety settings that make Claude work
           your way. In files, that means the instructions in <code>CLAUDE.md</code>, memory notes, skills, MCP servers,
@@ -149,7 +156,7 @@ export default function ReportPage() {
         </p>
       </ProseSection>
 
-      <ProseSection n="02" title="What works">
+      <ProseSection n="03" title="What works">
         <p>
           <b>Installing a harness is the core.</b> Every account starts with four ready-made basics (Product engineer, Landing
           page studio, Family calendar &amp; school and Research papers), and five optional starter packs add more for builders,
@@ -180,7 +187,7 @@ export default function ReportPage() {
         </p>
       </ProseSection>
 
-      <ProseSection n="03" title="How it was built">
+      <ProseSection n="04" title="How it was built">
         <h3 className="ds-h3 text-ink">Stack</h3>
         <p>
           Next.js 16 (App Router, Cache Components) with Tailwind 4, Clerk for sign-in and OAuth, Supabase (Postgres) for
@@ -248,7 +255,7 @@ export default function ReportPage() {
         </ol>
       </ProseSection>
 
-      <ProseSection n="04" title="What we saw in testing">
+      <ProseSection n="05" title="What we saw in testing">
         <p>
           This comes from watching people actually use v1: where they got stuck, what confused them, and what they asked for.
         </p>
@@ -293,7 +300,7 @@ export default function ReportPage() {
         </ul>
       </ProseSection>
 
-      <ProseSection n="05" id="v2-plan" title="Plan for v2">
+      <ProseSection n="06" id="v2-plan" title="Plan for v2">
         <p>
           Each item answers something we saw in testing or heard in grading. Everything under Fix first and Add next shipped
           in the final; the links go to the issue for each.
@@ -357,7 +364,7 @@ export default function ReportPage() {
         </ul>
       </ProseSection>
 
-      <ProseSection n="06" title="Grader feedback on v1 (2026-11)">
+      <ProseSection n="07" title="Grader feedback on v1 (2026-11)">
         <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-accent">
           <li>
             <b>The design, colors and fonts were praised.</b>
@@ -394,7 +401,7 @@ export default function ReportPage() {
         </p>
       </ProseSection>
 
-      <ProseSection n="07" id="what-changed" title="What changed for the final">
+      <ProseSection n="08" id="what-changed" title="What changed for the final">
         <p>
           One item per issue in the{" "}
           <Ext href={MILESTONE}>Final (Dec 1) milestone</Ext>. Each says what you saw before and what is different now, and
@@ -422,7 +429,9 @@ export default function ReportPage() {
         </div>
       </ProseSection>
 
-      <ProseSection n="08" id="how-final-was-built" title="How the final was built">
+      <SecuritySection n="09" fresh={FRESH_REVIEW} />
+
+      <ProseSection n="10" id="how-final-was-built" title="How the final was built">
         <p>
           The final was built from GitHub issues by a team of Claude Code agents, each with one job. All the work is in
           the <Ext href={MILESTONE}>Final (Dec 1) milestone</Ext>.
@@ -468,7 +477,7 @@ export default function ReportPage() {
         </p>
       </ProseSection>
 
-      <ProseSection n="09" id="demo-video" title="Demo video">
+      <ProseSection n="11" id="demo-video" title="Demo video">
         <p>
           The demo is embedded at the top of the <Link href="/demo" className={linkClass}>Demo page</Link>. The real video is
           on its way. Until then, the same spot plays a short animated walkthrough: pick a harness, paste one line into
