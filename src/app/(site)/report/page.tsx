@@ -123,11 +123,11 @@ export default function ReportPage() {
           Project <span className="ds-brand-text">report</span>
         </>
       }
-      lede="What Hangar is, how we built it, its security review and how it turned out. Below that, the full story of version 1 and version 2."
+      lede="What Hangar is, our area of focus and how we built it, its security review and how it turned out. Below that, the full story of version 1 and version 2."
       actions={
         <>
-          <a href="#how-we-built-it" className="ds-btn ds-btn-brand ds-btn-lg">
-            How we built it ↓
+          <a href="#area-of-focus" className="ds-btn ds-btn-brand ds-btn-lg">
+            Area of focus ↓
           </a>
           <a href="#v1" className="ds-btn ds-btn-glass ds-btn-lg">
             Version 1 ↓
@@ -187,7 +187,7 @@ export default function ReportPage() {
         </p>
       </ProseSection>
 
-      <TechSection n="02" systemsExtra={<><PipelineDetails /><SourcesDetails /></>} />
+      <TechSection n="02" systemsSoftware={<SourcesDetails />} systemsDev={<PipelineDetails />} />
 
       <SecuritySection n="03" fresh={FRESH_REVIEW} />
 

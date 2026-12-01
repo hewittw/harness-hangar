@@ -34,22 +34,35 @@ function Area({ id, name, depth, summary, children }: { id: string; name: string
   );
 }
 
+/** A labeled split inside the Systems card; the second one draws a dividing line above it. */
+function SystemsPart({ n, title, note, divider }: { n: string; title: string; note: string; divider?: boolean }) {
+  return (
+    <div className={divider ? "mt-5 border-t border-hairline-2 pt-5" : "mt-1"}>
+      <span className="ds-label !text-accent">Part {n}</span>
+      <p className="mt-1 text-[17px] font-semibold text-ink">{title}</p>
+      <p className="text-[15px]">{note}</p>
+    </div>
+  );
+}
+
 const bullets = "flex list-disc flex-col gap-2 pl-5 marker:text-accent";
 const steps = "flex list-decimal flex-col gap-3 pl-5 marker:font-semibold marker:text-accent";
 const sub = "!mt-3 text-[16px] font-semibold text-ink";
 
 /**
- * "How we built it": the technologies, organized by the course's four areas of focus. Holistic Journey and Systems
- * go deepest; Design and AI are covered too. `systemsExtra` is the pipeline (CI, deploys, migrations, tests) and the
- * Marketplace data, rendered inside the Systems card.
+ * "Area of focus": the technologies, organized by the course's four areas of focus. Holistic Journey and Systems
+ * go deepest; Design and AI are covered too. The Systems card is split in two: the software's own systems
+ * (`systemsSoftware`, e.g. the Marketplace data) and the development systems we built (`systemsDev`: CI, deploys,
+ * migrations, tests).
  */
-export function TechSection({ n, systemsExtra }: { n: string; systemsExtra: ReactNode }) {
+export function TechSection({ n, systemsSoftware, systemsDev }: { n: string; systemsSoftware: ReactNode; systemsDev: ReactNode }) {
   return (
-    <ProseSection n={n} id="how-we-built-it" title="How we built it">
+    <ProseSection n={n} id="area-of-focus" title="Area of focus: Holistic Journey">
       <p>
-        The course grades a project on four areas: <b>Holistic Journey</b>, <b>Systems</b>, <b>Design</b> and <b>AI</b>.
-        Hangar goes deepest on the first two, one person&apos;s whole path working on the live site and the architecture
-        behind it, and it covers the other two as well. Below is how we did each, and which technologies did the work.
+        Our area of focus is <b>Holistic Journey</b>: one new person&apos;s path from start to finish, with every step
+        working on the live site, touching most of the course&apos;s topics. We went especially deep on <b>Systems</b>,
+        the architecture that makes that path work and the pipeline we built to ship it, and we cover <b>Design</b> and{" "}
+        <b>AI</b> as well. Below is how we did each, and which technologies did the work.
       </p>
       <p>
         <b>Stack:</b> Next.js 16 (App Router, Cache Components) and Tailwind 4 on Vercel; Clerk for sign-in and as the
@@ -122,6 +135,7 @@ export function TechSection({ n, systemsExtra }: { n: string; systemsExtra: Reac
           depth="Main focus"
           summary="Under the pages: a data model whose rules live in the database, an MCP server as the main way in, four outside services, and the pipeline that tests and ships every change."
         >
+          <SystemsPart n="1" title="The software's own systems" note="What runs when someone uses Hangar." />
           <h4 className={sub}>Architecture</h4>
           <ul className={bullets}>
             <li>
@@ -158,7 +172,14 @@ export function TechSection({ n, systemsExtra }: { n: string; systemsExtra: Reac
               never less safe than what it came from, and same-named parts make you choose.
             </li>
           </ul>
-          {systemsExtra}
+          {systemsSoftware}
+          <SystemsPart
+            n="2"
+            title="The development systems we built"
+            note="The CI/CD pipeline and the checks that let a team of agents ship to a live site safely."
+            divider
+          />
+          {systemsDev}
         </Area>
 
         <Area
