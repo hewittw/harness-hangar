@@ -9,6 +9,23 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "github.com", pathname: "/*.png", search: "" }],
   },
+  // Security headers on every response. No other site may frame Hangar (stops clickjacking on Share, Revoke and
+  // Delete); browsers must not guess content types; other sites get only our origin as the referrer.
+  // A full Content-Security-Policy is left for later: Clerk's scripts and frames need a careful allowlist.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   // About and the process notes were merged into one Project report for the final version.
   async redirects() {
     return [
