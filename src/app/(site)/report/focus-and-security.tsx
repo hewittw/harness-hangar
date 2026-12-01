@@ -237,7 +237,7 @@ export function SecuritySection({ n, fresh }: { n: string; fresh: ReactNode }) {
         <Check item="Every route that reads or changes someone's data checks who's signed in" result="Yes">
           The MCP server accepts only a valid OAuth sign-in (signature, expiry, and that it was issued for Hangar&apos;s
           server) or an active personal token, and otherwise answers 401. The AI guide route answers 401 when signed out.
-          All 19 server actions (the website's buttons and forms) check the signed-in user first. The only public routes are the Marketplace
+          All 19 server actions (the website&apos;s buttons and forms) check the signed-in user first. The only public routes are the Marketplace
           search (public catalog data only) and the OAuth discovery files.
         </Check>
         <Check item="Every Supabase table has a grant and row-level security" result="All 8 tables">
@@ -248,7 +248,8 @@ export function SecuritySection({ n, fresh }: { n: string; fresh: ReactNode }) {
         </Check>
         <Check item="Keys stay out of the repository, and agents can't read .env files" result="Yes">
           The only env file in git is <code>.env.example</code>, with names and no values. Keys live in Vercel. The project
-          settings deny agents <code>Read</code> on <code>.env</code> and <code>.env.*</code> in every folder. Personal
+          settings deny agents <code>Read</code> on <code>.env</code> and <code>.env.*</code> in every folder, and{" "}
+          <code>cat</code> on them in the shell. Personal
           tokens are stored only as hashes, and a leak scan rejects any upload that looks like a key, token, email or home
           folder path.
         </Check>
