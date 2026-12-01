@@ -3,8 +3,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ProsePage, ProseSection } from "@/components/prose/prose";
 import { CHANGE_GROUPS, IN_REVIEW_PRS, NOT_DONE, changeStatus, type Change } from "./changes";
-import { FocusSection, SecuritySection } from "./focus-and-security";
-import { PipelineDetails, SourcesSection } from "./build-process";
+import { SecuritySection, TechSection } from "./focus-and-security";
+import { AgentDetails, PipelineDetails, SourcesDetails } from "./build-process";
+import { OutcomeSection, PartBreak } from "./outcome";
 import { FRESH_REVIEW } from "./fresh-review";
 
 // One report for everyone curious how Hangar was made (it replaces the old About and Process pages, which redirect
@@ -122,14 +123,17 @@ export default function ReportPage() {
           Project <span className="ds-brand-text">report</span>
         </>
       }
-      lede="How Hangar meets each area of focus, how we built and shipped it, its security pass, what Hangar is, its stack, what testing and grading showed us, our plan for what comes next, and what changed for the final version."
+      lede="What Hangar is, how we built it, its security review and how it turned out. Below that, the full story of version 1 and version 2."
       actions={
         <>
-          <a href="#what-changed" className="ds-btn ds-btn-brand ds-btn-lg">
-            What changed for the final ↓
+          <a href="#how-we-built-it" className="ds-btn ds-btn-brand ds-btn-lg">
+            How we built it ↓
           </a>
-          <a href="#security" className="ds-btn ds-btn-glass ds-btn-lg">
-            Security pass ↓
+          <a href="#v1" className="ds-btn ds-btn-glass ds-btn-lg">
+            Version 1 ↓
+          </a>
+          <a href="#v2" className="ds-btn ds-btn-glass ds-btn-lg">
+            Version 2 ↓
           </a>
           <a href={REPO} className="ds-btn ds-btn-glass ds-btn-lg" target="_blank" rel="noreferrer">
             GitHub repo <span aria-hidden>↗</span>
@@ -138,58 +142,7 @@ export default function ReportPage() {
         </>
       }
     >
-      <FocusSection n="01" />
-
-      <ProseSection n="02" id="how-final-was-built" title="How we built it: GitHub, CI, deploys and the agent team">
-        <p>
-          The final was built from GitHub issues by a team of Claude Code agents, each with one job. All the work is in
-          the <Ext href={MILESTONE}>Final (Dec 1) milestone</Ext>.
-        </p>
-        <ol className="flex list-decimal flex-col gap-2 pl-5 marker:font-semibold marker:text-accent">
-          <li>
-            <b>A dev lead wrote the issues.</b> It turned the TA&apos;s feedback and the v2 plan into one GitHub issue per
-            change, each with clear steps and checks.
-          </li>
-          <li>
-            <b>Dev workers built them in parallel.</b> Each worker agent took one issue in its own git worktree and its own
-            dev server port, so workers could build at the same time without getting in each other&apos;s way. Each opened a pull request into a long-lived{" "}
-            <code>prod</code> branch.
-          </li>
-          <li>
-            <b>Separate verifiers reviewed every pull request.</b> A read-only verifier agent that never saw the
-            worker&apos;s notes checked each one in a real browser on phone and desktop. It posted APPROVE or CHANGES with a
-            numbered list of problems, and swapped the label. The worker fixed the list, and the fix was checked again before merging.
-          </li>
-          <li>
-            <b>Merged only when green.</b> Pull requests were squash-merged into <code>prod</code> after CI passed (lint,
-            types, unit tests, build). <code>main</code> stayed the live v1 the whole time, until <code>prod</code> was
-            promoted on Nov 29. The tag <Ext href={`${REPO}/tree/pre-final`}><code className="!text-accent">pre-final</code></Ext> marks the last
-            v1 commit on <code>main</code>, so we can roll back in one step.
-          </li>
-          <li>
-            <b>Wave 4 checked the whole thing.</b> A security review of everything new, a fresh-eyes test where an agent
-            played a first-time visitor, and end-to-end tests for the new flows. Each problem they found became a new issue
-            and went through the same loop.
-          </li>
-        </ol>
-        <p>
-          <b>In numbers</b> (as of Nov 28): {ISSUE_COUNT} issues and {PR_COUNT} pull requests into <code>prod</code>
-          {IN_REVIEW_PRS.size === 0
-            ? " (this report's own pull request is the last of them)"
-            : `, of which ${PR_COUNT - IN_REVIEW_PRS.size} are merged and ${IN_REVIEW_PRS.size} ${IN_REVIEW_PRS.size === 1 ? "is" : "are"} in review`}
-          . Verifiers asked for
-          changes {CHANGES_ROUNDS} times, on {PRS_WITH_CHANGES} of the pull requests. Every pull request was marked verified
-          before it merged, except <Ext href={`${REPO}/pull/21`}>#21</Ext>, the first header fix, which came before this process started.
-          Most fixes were re-checked by an independent verifier, with two exceptions. On{" "}
-          <Ext href={`${REPO}/pull/45`}>#45</Ext>, the fix was merged without a posted re-check after its CHANGES round. On{" "}
-          <Ext href={`${REPO}/pull/59`}>#59</Ext>, the dev lead re-checked the small fix instead of a fresh verifier.
-          {" "}After that, the owner&apos;s last-day tweaks and fixes (<Ext href={`${REPO}/pull/71`}>#71</Ext> to{" "}
-          <Ext href={`${REPO}/pull/75`}>#75</Ext>) went in through the same pull requests and CI, checked by the dev lead.
-        </p>
-        <PipelineDetails />
-      </ProseSection>
-
-      <ProseSection n="03" title="What Hangar is">
+      <ProseSection n="01" id="about" title="About Hangar">
         <p>
           A <b>harness</b> is your whole Claude Code setup: the rules, skills, tools and safety settings that make Claude work
           your way. In files, that means the instructions in <code>CLAUDE.md</code>, memory notes, skills, MCP servers,
@@ -204,9 +157,6 @@ export default function ReportPage() {
           Hangar makes a harness portable. It keeps all your harnesses in one place, lets you combine parts of several into a
           new one, and installs any of them into a fresh folder with one command.
         </p>
-      </ProseSection>
-
-      <ProseSection n="04" title="What works">
         <p>
           <b>Installing a harness is the core.</b> Every account starts with four ready-made basics (Product engineer, Landing
           page studio, Family calendar &amp; school and Research papers), and five optional starter packs add more for builders,
@@ -233,49 +183,19 @@ export default function ReportPage() {
           real skills, tools and setups plus harnesses other people shared. You can{" "}
           <Link href="/skills/new" className={linkClass}>write a skill</Link> in three fields, review what a save collected,
           and share a harness with a link. An AI guide can build a harness from a description once the server has an
-          Anthropic key. The full list is in <a href="#what-changed" className={linkClass}>What changed for the final</a>.
+          Anthropic key. Every part of the site, with links, is in <a href="#how-it-turned-out" className={linkClass}>How it turned out</a>.
         </p>
       </ProseSection>
 
-      <SourcesSection n="05" />
+      <TechSection n="02" systemsExtra={<><PipelineDetails /><SourcesDetails /></>} />
 
-      <ProseSection n="06" title="Stack and architecture">
-        <h3 className="ds-h3 text-ink">Stack</h3>
-        <p>
-          Next.js 16 (App Router, Cache Components) with Tailwind 4, Clerk for sign-in and OAuth, Supabase (Postgres) for
-          data, hosted on Vercel. The MCP server uses <code>mcp-handler</code> and the MCP SDK, input is validated with zod,
-          the AI guide uses the Anthropic SDK, unit tests run on vitest and browser tests on Playwright. The code is on{" "}
-          <Ext href={REPO}>GitHub</Ext>.
-        </p>
+      <SecuritySection n="03" fresh={FRESH_REVIEW} />
 
-        <h3 className="ds-h3 !mt-2 text-ink">Architecture</h3>
-        <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-accent">
-          <li>
-            <b>The MCP server at <code>/api/mcp</code> is the main interface.</b> Claude Code connects by signing in through
-            the browser (OAuth, with Clerk as the sign-in server). A personal token still works as a fallback. Claude can list,
-            get, save, combine, rename and delete harnesses, search the Marketplace, add from it, and record an install.
-            Installing writes nothing on the server: Claude gets a file tree back and writes the files locally.
-          </li>
-          <li>
-            <b>The website is the dashboard</b>: get set up, browse and review your harnesses, combine them, write skills, shop
-            the Marketplace and share a harness.
-          </li>
-          <li>
-            <b>Supabase with row-level security</b> on every table, so no account can read another&apos;s harnesses. Shared
-            harnesses are readable by anyone, but only their public-safe columns. Tokens are stored only as hashes, and rate
-            limits and a storage cap live in the database.
-          </li>
-          <li>
-            <b>A leak scan</b> (<code>src/lib/scan.ts</code>) checks every upload, every hand-written skill and every harness
-            again right before it is shared.
-          </li>
-          <li>
-            <b>The AI guide</b> (<code>/api/guide</code>) is optional. It can read your harnesses and the Marketplace and
-            propose a harness or a skill, but it has no tools that write. It is off unless the server has an Anthropic key.
-          </li>
-        </ul>
+      <OutcomeSection n="04" />
 
-        <h3 className="ds-h3 !mt-2 text-ink">Process for v1</h3>
+      <PartBreak id="v1" label="Version 1" title="Version 1: the first release" lede="How v1 was built, what we saw when people tested it, what the grader said, and the plan that came out of it." />
+
+      <ProseSection n="05" id="v1-built" title="How v1 was built">
         <ol className="flex list-decimal flex-col gap-2 pl-5 marker:font-semibold marker:text-accent">
           <li>
             <b>Proposal.</b> v1 would be a personal harness collection with combine and install, MCP first. A public
@@ -307,7 +227,7 @@ export default function ReportPage() {
         </ol>
       </ProseSection>
 
-      <ProseSection n="07" title="What we saw in testing">
+      <ProseSection n="06" title="What we saw in testing">
         <p>
           This comes from watching people actually use v1: where they got stuck, what confused them, and what they asked for.
         </p>
@@ -350,6 +270,43 @@ export default function ReportPage() {
             view.
           </li>
         </ul>
+      </ProseSection>
+
+      <ProseSection n="07" title="Grader feedback on v1 (2026-11)">
+        <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-accent">
+          <li>
+            <b>The design, colors and fonts were praised.</b>
+          </li>
+          <li>
+            <b>Signing up dropped them on a page with a different top bar.</b>
+          </li>
+          <li>
+            <b>&ldquo;Get started&rdquo; and &ldquo;Sign in&rdquo; looked like the same button.</b>
+          </li>
+          <li>
+            <b>The Demo guide was long.</b> The site itself should show the next step on screen instead; a short video was
+            suggested.
+          </li>
+          <li>
+            <b>About read like homework</b> rather than a product page.
+          </li>
+          <li>
+            <b>&ldquo;Library&rdquo; was unclear</b> as a name.
+          </li>
+          <li>
+            <b>Too many options with no obvious next step.</b>
+          </li>
+          <li>
+            <b>A typical person wouldn&apos;t know what a &ldquo;harness&rdquo; is.</b>
+          </li>
+          <li>
+            <b>Think about the new-user experience and the value proposition.</b> The example was Google: one obvious thing to
+            do.
+          </li>
+        </ul>
+        <p>
+          Each point has an answer under <a href="#ta-fixes" className={linkClass}>TA feedback fixes</a> in the next section.
+        </p>
       </ProseSection>
 
       <ProseSection n="08" id="v2-plan" title="Plan for v2">
@@ -416,44 +373,9 @@ export default function ReportPage() {
         </ul>
       </ProseSection>
 
-      <ProseSection n="09" title="Grader feedback on v1 (2026-11)">
-        <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-accent">
-          <li>
-            <b>The design, colors and fonts were praised.</b>
-          </li>
-          <li>
-            <b>Signing up dropped them on a page with a different top bar.</b>
-          </li>
-          <li>
-            <b>&ldquo;Get started&rdquo; and &ldquo;Sign in&rdquo; looked like the same button.</b>
-          </li>
-          <li>
-            <b>The Demo guide was long.</b> The site itself should show the next step on screen instead; a short video was
-            suggested.
-          </li>
-          <li>
-            <b>About read like homework</b> rather than a product page.
-          </li>
-          <li>
-            <b>&ldquo;Library&rdquo; was unclear</b> as a name.
-          </li>
-          <li>
-            <b>Too many options with no obvious next step.</b>
-          </li>
-          <li>
-            <b>A typical person wouldn&apos;t know what a &ldquo;harness&rdquo; is.</b>
-          </li>
-          <li>
-            <b>Think about the new-user experience and the value proposition.</b> The example was Google: one obvious thing to
-            do.
-          </li>
-        </ul>
-        <p>
-          Each point has an answer under <a href="#ta-fixes" className={linkClass}>TA feedback fixes</a> in the next section.
-        </p>
-      </ProseSection>
+      <PartBreak id="v2" label="Version 2" title="Version 2: the final" lede="What changed since v1 and why, how the final was built, and the demo." />
 
-      <ProseSection n="10" id="what-changed" title="What changed for the final">
+      <ProseSection n="09" id="what-changed" title="What changed for the final">
         <p>
           One item per issue in the{" "}
           <Ext href={MILESTONE}>Final (Dec 1) milestone</Ext>. Each says what you saw before and what is different now, and
@@ -481,10 +403,56 @@ export default function ReportPage() {
         </div>
       </ProseSection>
 
-      <SecuritySection n="11" fresh={FRESH_REVIEW} />
+      <ProseSection n="10" id="how-final-was-built" title="How the final was built">
+        <p>
+          The final was built from GitHub issues by a team of Claude Code agents, each with one job. All the work is in
+          the <Ext href={MILESTONE}>Final (Dec 1) milestone</Ext>.
+        </p>
+        <ol className="flex list-decimal flex-col gap-2 pl-5 marker:font-semibold marker:text-accent">
+          <li>
+            <b>A dev lead wrote the issues.</b> It turned the TA&apos;s feedback and the v2 plan into one GitHub issue per
+            change, each with clear steps and checks.
+          </li>
+          <li>
+            <b>Dev workers built them in parallel.</b> Each worker agent took one issue in its own git worktree and its own
+            dev server port, so workers could build at the same time without getting in each other&apos;s way. Each opened a pull request into a long-lived{" "}
+            <code>prod</code> branch.
+          </li>
+          <li>
+            <b>Separate verifiers reviewed every pull request.</b> A read-only verifier agent that never saw the
+            worker&apos;s notes checked each one in a real browser on phone and desktop. It posted APPROVE or CHANGES with a
+            numbered list of problems, and swapped the label. The worker fixed the list, and the fix was checked again before merging.
+          </li>
+          <li>
+            <b>Merged only when green.</b> Pull requests were squash-merged into <code>prod</code> after CI passed (lint,
+            types, unit tests, build). <code>main</code> stayed the live v1 the whole time, until <code>prod</code> was
+            promoted on Nov 29. The tag <Ext href={`${REPO}/tree/pre-final`}><code className="!text-accent">pre-final</code></Ext> marks the last
+            v1 commit on <code>main</code>, so we can roll back in one step.
+          </li>
+          <li>
+            <b>Wave 4 checked the whole thing.</b> A security review of everything new, a fresh-eyes test where an agent
+            played a first-time visitor, and end-to-end tests for the new flows. Each problem they found became a new issue
+            and went through the same loop.
+          </li>
+        </ol>
+        <p>
+          <b>In numbers</b> (as of Nov 28): {ISSUE_COUNT} issues and {PR_COUNT} pull requests into <code>prod</code>
+          {IN_REVIEW_PRS.size === 0
+            ? " (this report's own pull request is the last of them)"
+            : `, of which ${PR_COUNT - IN_REVIEW_PRS.size} are merged and ${IN_REVIEW_PRS.size} ${IN_REVIEW_PRS.size === 1 ? "is" : "are"} in review`}
+          . Verifiers asked for
+          changes {CHANGES_ROUNDS} times, on {PRS_WITH_CHANGES} of the pull requests. Every pull request was marked verified
+          before it merged, except <Ext href={`${REPO}/pull/21`}>#21</Ext>, the first header fix, which came before this process started.
+          Most fixes were re-checked by an independent verifier, with two exceptions. On{" "}
+          <Ext href={`${REPO}/pull/45`}>#45</Ext>, the fix was merged without a posted re-check after its CHANGES round. On{" "}
+          <Ext href={`${REPO}/pull/59`}>#59</Ext>, the dev lead re-checked the small fix instead of a fresh verifier.
+          {" "}After that, the owner&apos;s last-day tweaks and fixes (<Ext href={`${REPO}/pull/71`}>#71</Ext> to{" "}
+          <Ext href={`${REPO}/pull/75`}>#75</Ext>) went in through the same pull requests and CI, checked by the dev lead.
+        </p>
+        <AgentDetails />
+      </ProseSection>
 
-
-      <ProseSection n="12" id="demo-video" title="Demo video">
+      <ProseSection n="11" id="demo-video" title="Demo video">
         <p>
           The demo is embedded at the top of the <Link href="/demo" className={linkClass}>Demo page</Link>. The real video is
           on its way. Until then, the same spot plays a short animated walkthrough: pick a harness, paste one line into

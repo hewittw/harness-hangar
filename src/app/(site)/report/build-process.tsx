@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { ProseSection } from "@/components/prose/prose";
 
 // The engineering pipeline (GitHub Actions, branch rules, deploys, database changes, tests) and where the Marketplace
 // content comes from. Facts checked against the repo, GitHub and the catalog on 2026-11-30.
@@ -18,11 +17,11 @@ function Ext({ href, children }: { href: string; children: ReactNode }) {
 
 const list = "flex list-disc flex-col gap-2 pl-5 marker:text-accent";
 
-/** Extra subsections for "How the final was built": the pipeline under the agent team. */
+/** Inside the Systems card: CI and branch rules, deploys, database changes and tests. */
 export function PipelineDetails() {
   return (
     <>
-      <h3 className="ds-h3 !mt-4 text-ink">GitHub Actions and branch rules</h3>
+      <h4 className="!mt-3 text-[16px] font-semibold text-ink">GitHub Actions and branch rules</h4>
       <ul className={list}>
         <li>
           <b>One CI job, <code>check</code></b> (<Ext href={`${REPO}/blob/main/.github/workflows/check.yml`}>check.yml</Ext>),
@@ -42,7 +41,7 @@ export function PipelineDetails() {
         </li>
       </ul>
 
-      <h3 className="ds-h3 !mt-4 text-ink">Branches and deploys</h3>
+      <h4 className="!mt-3 text-[16px] font-semibold text-ink">Branches and deploys</h4>
       <ul className={list}>
         <li>
           <b>Two long-lived branches.</b> <code>main</code> is what&apos;s live. All final work went into <code>prod</code>{" "}
@@ -68,7 +67,7 @@ export function PipelineDetails() {
         </li>
       </ul>
 
-      <h3 className="ds-h3 !mt-4 text-ink">Database changes on a live database</h3>
+      <h4 className="!mt-3 text-[16px] font-semibold text-ink">Database changes on a live database</h4>
       <ul className={list}>
         <li>
           <b>Every change is a migration file in the repo</b> (<code>supabase/migrations/</code>), applied to Supabase
@@ -89,7 +88,7 @@ export function PipelineDetails() {
         </li>
       </ul>
 
-      <h3 className="ds-h3 !mt-4 text-ink">Tests</h3>
+      <h4 className="!mt-3 text-[16px] font-semibold text-ink">Tests</h4>
       <ul className={list}>
         <li>
           <b>819 unit tests</b> (vitest) for the shared logic: the leak scan, combining harnesses, install commands, the
@@ -106,6 +105,14 @@ export function PipelineDetails() {
         </li>
       </ul>
 
+    </>
+  );
+}
+
+/** For "How the final was built": how many agents could work at once without stepping on each other. */
+export function AgentDetails() {
+  return (
+    <>
       <h3 className="ds-h3 !mt-4 text-ink">How the agents worked side by side</h3>
       <ul className={list}>
         <li>
@@ -141,9 +148,10 @@ const SOURCES: [string, string][] = [
   ["trailofbits/skills", "security skills and a hardened config"],
 ];
 
-export function SourcesSection({ n }: { n: string }) {
+export function SourcesDetails() {
   return (
-    <ProseSection n={n} id="marketplace-sources" title="Where the Marketplace content comes from">
+    <div id="marketplace-sources" className="flex scroll-mt-32 flex-col gap-3">
+      <h4 className="!mt-3 text-[16px] font-semibold text-ink">Where the Marketplace content comes from</h4>
       <p>
         Everything in the Marketplace is real and can be installed today. Nothing is made up or a placeholder.
       </p>
@@ -190,6 +198,6 @@ export function SourcesSection({ n }: { n: string }) {
           linked to its source.
         </li>
       </ul>
-    </ProseSection>
+    </div>
   );
 }

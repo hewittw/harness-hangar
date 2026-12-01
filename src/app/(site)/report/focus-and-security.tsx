@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ProseSection } from "@/components/prose/prose";
 
-// The two sections graders look for first: how Hangar meets each area of focus, and the security pass
+// Core report sections: how we built Hangar, by area of focus, and the security pass
 // (what we checked, what we found, what we fixed). Facts here were checked against the code and the live
 // database on 2026-11-30; update them if the code changes.
 
@@ -21,141 +21,200 @@ function Ext({ href, children }: { href: string; children: ReactNode }) {
 const pr = (n: number) => <Ext href={`${REPO}/pull/${n}`}>PR #{n}</Ext>;
 const issue = (n: number) => <Ext href={`${REPO}/issues/${n}`}>#{n}</Ext>;
 
-function Area({ name, depth, summary, children }: { name: string; depth: string; summary: string; children: ReactNode }) {
+function Area({ id, name, depth, summary, children }: { id: string; name: string; depth: string; summary: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 rounded-ds-lg border border-hairline bg-raised p-5 sm:p-6">
+    <div id={id} className="flex scroll-mt-32 flex-col gap-3 rounded-ds-lg border border-hairline bg-raised p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h3 className="ds-h3 text-ink">{name}</h3>
         <span className="ds-chip ds-chip-accent !h-6">{depth}</span>
       </div>
       <p className="text-ink">{summary}</p>
-      <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-accent">{children}</ul>
+      {children}
     </div>
   );
 }
 
-export function FocusSection({ n }: { n: string }) {
+const bullets = "flex list-disc flex-col gap-2 pl-5 marker:text-accent";
+const steps = "flex list-decimal flex-col gap-3 pl-5 marker:font-semibold marker:text-accent";
+const sub = "!mt-3 text-[16px] font-semibold text-ink";
+
+/**
+ * "How we built it": the technologies, organized by the course's four areas of focus. Holistic Journey and Systems
+ * go deepest; Design and AI are covered too. `systemsExtra` is the pipeline (CI, deploys, migrations, tests) and the
+ * Marketplace data, rendered inside the Systems card.
+ */
+export function TechSection({ n, systemsExtra }: { n: string; systemsExtra: ReactNode }) {
   return (
-    <ProseSection n={n} id="focus" title="Areas of focus">
+    <ProseSection n={n} id="how-we-built-it" title="How we built it">
       <p>
-        The course grades each project on one area of focus: Holistic Journey, Design, Systems or AI. Hangar was built to
-        hold up under all four. Here is how it meets each one, with links to the work.
+        The course grades a project on four areas: <b>Holistic Journey</b>, <b>Systems</b>, <b>Design</b> and <b>AI</b>.
+        Hangar goes deepest on the first two, one person&apos;s whole path working on the live site and the architecture
+        behind it, and it covers the other two as well. Below is how we did each, and which technologies did the work.
       </p>
+      <p>
+        <b>Stack:</b> Next.js 16 (App Router, Cache Components) and Tailwind 4 on Vercel; Clerk for sign-in and as the
+        OAuth server; Supabase Postgres with row-level security; an MCP server built on <code>mcp-handler</code> and the MCP
+        SDK, with zod checking every input; the Anthropic SDK for the AI guide; vitest and Playwright for tests; GitHub
+        Actions for CI. The code is on <Ext href={REPO}>GitHub</Ext>.
+      </p>
+
       <div className="flex flex-col gap-4">
         <Area
+          id="focus-journey"
           name="Holistic Journey"
-          depth="Start to finish, live"
-          summary="One new person can go from the home page to a working Claude Code setup in a new folder, and every step runs on the live site."
+          depth="Main focus"
+          summary="A new person goes from the home page to a working Claude Code setup in an empty folder, and every step runs on the live site. This is the path, step by step, with what makes each step work."
         >
-          <li>
-            <b>One clear path.</b> The home page has one button, Get started. Sign-up lands on{" "}
-            <Link href="/welcome" className={linkClass}>Get set up</Link>, three steps with one thing to do in each: connect
-            Claude Code, sign in from Claude Code, install your first harness. Each step moves on by itself when the server
-            sees it happen ({issue(25)}, {issue(35)}).
-          </li>
-          <li>
-            <b>Nothing to prepare.</b> Every account starts with four ready-made harnesses, so the first install works before
-            you have saved anything. Connecting is one command with nothing secret in it; Claude Code signs in through the
-            browser.
-          </li>
-          <li>
-            <b>The rest of the loop works too:</b> save the setup from any project, review it on the website, combine parts of
-            several harnesses, write a skill, find add-ons in the Marketplace, and share a harness with a link.
-          </li>
-          <li>
-            <b>Tested the way a new person uses it.</b> Browser tests sign in as two real test users and run Get set up from
-            scratch, then one publishes a harness that the other finds and copies ({pr(58)}). An agent also played a
-            first-time visitor on phone and desktop; each place it got stuck became an issue and was fixed ({issue(37)}).
-          </li>
+          <ol className={steps}>
+            <li>
+              <b>Land on the home page.</b> One headline, one Get started button, and a plain-words explanation of what a
+              harness is. The page is prerendered and cached, so it loads at once ({issue(23)}).
+            </li>
+            <li>
+              <b>Sign up.</b> Clerk opens a sign-up window. On the first visit, the server gives the new account four
+              ready-made harnesses, so the first install works before you have saved anything.
+            </li>
+            <li>
+              <b>Get set up, step 1: connect Claude Code.</b> <Link href="/welcome" className={linkClass}>Get set up</Link>{" "}
+              shows one command to paste: <code>claude mcp add --transport http --scope user hangar …/api/mcp</code>. It has
+              nothing secret in it ({issue(25)}).
+            </li>
+            <li>
+              <b>Step 2: sign in from Claude Code.</b> You type <code>/mcp</code> and choose Authenticate. Behind that is the
+              full OAuth flow: Hangar&apos;s server answers 401 with a pointer to its discovery file, Claude Code finds Clerk
+              as the sign-in server, registers itself, and opens the browser with PKCE. The MCP server then checks every
+              token&apos;s signature, expiry and audience. When the first signed-in call arrives, the server records it, and
+              the page, which re-checks every 4 seconds, moves on by itself ({issue(35)}, {pr(54)}).
+            </li>
+            <li>
+              <b>Step 3: install a harness.</b> In an empty folder you run{" "}
+              <code>/mcp__hangar__install-harness &quot;Product engineer&quot;</code>. The MCP prompt has Claude fetch the
+              harness as a file tree and write <code>AGENTS.md</code>, skills, <code>.claude/settings.json</code> and{" "}
+              <code>.mcp.json</code> on your computer. Nothing is written on the server except a record of the install, which
+              finishes setup.
+            </li>
+            <li>
+              <b>The rest of the loop.</b> Save the setup from any project (Claude collects it, distills rules, and the leak
+              scan checks it), review it on the website, combine parts of several harnesses, write a skill, add things from
+              the Marketplace, and share a harness with a link. When a harness you installed changes, Hangar says so ({issue(32)}, {issue(33)}).
+            </li>
+          </ol>
+          <h4 className={sub}>How we checked the journey</h4>
+          <ul className={bullets}>
+            <li>
+              Browser tests run the whole path with two real test users: setup from scratch, the OAuth step, then one user
+              publishes a harness that the other finds and copies ({pr(58)}).
+            </li>
+            <li>
+              An agent played a first-time visitor on phone and desktop. Each place it got stuck became an issue and was fixed
+              ({issue(37)}).
+            </li>
+            <li>
+              Our own run on a real laptop found one more snag: signing in to Claude Code with a different account than the
+              one in the browser leaves setup waiting. Next step: show the signed-in email on step 2.
+            </li>
+          </ul>
         </Area>
 
         <Area
+          id="focus-systems"
+          name="Systems"
+          depth="Main focus"
+          summary="Under the pages: a data model whose rules live in the database, an MCP server as the main way in, four outside services, and the pipeline that tests and ships every change."
+        >
+          <h4 className={sub}>Architecture</h4>
+          <ul className={bullets}>
+            <li>
+              <b>The MCP server (<code>/api/mcp</code>) is the main interface.</b> Claude can list, get, save, combine,
+              update and delete harnesses, search the Marketplace, add from it, and record an install. It accepts an OAuth
+              sign-in or a personal token, limits each token to 120 requests a minute, and answers 503 (&ldquo;try
+              again&rdquo;) instead of 401 when Clerk can&apos;t be reached, so an outage doesn&apos;t sign you out.
+            </li>
+            <li>
+              <b>The website is the dashboard:</b> Get set up, My harnesses, Combine, Write a skill, the Marketplace and
+              sharing. Logic used by both the website and the MCP server lives in one shared library with unit tests.
+            </li>
+            <li>
+              <b>Services:</b> Clerk (sign-in and OAuth), Supabase (Postgres), Vercel (hosting, CDN caching with tag-based
+              refresh, so a Marketplace page is cached for a minute and cleared when a harness changes) and the Anthropic
+              API.
+            </li>
+          </ul>
+
+          <h4 className={sub}>Data model, with the rules in the database</h4>
+          <ul className={bullets}>
+            <li>
+              <b>Tables:</b> harnesses and their parts (rules, skills, MCP servers, permissions, hooks, subagents), API tokens
+              stored only as hashes, OAuth connections, installs, Marketplace saves, rate-limit counters and flags. Row-level
+              security is on for every table.
+            </li>
+            <li>
+              <b>Rules no code path can skip:</b> saving is one atomic database function; the storage cap and the rate limits
+              are counted in the database; a trigger makes a shared harness private again when it changes; parts written by
+              someone else keep their extra review through every combine and re-save; a revoked token can never come back ({pr(67)}).
+            </li>
+            <li>
+              <b>Combining is safe by design:</b> every deny rule from every source carries over, so a combined harness is
+              never less safe than what it came from, and same-named parts make you choose.
+            </li>
+          </ul>
+          {systemsExtra}
+        </Area>
+
+        <Area
+          id="focus-design"
           name="Design"
-          depth="Deep and refined"
+          depth="Covered"
           summary="The TA praised the look of v1 and said the product was hard to understand. The final keeps the look and fixes the understanding."
         >
-          <li>
-            <b>One design system everywhere</b>: one type family with an expanded display face, a single brand gradient,
-            light and dark themes and three color themes, and shared components used by every page.
-          </li>
-          <li>
-            <b>Plain words and an obvious next step.</b> Every page explains &ldquo;harness&rdquo; the first time it
-            appears, insider words were replaced, and the header has a single Sign in button. The Demo page is a short
-            walkthrough instead of a manual ({issue(22)}, {issue(23)}, {issue(24)}).
-          </li>
-          <li>
-            <b>Every state is designed</b>: loading skeletons on each signed-in page, empty states (My harnesses, Saved,
-            Community, search with no results), clear errors in plain words, a real 404 for unknown Marketplace links, and
-            limits that say when they reset.
-          </li>
-          <li>
-            <b>Accessible.</b> Every button, chip, link and form control meets WCAG AA contrast in light and dark mode and in
-            every color theme. Every control can be reached by keyboard with a visible focus ring, dialogs return focus, and
-            animation respects reduced motion ({pr(50)}).
-          </li>
-          <li>
-            <b>Checked at 390 and 1440 pixels wide</b> by a separate verifier on every pull request, in light and dark mode.
-          </li>
+          <ul className={bullets}>
+            <li>
+              <b>One design system everywhere:</b> one type family with an expanded display face, a single brand gradient,
+              light and dark themes and three color themes, and shared components on every page.
+            </li>
+            <li>
+              <b>Plain words and an obvious next step.</b> &ldquo;Harness&rdquo; is explained the first time it appears,
+              insider words were replaced, the header has a single Sign in button, and the Demo page is a short walkthrough
+              ({issue(22)}, {issue(23)}, {issue(24)}).
+            </li>
+            <li>
+              <b>Every state is designed:</b> loading skeletons, empty states, plain-words errors, a real 404 for unknown
+              Marketplace links, and limits that say when they reset.
+            </li>
+            <li>
+              <b>Accessible:</b> WCAG AA contrast in every theme, keyboard access with visible focus rings, focus returned
+              after dialogs, and reduced motion respected. Every pull request was checked at 390 and 1440 pixels wide ({pr(50)}).
+            </li>
+          </ul>
         </Area>
 
         <Area
-          name="Systems"
-          depth="Deep and refined"
-          summary="Behind the pages: a data model with the rules in the database, an MCP server as the main interface, and four outside services."
-        >
-          <li>
-            <b>The data model</b>: harnesses and their parts (rules, skills, MCP servers, permissions, hooks, subagents),
-            hashed API tokens, OAuth connections, installs, Marketplace saves, and rate-limit counters. Every table has
-            row-level security.
-          </li>
-          <li>
-            <b>The important rules live in the database</b>, so no code path can skip them: saving is one atomic function,
-            the storage cap and rate limits are counted in the database, changing a shared harness makes it private again
-            (a trigger), and parts written by someone else keep their extra review through every combine and re-save (
-            {pr(67)}).
-          </li>
-          <li>
-            <b>The MCP server is the main interface.</b> Claude Code connects with OAuth (Clerk is the sign-in server, with
-            client registration, PKCE and an audience check) or a personal token, and can list, get, save, combine, update,
-            install and search. Install writes nothing on the server: Claude gets a file tree back and writes it locally.
-          </li>
-          <li>
-            <b>Services</b>: Clerk (sign-in and OAuth), Supabase (Postgres), Vercel (hosting, CDN cache with tag
-            revalidation) and the Anthropic API. When Clerk can&apos;t be reached, the MCP server says &ldquo;try again&rdquo;
-            (503) instead of signing you out (401) ({pr(54)}).
-          </li>
-          <li>
-            <b>Quality gates</b>: 819 unit tests and 50 browser tests; lint, types, tests and a production build run before
-            every push and in CI. A slow database query found in review was cut from 18&ndash;37 seconds to about 0.1
-            seconds before merge.
-          </li>
-        </Area>
-
-        <Area
+          id="focus-ai"
           name="AI"
-          depth="Built for an agent, plus its own"
+          depth="Covered"
           summary="Hangar is a tool for an AI agent first, and it also calls a model itself."
         >
-          <li>
-            <b>Built for Claude Code.</b> The MCP tools and prompts are written for a model to read. Saving has Claude
-            distill your instructions and memory into short, portable rules; the leak scan rejects keys, emails and home
-            paths with instructions the model can follow to fix them; installing tells Claude what to ask and what to show
-            you before writing anything that can run code.
-          </li>
-          <li>
-            <b>An AI guide with tools</b> ({pr(51)}). On Combine you describe what you are building, and Claude proposes a
-            harness from your parts and the Marketplace, with a reason for each part. It uses four tools:{" "}
-            <code>list_my_harnesses</code>, <code>get_harness_parts</code>, <code>search_marketplace</code> and{" "}
-            <code>propose_harness</code>. None of them can write; you edit the proposal and create it yourself.
-          </li>
-          <li>
-            <b>Bounded on every axis</b>: at most 6 model calls and 32,000 tokens per call, a 90-second deadline, 30
-            requests per person per day, and 300 a day for the whole site. Every proposal passes the leak scan.
-          </li>
-          <li>
-            <b>Not done yet:</b> the guide has unit tests that replay recorded model replies, but no evals against the live
-            model. It turns on once the server has an Anthropic key and a spending limit.
-          </li>
+          <ul className={bullets}>
+            <li>
+              <b>Built for Claude Code.</b> The MCP tools and prompts are written for a model to read. Saving has Claude
+              distill your instructions into short portable rules; the leak scan answers with fixes the model can follow;
+              installing tells Claude what to ask and what to show you before writing anything that can run code.
+            </li>
+            <li>
+              <b>An AI guide with tools</b> ({pr(51)}). Describe what you&apos;re building and Claude (Sonnet 5.5) proposes a
+              harness from your parts and the Marketplace, with a reason for each. Its four tools,{" "}
+              <code>list_my_harnesses</code>, <code>get_harness_parts</code>, <code>search_marketplace</code> and{" "}
+              <code>propose_harness</code>, can only read; you edit the proposal and create it yourself.
+            </li>
+            <li>
+              <b>Bounded:</b> at most 6 model calls of 32,000 tokens each, a 90-second deadline, 30 requests per person and
+              300 for the whole site per day, and every proposal passes the leak scan.
+            </li>
+            <li>
+              <b>Not done yet:</b> unit tests replay recorded model replies, but there are no evals against the live model.
+              The guide turns on once the server has an Anthropic key with a spending limit.
+            </li>
+          </ul>
         </Area>
       </div>
     </ProseSection>
@@ -226,7 +285,7 @@ const REVIEW_FINDINGS: Finding[] = [
 
 export function SecuritySection({ n, fresh }: { n: string; fresh: ReactNode }) {
   return (
-    <ProseSection n={n} id="security" title="Security pass">
+    <ProseSection n={n} id="security" title="Security review">
       <p>
         What we checked, what we found, and what we fixed. The checklist was confirmed against the code and the live
         database on Nov 30.
