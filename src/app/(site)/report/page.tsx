@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { ProsePage, ProseSection } from "@/components/prose/prose";
 import { CHANGE_GROUPS, IN_REVIEW_PRS, NOT_DONE, changeStatus, type Change } from "./changes";
 import { FocusSection, SecuritySection } from "./focus-and-security";
+import { PipelineDetails, SourcesSection } from "./build-process";
 import { FRESH_REVIEW } from "./fresh-review";
 
 // One report for everyone curious how Hangar was made (it replaces the old About and Process pages, which redirect
@@ -121,7 +122,7 @@ export default function ReportPage() {
           Project <span className="ds-brand-text">report</span>
         </>
       }
-      lede="How Hangar meets each area of focus, its security pass, what Hangar is, how it was built, what testing and grading showed us, our plan for what comes next, and what changed for the final version."
+      lede="How Hangar meets each area of focus, how we built and shipped it, its security pass, what Hangar is, its stack, what testing and grading showed us, our plan for what comes next, and what changed for the final version."
       actions={
         <>
           <a href="#what-changed" className="ds-btn ds-btn-brand ds-btn-lg">
@@ -139,7 +140,56 @@ export default function ReportPage() {
     >
       <FocusSection n="01" />
 
-      <ProseSection n="02" title="What Hangar is">
+      <ProseSection n="02" id="how-final-was-built" title="How we built it: GitHub, CI, deploys and the agent team">
+        <p>
+          The final was built from GitHub issues by a team of Claude Code agents, each with one job. All the work is in
+          the <Ext href={MILESTONE}>Final (Dec 1) milestone</Ext>.
+        </p>
+        <ol className="flex list-decimal flex-col gap-2 pl-5 marker:font-semibold marker:text-accent">
+          <li>
+            <b>A dev lead wrote the issues.</b> It turned the TA&apos;s feedback and the v2 plan into one GitHub issue per
+            change, each with clear steps and checks.
+          </li>
+          <li>
+            <b>Dev workers built them in parallel.</b> Each worker agent took one issue in its own git worktree and its own
+            dev server port, so workers could build at the same time without getting in each other&apos;s way. Each opened a pull request into a long-lived{" "}
+            <code>prod</code> branch.
+          </li>
+          <li>
+            <b>Separate verifiers reviewed every pull request.</b> A read-only verifier agent that never saw the
+            worker&apos;s notes checked each one in a real browser on phone and desktop. It posted APPROVE or CHANGES with a
+            numbered list of problems, and swapped the label. The worker fixed the list, and the fix was checked again before merging.
+          </li>
+          <li>
+            <b>Merged only when green.</b> Pull requests were squash-merged into <code>prod</code> after CI passed (lint,
+            types, unit tests, build). <code>main</code> stayed the live v1 the whole time, until <code>prod</code> was
+            promoted on Nov 29. The tag <Ext href={`${REPO}/tree/pre-final`}><code className="!text-accent">pre-final</code></Ext> marks the last
+            v1 commit on <code>main</code>, so we can roll back in one step.
+          </li>
+          <li>
+            <b>Wave 4 checked the whole thing.</b> A security review of everything new, a fresh-eyes test where an agent
+            played a first-time visitor, and end-to-end tests for the new flows. Each problem they found became a new issue
+            and went through the same loop.
+          </li>
+        </ol>
+        <p>
+          <b>In numbers</b> (as of Nov 28): {ISSUE_COUNT} issues and {PR_COUNT} pull requests into <code>prod</code>
+          {IN_REVIEW_PRS.size === 0
+            ? " (this report's own pull request is the last of them)"
+            : `, of which ${PR_COUNT - IN_REVIEW_PRS.size} are merged and ${IN_REVIEW_PRS.size} ${IN_REVIEW_PRS.size === 1 ? "is" : "are"} in review`}
+          . Verifiers asked for
+          changes {CHANGES_ROUNDS} times, on {PRS_WITH_CHANGES} of the pull requests. Every pull request was marked verified
+          before it merged, except <Ext href={`${REPO}/pull/21`}>#21</Ext>, the first header fix, which came before this process started.
+          Most fixes were re-checked by an independent verifier, with two exceptions. On{" "}
+          <Ext href={`${REPO}/pull/45`}>#45</Ext>, the fix was merged without a posted re-check after its CHANGES round. On{" "}
+          <Ext href={`${REPO}/pull/59`}>#59</Ext>, the dev lead re-checked the small fix instead of a fresh verifier.
+          {" "}After that, the owner&apos;s last-day tweaks and fixes (<Ext href={`${REPO}/pull/71`}>#71</Ext> to{" "}
+          <Ext href={`${REPO}/pull/75`}>#75</Ext>) went in through the same pull requests and CI, checked by the dev lead.
+        </p>
+        <PipelineDetails />
+      </ProseSection>
+
+      <ProseSection n="03" title="What Hangar is">
         <p>
           A <b>harness</b> is your whole Claude Code setup: the rules, skills, tools and safety settings that make Claude work
           your way. In files, that means the instructions in <code>CLAUDE.md</code>, memory notes, skills, MCP servers,
@@ -156,7 +206,7 @@ export default function ReportPage() {
         </p>
       </ProseSection>
 
-      <ProseSection n="03" title="What works">
+      <ProseSection n="04" title="What works">
         <p>
           <b>Installing a harness is the core.</b> Every account starts with four ready-made basics (Product engineer, Landing
           page studio, Family calendar &amp; school and Research papers), and five optional starter packs add more for builders,
@@ -187,7 +237,9 @@ export default function ReportPage() {
         </p>
       </ProseSection>
 
-      <ProseSection n="04" title="How it was built">
+      <SourcesSection n="05" />
+
+      <ProseSection n="06" title="Stack and architecture">
         <h3 className="ds-h3 text-ink">Stack</h3>
         <p>
           Next.js 16 (App Router, Cache Components) with Tailwind 4, Clerk for sign-in and OAuth, Supabase (Postgres) for
@@ -255,7 +307,7 @@ export default function ReportPage() {
         </ol>
       </ProseSection>
 
-      <ProseSection n="05" title="What we saw in testing">
+      <ProseSection n="07" title="What we saw in testing">
         <p>
           This comes from watching people actually use v1: where they got stuck, what confused them, and what they asked for.
         </p>
@@ -300,7 +352,7 @@ export default function ReportPage() {
         </ul>
       </ProseSection>
 
-      <ProseSection n="06" id="v2-plan" title="Plan for v2">
+      <ProseSection n="08" id="v2-plan" title="Plan for v2">
         <p>
           Each item answers something we saw in testing or heard in grading. Everything under Fix first and Add next shipped
           in the final; the links go to the issue for each.
@@ -364,7 +416,7 @@ export default function ReportPage() {
         </ul>
       </ProseSection>
 
-      <ProseSection n="07" title="Grader feedback on v1 (2026-11)">
+      <ProseSection n="09" title="Grader feedback on v1 (2026-11)">
         <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-accent">
           <li>
             <b>The design, colors and fonts were praised.</b>
@@ -401,7 +453,7 @@ export default function ReportPage() {
         </p>
       </ProseSection>
 
-      <ProseSection n="08" id="what-changed" title="What changed for the final">
+      <ProseSection n="10" id="what-changed" title="What changed for the final">
         <p>
           One item per issue in the{" "}
           <Ext href={MILESTONE}>Final (Dec 1) milestone</Ext>. Each says what you saw before and what is different now, and
@@ -429,55 +481,10 @@ export default function ReportPage() {
         </div>
       </ProseSection>
 
-      <SecuritySection n="09" fresh={FRESH_REVIEW} />
+      <SecuritySection n="11" fresh={FRESH_REVIEW} />
 
-      <ProseSection n="10" id="how-final-was-built" title="How the final was built">
-        <p>
-          The final was built from GitHub issues by a team of Claude Code agents, each with one job. All the work is in
-          the <Ext href={MILESTONE}>Final (Dec 1) milestone</Ext>.
-        </p>
-        <ol className="flex list-decimal flex-col gap-2 pl-5 marker:font-semibold marker:text-accent">
-          <li>
-            <b>A dev lead wrote the issues.</b> It turned the TA&apos;s feedback and the v2 plan into one GitHub issue per
-            change, each with clear steps and checks.
-          </li>
-          <li>
-            <b>Dev workers built them in parallel.</b> Each worker agent took one issue in its own git worktree and its own
-            dev server port, so workers could build at the same time without getting in each other&apos;s way. Each opened a pull request into a long-lived{" "}
-            <code>prod</code> branch.
-          </li>
-          <li>
-            <b>Separate verifiers reviewed every pull request.</b> A read-only verifier agent that never saw the
-            worker&apos;s notes checked each one in a real browser on phone and desktop. It posted APPROVE or CHANGES with a
-            numbered list of problems, and swapped the label. The worker fixed the list, and the fix was checked again before merging.
-          </li>
-          <li>
-            <b>Merged only when green.</b> Pull requests were squash-merged into <code>prod</code> after CI passed (lint,
-            types, unit tests, build). <code>main</code> stayed the live v1 the whole time, until <code>prod</code> is
-            promoted. The tag <Ext href={`${REPO}/tree/pre-final`}><code className="!text-accent">pre-final</code></Ext> marks the live
-            v1 on <code>main</code>, so we can roll back in one step.
-          </li>
-          <li>
-            <b>Wave 4 checked the whole thing.</b> A security review of everything new, a fresh-eyes test where an agent
-            played a first-time visitor, and end-to-end tests for the new flows. Each problem they found became a new issue
-            and went through the same loop.
-          </li>
-        </ol>
-        <p>
-          <b>In numbers</b> (as of Nov 28): {ISSUE_COUNT} issues and {PR_COUNT} pull requests into <code>prod</code>
-          {IN_REVIEW_PRS.size === 0
-            ? " (this report's own pull request is the last of them)"
-            : `, of which ${PR_COUNT - IN_REVIEW_PRS.size} are merged and ${IN_REVIEW_PRS.size} ${IN_REVIEW_PRS.size === 1 ? "is" : "are"} in review`}
-          . Verifiers asked for
-          changes {CHANGES_ROUNDS} times, on {PRS_WITH_CHANGES} of the pull requests. Every pull request was marked verified
-          before it merged, except <Ext href={`${REPO}/pull/21`}>#21</Ext>, the first header fix, which came before this process started.
-          Most fixes were re-checked by an independent verifier, with two exceptions. On{" "}
-          <Ext href={`${REPO}/pull/45`}>#45</Ext>, the fix was merged without a posted re-check after its CHANGES round. On{" "}
-          <Ext href={`${REPO}/pull/59`}>#59</Ext>, the dev lead re-checked the small fix instead of a fresh verifier.
-        </p>
-      </ProseSection>
 
-      <ProseSection n="11" id="demo-video" title="Demo video">
+      <ProseSection n="12" id="demo-video" title="Demo video">
         <p>
           The demo is embedded at the top of the <Link href="/demo" className={linkClass}>Demo page</Link>. The real video is
           on its way. Until then, the same spot plays a short animated walkthrough: pick a harness, paste one line into
