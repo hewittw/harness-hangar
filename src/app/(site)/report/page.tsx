@@ -454,9 +454,10 @@ export default function ReportPage() {
 
       <ProseSection n="11" id="demo-video" title="Demo video">
         <p>
-          The demo is embedded at the top of the <Link href="/demo" className={linkClass}>Demo page</Link>. The real video is
-          on its way. Until then, the same spot plays a short animated walkthrough: pick a harness, paste one line into
-          Claude Code, and the new folder gets your whole setup.
+          <Ext href="https://drive.google.com/file/d/1SbgJ4-YNz-XlDHHyhbpoGu70hu1p7wN4/view?usp=sharing">Watch the live demo</Ext>{" "}
+          (video). It is also linked from the top of the <Link href="/demo" className={linkClass}>Demo page</Link>, under a
+          short animated walkthrough: pick a harness, paste one line into Claude Code, and the new folder gets your whole
+          setup.
         </p>
       </ProseSection>
     </ProsePage>

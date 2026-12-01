@@ -13,6 +13,9 @@ export const metadata = {
 };
 
 // The real video runs about 75 seconds; until it's set, the animated walkthrough takes about ten.
+/** The recorded live demo (Google Drive), linked under the walkthrough. */
+const LIVE_DEMO_URL = "https://drive.google.com/file/d/1SbgJ4-YNz-XlDHHyhbpoGu70hu1p7wN4/view?usp=sharing";
+
 const HAS_VIDEO = demoVideoSource(DEMO_VIDEO).kind !== "placeholder";
 
 const INSTALL = installCommand("Research papers");
@@ -48,6 +51,12 @@ export default function DemoPage() {
           </div>
           <div className="mt-10 sm:mt-12">
             <DemoVideo />
+            <div className="mt-6 flex justify-center">
+              <a href={LIVE_DEMO_URL} target="_blank" rel="noreferrer" className="ds-btn ds-btn-brand ds-btn-lg">
+                Watch the live demo <span aria-hidden>↗</span>
+                <span className="sr-only"> (video, opens in a new tab)</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
